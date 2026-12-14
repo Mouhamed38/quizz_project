@@ -1,14 +1,19 @@
 from flask.helpers import url_for
 import os
-import pandas as pd
-from flask import Flask,render_template,request,session
+from dotenv import load_dotenv
+from flask import Flask,render_template,request,session,abort,send_from_directory
+from sqlalchemy.exc import IntegrityError
 from werkzeug.utils import redirect
 import csv,json
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.wrappers import ResponseStream
+from prediction import charger_modele, profil_depuis_user
+load_dotenv()  # Lit le fichier .env en local ; en production, les variables viennent de l'hébergeur
 app=Flask(__name__)
-app.secret_key = 'une_cle_secrete_longue_et_unique'  # Définit la clé secrète
-app.config['SQLALCHEMY_DATABASE_URI']=os.environ.get('DATABASE_URL')    
+app.secret_key = os.environ.get('SECRET_KEY')  # Définit la clé secrète (jamais en dur dans le code)
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY manquante : ajoute-la dans le fichier .env en local et dans les variables d'environnement de ton hébergeur.")
+app.config['SQLALCHEMY_DATABASE_URI']=os.environ.get('DATABASE_URL', 'sqlite:///local.db')  # SQLite en local si DATABASE_URL n'est pas définie
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db=SQLAlchemy(app)
 class User(db.Model):
@@ -31,6 +36,8 @@ class User(db.Model):
     auto_evaluation = db.Column(db.String(100), nullable=True)  # Auto-évaluation de l'utilisateur
     reponses = db.relationship('Reponse', backref='user', lazy=True)
 class Reponse(db.Model):
+    # Ancien format (une colonne par question) : plus alimenté depuis le passage à
+    # reponses_questions, mais gardé pour relire les parties déjà enregistrées.
     __tablename__="reponses"
 
     id=db.Column(db.Integer,db.ForeignKey('users.id' ),primary_key=True) 
@@ -55,14 +62,97 @@ class Reponse(db.Model):
     question19 = db.Column(db.String(255))
     question20 = db.Column(db.String(255))
     score=db.Column(db.String(255))
+class ReponseQuestion(db.Model):
+    # Une ligne par joueur et par question : c'est le format qui servira à la prédiction
+    __tablename__ = "reponses_questions"
+    __table_args__ = (db.UniqueConstraint("user_id", "question_id"),)  # une seule réponse par question et par joueur
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    question_id = db.Column(db.Integer, nullable=False)  # id de la question dans questions.json
+    choix = db.Column(db.String(255))  # texte de l'option choisie, vide si pas de réponse
+    correct = db.Column(db.Boolean, nullable=False)
+    temps_ms = db.Column(db.Integer)  # temps passé sur la question, mesuré par le navigateur
+    created_at = db.Column(db.DateTime, server_default=db.func.now())
+class Prediction(db.Model):
+    # Score prédit au moment du formulaire, avant que le joueur réponde : sert à mesurer la qualité du modèle
+    __tablename__ = "predictions"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, unique=True)
+    score_predit = db.Column(db.Float, nullable=False)  # sur nb_questions
+    nb_questions = db.Column(db.Integer, nullable=False)
+    source = db.Column(db.String(20), nullable=False)  # "modele" (modele.json) ou "moyenne" (repli)
+    version_modele = db.Column(db.String(50))
+    created_at = db.Column(db.DateTime, server_default=db.func.now())
 with app.app_context():
     db.create_all()
+
+# Banque de questions : elles vivent dans questions.json.
+# Le navigateur ne reçoit jamais la bonne réponse ni le nom des fichiers : c'est le serveur qui corrige.
+# Règle d'or : ne jamais changer ni réutiliser l'id d'une question existante,
+# sinon les réponses déjà enregistrées pointeraient vers une autre question.
+TYPES_QUESTION = {"image", "audio", "texte"}
+
+def charger_questions(chemin):
+    with open(chemin, encoding="utf-8") as f:
+        questions = json.load(f)
+    ids = set()
+    for q in questions:
+        erreur = None
+        if not isinstance(q.get("id"), int) or q["id"] in ids:
+            erreur = "id manquant ou déjà utilisé"
+        elif q.get("type") not in TYPES_QUESTION:
+            erreur = "type inconnu (image, audio ou texte)"
+        elif q["type"] != "texte" and not os.path.isfile(os.path.join(app.static_folder, q.get("media") or "")):
+            erreur = f"fichier introuvable dans static/ : {q.get('media')}"
+        elif len(q.get("options", [])) < 2 or len(set(q["options"])) != len(q["options"]):
+            erreur = "il faut au moins deux options, toutes différentes"
+        elif q.get("reponse") not in q["options"]:
+            erreur = "la réponse doit être exactement l'une des options"
+        if erreur:
+            raise ValueError(f"questions.json, question {q.get('id')} : {erreur}")
+        ids.add(q["id"])
+    return questions
+
+QUESTIONS = charger_questions(os.path.join(app.root_path, "questions.json"))
+QUESTIONS_PAR_ID = {q["id"]: q for q in QUESTIONS}
+
+# Modèle de prédiction entraîné par train_model.py ; None tant que modele.json n'existe pas
+MODELE = charger_modele(os.path.join(app.root_path, "modele.json"))
+
+def taux_de_reussite():
+    # Proportion de bonnes réponses sur toutes les parties ; None s'il n'y a pas encore de données
+    taux = db.session.execute(db.select(db.func.avg(db.case((ReponseQuestion.correct, 1.0), else_=0.0)))).scalar()
+    return None if taux is None else float(taux)
+
+def enregistrer_prediction(user):
+    # Prédit le score avant que le joueur réponde ; il ne le découvre qu'à la fin, pour ne pas l'influencer
+    try:
+        question_ids = [q["id"] for q in QUESTIONS]
+        if MODELE is not None:
+            score = MODELE.predire_score(profil_depuis_user(user), question_ids)
+            source, version = "modele", MODELE.version
+        else:
+            # Pas encore de modèle entraîné : on se rabat sur le taux de réussite moyen des joueurs
+            taux = taux_de_reussite()
+            if taux is None:
+                return
+            score, source, version = taux * len(question_ids), "moyenne", None
+        db.session.add(Prediction(user_id=user.id, score_predit=score, nb_questions=len(question_ids),
+                                  source=source, version_modele=version))
+        db.session.commit()
+    except Exception:
+        # La prédiction est un bonus : si elle échoue, le joueur joue quand même
+        db.session.rollback()
+        app.logger.exception("Prédiction impossible pour le joueur %s", user.id)
 @app.route('/')
 #Fonction d'acceuil
 def home():
     return """
     <html>
     <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>🔥 Quiz de l’Axoulou 🔥</title>
         <style>
             body {
@@ -161,39 +251,82 @@ def user_info():
         )
         db.session.add(newuser)
         db.session.commit()
+        enregistrer_prediction(newuser)
         print(newuser.id)
         #session['user_info']=user_info
         #print(user_info)          
         return redirect(url_for('quizz',id=newuser.id))
     return render_template('form.html')# Affiche le formulaire
 
+@app.route('/media/<int:question_id>')
+def media(question_id):
+    # Sert l'image ou le son d'une question sans révéler le nom du fichier (taj-mahal.jpg…)
+    q = QUESTIONS_PAR_ID.get(question_id)
+    if q is None or "media" not in q:
+        abort(404)
+    extension = os.path.splitext(q["media"])[1]
+    return send_from_directory(app.static_folder, q["media"], download_name=f"question{question_id}{extension}")
+
+def score_enregistre(user_id):
+    # Score déjà enregistré pour ce joueur, ou None s'il n'a pas encore répondu
+    corrections = db.session.execute(
+        db.select(ReponseQuestion.correct).filter_by(user_id=user_id)
+    ).scalars().all()
+    return sum(corrections) if corrections else None
+
+def lire_entier(valeur, mini, maxi):
+    # Champ du formulaire converti en entier, ou None s'il est absent ou trafiqué
+    try:
+        n = int(valeur)
+    except (TypeError, ValueError):
+        return None
+    return n if mini <= n <= maxi else None
+
 @app.route('/quizz/<int:id>',methods=['GET','POST'])
 def quizz(id):
     print('quiz ',id)
-    if request.method=="POST":
-        nb_question=20    #Nombre de question dans le quizz
-        answers={}
-        for question in range(1,nb_question+1):
-            key=f'question{question}'
-            if key in request.form:
-                answers[key]=request.form[key]  
-            
-        #print(request.form['question1'])    
-        score=sum(1 for answer  in answers.values() if answer=='correct')
-        answers["score"]=score
-        newreponse=Reponse(id=id,**answers)
-        db.session.add(newreponse)
-        db.session.commit()
-        session['info']=score
+    db.get_or_404(User, id)  # 404 si ce joueur n'existe pas
+    deja = score_enregistre(id)
+    if deja is not None:
+        # Double clic sur « Soumettre » ou retour arrière : on réaffiche le score déjà enregistré
+        session['info'] = deja
+        session['joueur'] = id
         return redirect(url_for('submit_quizz'))
-     # Quand l'utilisateur envoi ses reponses
-      
-    return render_template('quizz.html',id=id)
+    if request.method=="POST":
+        # Le navigateur envoie seulement le numéro de l'option choisie : c'est le serveur qui corrige
+        lignes = []
+        for q in QUESTIONS:
+            index = lire_entier(request.form.get(f"choix_{q['id']}"), 0, len(q["options"]) - 1)
+            choix = q["options"][index] if index is not None else None
+            lignes.append(ReponseQuestion(
+                user_id=id,
+                question_id=q["id"],
+                choix=choix,
+                correct=(choix == q["reponse"]),
+                temps_ms=lire_entier(request.form.get(f"temps_{q['id']}"), 0, 3_600_000),
+            ))
+        score = sum(ligne.correct for ligne in lignes)
+        db.session.add_all(lignes)
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # Deux envois presque simultanés : le premier a déjà enregistré les réponses
+            db.session.rollback()
+            score = score_enregistre(id)
+        session['info']=score
+        session['joueur'] = id
+        return redirect(url_for('submit_quizz'))
+    # Version « publique » des questions : ni la bonne réponse ni le nom du fichier
+    questions = [{"id": q["id"], "type": q["type"], "texte": q["texte"], "options": q["options"]} for q in QUESTIONS]
+    return render_template('quizz.html', id=id, questions=questions)
 
 @app.route('/submit_quizz',methods=['GET','POST'])
 def submit_quizz():
-    score=session['info']
-    nb_question=20
+    score=session.get('info')
+    if score is None:
+        # Page ouverte directement ou session expirée : retour à l'accueil
+        return redirect(url_for('home'))
+    nb_question=len(QUESTIONS)
     print(request.form)
     
     print(score)
@@ -204,7 +337,49 @@ def submit_quizz():
     #user_info.update(answers)
     #print(user_info)
     #save_to_csv(user_info,nb_question)
-    return render_template("result.html", score=score, total=nb_question)
+    joueur = session.get('joueur')
+    details = resultats_detailles(joueur, score) if joueur is not None else {}
+    return render_template("result.html", score=score, total=nb_question, **details)
+
+def resultats_detailles(user_id, score):
+    # Prédiction, auto-évaluation et correction question par question pour la page de résultat
+    total = len(QUESTIONS)
+    details = {}
+    prediction = db.session.execute(db.select(Prediction).filter_by(user_id=user_id)).scalar_one_or_none()
+    if prediction is not None:
+        details["prediction"] = {"score": round(prediction.score_predit * total / prediction.nb_questions),
+                                 "source": prediction.source}
+    user = db.session.get(User, user_id)
+    auto = lire_entier(user.auto_evaluation, 0, 20) if user is not None else None
+    if auto is not None:
+        details["auto_evaluation"] = round(auto * total / 20)  # l'auto-évaluation est sur 20
+    if "prediction" in details and "auto_evaluation" in details:
+        ecart_prediction = abs(details["prediction"]["score"] - score)
+        ecart_joueur = abs(details["auto_evaluation"] - score)
+        details["verdict"] = ("prediction" if ecart_prediction < ecart_joueur
+                              else "joueur" if ecart_joueur < ecart_prediction else "egalite")
+
+    reponses = {r.question_id: r for r in db.session.execute(
+        db.select(ReponseQuestion).filter_by(user_id=user_id)).scalars()}
+    stats = {qid: (taux, n) for qid, taux, n in db.session.execute(
+        db.select(ReponseQuestion.question_id,
+                  db.func.avg(db.case((ReponseQuestion.correct, 1.0), else_=0.0)),
+                  db.func.count())
+        .group_by(ReponseQuestion.question_id)).all()}
+    corrections = []
+    for num, q in enumerate(QUESTIONS, start=1):
+        r = reponses.get(q["id"])
+        taux, n = stats.get(q["id"], (None, 0))
+        corrections.append({
+            "num": num,
+            "texte": q["texte"],
+            "choix": r.choix if r is not None else None,
+            "reponse": q["reponse"],
+            "correct": bool(r is not None and r.correct),
+            "taux": round(100 * float(taux)) if n >= 5 else None,  # affiché à partir de 5 joueurs
+        })
+    details["corrections"] = corrections
+    return details
 
 def save_to_csv(user_info,nb_question):
     try:

@@ -1,0 +1,5 @@
+# Outils de développement : tests et entraînement du modèle (inutiles pour le site en ligne)
+-r requirements.txt
+pytest==9.2.0
+pandas==3.1.2
+scikit-learn==1.9.1

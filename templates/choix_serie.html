@@ -129,5 +129,20 @@
             <span class="bouton">Jouer la série 8</span>
         </a>
     </div>
+
+    <h2 class="section">🧪 Série test</h2>
+    <p class="regle">Dix jeux de mémoire et de dessin à essayer, pour choisir lesquels garder.</p>
+    <div class="series">
+        <a class="serie cash{% if faites[9] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=9, id=id) }}">
+            <span class="emoji">🧪</span>
+            <h2>Série 9 : test mémoire et dessin</h2>
+            <ul>
+                <li>Mémoire : Simon, paires, ce qui a changé, suite de chiffres, où était-il ?</li>
+                <li>Dessin : relier les points, recopier une forme, ligne et carré, suivre un chemin, dessiner la France</li>
+            </ul>
+            {% if faites[9] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série test</span>
+        </a>
+    </div>
 </body>
 </html>

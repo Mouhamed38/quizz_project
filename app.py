@@ -13,6 +13,7 @@ import serie2
 import serie3
 import serie4
 import serie_cash
+import serie9
 load_dotenv()  # Lit le fichier .env en local ; en production, les variables viennent de l'hébergeur
 app=Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY')  # Définit la clé secrète (jamais en dur dans le code)
@@ -164,6 +165,11 @@ for _n, _nom in ((5, "culture G sans filet"), (6, "les mots et les gens"), (7, "
                   "essai": serie_cash.essai,
                   "etat": True,
                   "nom": _nom}
+# Série 9 : série test des jeux de mémoire et de dessin, pour choisir lesquels garder
+SERIES[9] = {"questions": serie9.charger_questions_serie9(os.path.join(app.root_path, "questions_serie9.json")),
+             "publique": serie9.version_publique,
+             "corriger": serie9.corriger,
+             "nom": "test mémoire et dessin"}
 for _n, _serie in SERIES.items():
     _serie["par_id"] = {q["id"]: q for q in _serie["questions"]}
 QUESTIONS_SERIE2 = SERIES[2]["questions"]

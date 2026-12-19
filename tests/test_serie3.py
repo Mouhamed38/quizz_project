@@ -131,7 +131,7 @@ def test_parcours_complet_et_essais(client, nouveau_joueur):
     assert client.post("/serie3/essai/207", json={"essai": 100}).get_json() == {"verdict": "plus"}
     assert client.post("/serie3/essai/207", json={"essai": "abc"}).status_code == 400
     assert client.post("/serie3/essai/221", json={"essai": "x"}).status_code == 400
-    assert client.post("/serie9/essai/201", json={"essai": "TIGRE"}).status_code == 404
+    assert client.post("/serie99/essai/201", json={"essai": "TIGRE"}).status_code == 404
 
     client.post(f"/serie3/{joueur}", data=reponses_parfaites())
     resultat = client.get("/resultat_serie3").get_data(as_text=True)

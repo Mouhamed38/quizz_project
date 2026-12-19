@@ -328,6 +328,24 @@
         .trouves { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 36px; }
         .pastille { background: #166534; border-radius: 20px; padding: 6px 14px; animation: apparition .25s; }
         .score-cash { color: #facc15; font-weight: bold; }
+
+        /* ===== Série 9 : mémoire et dessin ===== */
+        .simon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 300px; margin: 10px auto; }
+        .simon button { height: 130px; border: none; border-radius: 20px; opacity: .45; cursor: pointer; transition: opacity .1s, transform .1s; }
+        .simon button.allume { opacity: 1; transform: scale(1.04); box-shadow: 0 0 30px currentColor; }
+        .simon .rouge { background: #ef4444; color: #ef4444; } .simon .vert { background: #22c55e; color: #22c55e; }
+        .simon .bleu { background: #3b82f6; color: #3b82f6; } .simon .jaune { background: #facc15; color: #facc15; }
+        .memo-grille { display: grid; gap: 8px; margin: 10px auto; justify-content: center; }
+        .memo-case { width: 76px; height: 76px; border-radius: 12px; background: #262626; border: 2px solid #444; font-size: 40px;
+                     display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: transform .25s, background .2s; }
+        .memo-case.cachee { background: linear-gradient(135deg, #7c3aed, #2563eb); font-size: 0; }
+        .memo-case.trouvee { background: #14532d; border-color: #22c55e; cursor: default; }
+        .memo-case.choisie { border-color: #facc15; box-shadow: 0 0 12px #facc15; }
+        .memo-case.mauvaise { border-color: #ef4444; background: #7f1d1d; }
+        .grand-nombre { font-size: 54px; letter-spacing: 8px; text-align: center; font-weight: bold; color: #facc15; min-height: 70px; }
+        .toile9 { display: block; margin: 10px auto; background: #f8fafc; border-radius: 12px; touch-action: none; width: 100%; max-width: 400px; cursor: crosshair; }
+        .toiles-cote { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .toiles-cote > div { text-align: center; flex: 1; min-width: 260px; }
     </style>
 </head>
 <body>
@@ -1907,6 +1925,284 @@ const WIDGETS = {
 
     nombre(q, zone) { WIDGETS.cash(q, zone); },
 
+    // ===================== Série 9 : mémoire =====================
+
+    simon(q, zone) {
+        const couleurs = ["rouge", "vert", "bleu", "jaune"], notes = {rouge: 330, vert: 392, bleu: 494, jaune: 587};
+        const pads = {};
+        const plateau = el("div", {class: "simon"}, couleurs.map(c => pads[c] = el("button", {type: "button", class: c})));
+        const info = el("div", {class: "message", texte: "Prêt ?"});
+        let tour = 0, saisie = [], aMoi = false, meilleure = [];
+        const allumer = (c, ms = 350) => { pads[c].classList.add("allume"); jouerNote(notes[c], 0, ms / 1000, "sine", 0.3); setTimeout(() => pads[c].classList.remove("allume"), ms); };
+        function jouerTour() {
+            aMoi = false; saisie = []; tour++;
+            info.textContent = `Tour ${tour} : regarde bien…`;
+            q.suite.slice(0, tour).forEach((c, i) => setTimeout(() => allumer(c), 600 + i * 600));
+            setTimeout(() => { aMoi = true; info.textContent = `À toi ! (${tour} couleur${tour > 1 ? "s" : ""})`; }, 600 + tour * 600);
+        }
+        couleurs.forEach(c => pads[c].addEventListener("click", () => {
+            if (!aMoi) return;
+            allumer(c, 200); saisie.push(c);
+            const i = saisie.length - 1;
+            if (c !== q.suite[i]) {
+                aMoi = false; jouerNote(150, 0, 0.5, "sawtooth", 0.2);
+                info.textContent = `❌ Raté ! Tu as tenu ${tour - 1} tour${tour > 2 ? "s" : ""}.`;
+                repondre(q, meilleure.length ? meilleure : [c]);
+                return;
+            }
+            if (saisie.length === tour) {
+                meilleure = [...saisie]; repondre(q, meilleure); aMoi = false;
+                if (tour >= q.suite.length) { info.textContent = "🏆 Suite complète !"; celebrer(zone); return; }
+                if (tour === q.objectif) celebrer(zone);
+                info.textContent = "✅ Bien joué !"; setTimeout(jouerTour, 900);
+            }
+        }));
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "▶️ Commencer", onclick: () => { go.remove(); jouerTour(); }});
+        zone.append(plateau, info, el("div", {class: "centre"}, [go]), el("p", {class: "aide", style: "text-align:center", texte: `${q.objectif} couleurs d'affilée = 100 points.`}));
+    },
+
+    paires(q, zone) {
+        const grille = el("div", {class: "memo-grille", style: "grid-template-columns: repeat(4, 76px)"});
+        const coups = [], trouvees = new Set();
+        let retournees = [], bloque = false;
+        const info = el("div", {class: "message", texte: "0 coup"});
+        const cases = q.cartes.map((emoji, i) => {
+            const c = el("div", {class: "memo-case cachee", texte: emoji});
+            c.addEventListener("click", () => {
+                if (bloque || trouvees.has(i) || retournees.includes(i)) return;
+                c.classList.remove("cachee"); retournees.push(i); jouerNote(440, 0, 0.06);
+                if (retournees.length === 2) {
+                    const [a, b] = retournees; coups.push([a, b]); repondre(q, coups);
+                    info.textContent = `${coups.length} coup${coups.length > 1 ? "s" : ""}`;
+                    if (q.cartes[a] === q.cartes[b]) {
+                        trouvees.add(a); trouvees.add(b); cases[a].classList.add("trouvee"); cases[b].classList.add("trouvee"); retournees = [];
+                        jouerNote(660, 0, 0.1); jouerNote(880, 0.1, 0.15);
+                        if (trouvees.size === q.cartes.length) { info.textContent = `🎉 Toutes les paires en ${coups.length} coups !`; celebrer(zone); }
+                    } else {
+                        bloque = true;
+                        setTimeout(() => { cases[a].classList.add("cachee"); cases[b].classList.add("cachee"); retournees = []; bloque = false; }, 800);
+                    }
+                }
+            });
+            grille.appendChild(c); return c;
+        });
+        zone.append(grille, info, el("p", {class: "aide", style: "text-align:center", texte: `${q.coups_parfaits} coups ou moins = 100 points.`}));
+    },
+
+    differences(q, zone) {
+        const grille = el("div", {class: "memo-grille", style: "grid-template-columns: repeat(5, 76px)"});
+        const minuteur = el("div", {class: "minuteur"}), info = el("div", {class: "message"});
+        const clics = [];
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "👀 Montre-moi la pièce", onclick: () => {
+            go.remove();
+            q.avant.forEach(e => grille.appendChild(el("div", {class: "memo-case", texte: e})));
+            let reste = q.duree_s; minuteur.textContent = `👀 ${reste} s`;
+            const m = setInterval(() => {
+                reste--; minuteur.textContent = `👀 ${reste} s`;
+                if (reste > 0) return;
+                clearInterval(m); minuteur.textContent = "🙈 Noir…"; grille.style.visibility = "hidden";
+                setTimeout(() => {
+                    grille.style.visibility = ""; grille.replaceChildren(); minuteur.textContent = `Trouve les ${q.nombre} objets qui ont changé`;
+                    q.apres.forEach((e, i) => {
+                        const c = el("div", {class: "memo-case", texte: e});
+                        c.addEventListener("click", () => {
+                            const k = clics.indexOf(i);
+                            if (k >= 0) clics.splice(k, 1); else if (clics.length < q.nombre) clics.push(i);
+                            c.classList.toggle("choisie", clics.includes(i));
+                            info.textContent = `${clics.length} / ${q.nombre} sélectionné${clics.length > 1 ? "s" : ""}`;
+                            repondre(q, [...clics]);
+                        });
+                        grille.appendChild(c);
+                    });
+                }, 1200);
+            }, 1000);
+        }});
+        zone.append(minuteur, grille, el("div", {class: "centre"}, [go]), info);
+    },
+
+    chiffres(q, zone) {
+        const affiche = el("div", {class: "grand-nombre"}), info = el("div", {class: "message"});
+        const champ = el("input", {type: "text", class: "saisie-courte", inputmode: "numeric", autocomplete: "off", style: "display:none;width:300px"});
+        const ok = el("button", {type: "button", class: "btn valider", texte: "Valider", style: "display:none;margin-left:10px"});
+        const reponses = [];
+        let niveau = 0;
+        function montrer() {
+            champ.style.display = ok.style.display = "none";
+            affiche.textContent = q.nombres[niveau];
+            info.textContent = `Niveau ${niveau + 1} : ${q.nombres[niveau].length} chiffres`;
+            setTimeout(() => { affiche.textContent = "• • •"; champ.value = ""; champ.style.display = ok.style.display = ""; champ.focus(); }, q.duree_s * 1000);
+        }
+        function verifier() {
+            const v = champ.value.replace(/\s/g, "");
+            if (!v) return;
+            reponses.push(v); repondre(q, reponses);
+            if (v === q.nombres[niveau]) {
+                niveau++; jouerNote(660, 0, 0.1); jouerNote(880, 0.1, 0.15);
+                if (niveau >= q.nombres.length) { affiche.textContent = "🏆"; info.textContent = "Tous les niveaux, quelle mémoire !"; champ.style.display = ok.style.display = "none"; celebrer(zone); return; }
+                info.textContent = "✅ Exact !"; setTimeout(montrer, 800);
+            } else {
+                affiche.textContent = q.nombres[niveau]; info.textContent = `❌ C'était ${q.nombres[niveau]}. Tu as tenu ${niveau} niveau${niveau > 1 ? "x" : ""}.`;
+                champ.style.display = ok.style.display = "none"; jouerNote(150, 0, 0.5, "sawtooth", 0.2);
+            }
+        }
+        ok.addEventListener("click", verifier);
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); verifier(); } });
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "▶️ Commencer", onclick: () => { go.remove(); montrer(); }});
+        zone.append(affiche, el("div", {class: "centre"}, [go, champ, ok]), info);
+    },
+
+    ou(q, zone) {
+        const grille = el("div", {class: "memo-grille", style: "grid-template-columns: repeat(3, 90px)"});
+        const minuteur = el("div", {class: "minuteur"}), consigne = el("div", {class: "message"});
+        const choix = [];
+        const cases = q.grille.map(e => { const c = el("div", {class: "memo-case", texte: e, style: "width:90px;height:90px"}); grille.appendChild(c); return c; });
+        grille.style.visibility = "hidden";
+        function demanderSuivant() {
+            if (choix.length >= q.questions.length) { minuteur.textContent = "C'est noté !"; consigne.textContent = ""; return; }
+            minuteur.textContent = `Où était ${q.questions[choix.length]} ?`;
+        }
+        cases.forEach((c, i) => c.addEventListener("click", () => {
+            if (!c.classList.contains("cachee") || choix.length >= q.questions.length) return;
+            choix.push(i); c.classList.add("choisie"); setTimeout(() => c.classList.remove("choisie"), 300);
+            if (choix.length === q.questions.length) repondre(q, choix);
+            demanderSuivant();
+        }));
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "👀 Montre-moi la grille", onclick: () => {
+            go.remove(); grille.style.visibility = "";
+            let reste = q.duree_s; minuteur.textContent = `👀 ${reste} s`;
+            const m = setInterval(() => {
+                reste--; minuteur.textContent = `👀 ${reste} s`;
+                if (reste <= 0) { clearInterval(m); cases.forEach(c => c.classList.add("cachee")); consigne.textContent = "Clique sur la bonne case"; demanderSuivant(); }
+            }, 1000);
+        }});
+        zone.append(minuteur, grille, el("div", {class: "centre"}, [go]), consigne);
+    },
+
+    // ===================== Série 9 : dessin =====================
+
+    relier(q, zone) {
+        const t = toile9(), ctx = t.ctx;
+        const clics = [], info = el("div", {class: "message"});
+        let aMoi = false;
+        function point(x, y, couleur, texte) {
+            ctx.fillStyle = couleur; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill();
+            if (texte) { ctx.fillStyle = "white"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText(texte, x, y + 5); }
+        }
+        function dessinerClics() {
+            t.effacer();
+            ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 4; ctx.beginPath();
+            clics.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+            clics.forEach(([x, y], i) => point(x, y, "#7c3aed", i + 1));
+        }
+        t.toile.addEventListener("pointerdown", ev => {
+            if (!aMoi) return;
+            clics.push(t.position(ev)); dessinerClics(); jouerNote(523 + clics.length * 40, 0, 0.08);
+            if (clics.length === q.points.length) {
+                aMoi = false; repondre(q, clics);
+                ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath();
+                q.points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
+                q.points.forEach(([x, y]) => { ctx.strokeStyle = "#22c55e"; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); });
+                info.textContent = "En vert, les vrais points : alors, ressemblant ?";
+            } else info.textContent = `Point ${clics.length + 1} / ${q.points.length}`;
+        });
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "▶️ Montre les points", onclick: () => {
+            go.remove(); info.textContent = "Retiens bien l'ordre…";
+            q.points.forEach(([x, y], i) => {
+                setTimeout(() => { t.effacer(); point(x, y, "#ef4444", i + 1); jouerNote(440, 0, 0.08); }, i * q.duree_point_ms);
+            });
+            setTimeout(() => { t.effacer(); aMoi = true; info.textContent = `À toi : clique à la place du point 1 / ${q.points.length}`; }, q.points.length * q.duree_point_ms);
+        }});
+        zone.append(t.toile, el("div", {class: "centre"}, [go]), info);
+    },
+
+    recopier(q, zone) {
+        const t = toile9({libre: true, onTrace: pts => repondre(q, pts.length >= 15 ? pts : null)}), info = el("div", {class: "message"});
+        t.actif = false;
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "👀 Montre la forme", onclick: () => {
+            go.remove();
+            t.ctx.strokeStyle = "#0f172a"; t.ctx.lineWidth = 5; t.ctx.beginPath();
+            q.forme.forEach(([x, y], i) => i ? t.ctx.lineTo(x, y) : t.ctx.moveTo(x, y)); t.ctx.closePath(); t.ctx.stroke();
+            let reste = q.duree_s; info.textContent = `👀 ${reste} s`;
+            const m = setInterval(() => {
+                reste--; info.textContent = `👀 ${reste} s`;
+                if (reste <= 0) { clearInterval(m); t.effacer(); t.actif = true; info.textContent = "À toi : redessine-la ! (plusieurs traits possibles)"; }
+            }, 1000);
+        }});
+        zone.append(t.toile, el("div", {class: "centre"}, [go, t.boutonEffacer]), info);
+    },
+
+    formes(q, zone) {
+        const valeur = {};
+        const envoyer = () => repondre(q, valeur.ligne || valeur.carre ? {...valeur} : null);
+        const ligne = toile9({onTrace: pts => { valeur.ligne = pts; envoyer(); }});
+        const carre = toile9({onTrace: pts => { valeur.carre = pts; envoyer(); }});
+        zone.append(el("div", {class: "toiles-cote"}, [
+            el("div", {}, [el("strong", {texte: "📏 Une ligne bien droite"}), ligne.toile]),
+            el("div", {}, [el("strong", {texte: "⬛ Un carré parfait"}), carre.toile]),
+        ]), el("p", {class: "aide", style: "text-align:center", texte: "Un seul trait par dessin. Tu peux recommencer : seul le dernier trait compte."}));
+    },
+
+    chemin(q, zone) {
+        let trace = [], debut = 0, enCours = false;
+        const info = el("div", {class: "message", texte: "Pose le doigt (ou la souris) sur le départ 🟢"});
+        const t = toile9({fond: fondRoute});
+        function fondRoute(ctx) {
+            ctx.lineCap = ctx.lineJoin = "round";
+            ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = q.largeur; ctx.beginPath();
+            q.route.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+            ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.stroke(); ctx.setLineDash([]);
+            const [xa, ya] = q.route[0], [xb, yb] = q.route[q.route.length - 1];
+            ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(xa, ya, 12, 0, 7); ctx.fill();
+            ctx.font = "26px Arial"; ctx.textAlign = "center"; ctx.fillText("🏁", xb, yb + 9);
+        }
+        t.effacer();
+        t.toile.addEventListener("pointerdown", ev => {
+            const p = t.position(ev);
+            if (Math.hypot(p[0] - q.route[0][0], p[1] - q.route[0][1]) > q.largeur) { info.textContent = "Commence sur le départ 🟢 !"; return; }
+            t.toile.setPointerCapture(ev.pointerId); enCours = true; trace = [p]; debut = performance.now(); t.effacer();
+        });
+        t.toile.addEventListener("pointermove", ev => {
+            if (!enCours) return;
+            const p = t.position(ev), d = trace[trace.length - 1];
+            if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 3) return;
+            t.ctx.strokeStyle = "#7c3aed"; t.ctx.lineWidth = 4; t.ctx.beginPath(); t.ctx.moveTo(d[0], d[1]); t.ctx.lineTo(p[0], p[1]); t.ctx.stroke();
+            if (trace.length < 2900) trace.push(p);
+            info.textContent = `⏱️ ${((performance.now() - debut) / 1000).toFixed(1)} s`;
+        });
+        t.toile.addEventListener("pointerup", () => {
+            if (!enCours) return;
+            enCours = false;
+            const temps = Math.round(performance.now() - debut), fin = q.route[q.route.length - 1], d = trace[trace.length - 1];
+            const arrive = Math.hypot(d[0] - fin[0], d[1] - fin[1]) <= q.largeur;
+            info.textContent = arrive ? `🏁 Arrivé en ${(temps / 1000).toFixed(1)} s ! Tu peux réessayer, seul le dernier essai compte.` : "Pas arrivé jusqu'au drapeau… réessaie !";
+            if (arrive) celebrer(zone);
+            const pas = Math.ceil(trace.length / 600);
+            repondre(q, {trace: trace.filter((_, i) => i % pas === 0 || i === trace.length - 1), temps_ms: temps});
+        });
+        zone.append(t.toile, info);
+    },
+
+    france(q, zone) {
+        const t = toile9({libre: true, onTrace: pts => repondre(q, pts.length >= 15 ? pts : null)}), info = el("div", {class: "message"});
+        const voir = el("button", {type: "button", class: "btn valider", texte: "J'ai fini : montre la vraie France", style: "margin-left:10px", onclick: () => {
+            const pts = t.points();
+            if (pts.length < 15) { info.textContent = "Dessine d'abord la France !"; return; }
+            t.actif = false; voir.disabled = t.boutonEffacer.disabled = true;
+            // La vraie France, recadrée sur ton dessin pour comparer les formes
+            const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), cx2 = q.contour.map(p => p[0]), cy2 = q.contour.map(p => p[1]);
+            const cote = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+            const cote2 = Math.max(Math.max(...cx2) - Math.min(...cx2), Math.max(...cy2) - Math.min(...cy2));
+            const k = cote / cote2, mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
+            const mx2 = (Math.max(...cx2) + Math.min(...cx2)) / 2, my2 = (Math.max(...cy2) + Math.min(...cy2)) / 2;
+            t.ctx.strokeStyle = "#22c55e"; t.ctx.lineWidth = 3; t.ctx.beginPath();
+            q.contour.forEach(([x, y], i) => { const X = mx + (x - mx2) * k, Y = my + (y - my2) * k; i ? t.ctx.lineTo(X, Y) : t.ctx.moveTo(X, Y); });
+            t.ctx.closePath(); t.ctx.stroke();
+            info.textContent = "En vert, la vraie France. Ta note sera dans la correction !";
+        }});
+        zone.append(t.toile, el("div", {class: "centre"}, [t.boutonEffacer, voir]), info);
+    },
+
+
     liste(q, zone) {
         if (q.emoji) zone.appendChild(el("div", {class: "gros-emoji", texte: q.emoji}));
         const champ = el("input", {type: "text", class: "saisie", autocomplete: "off", maxlength: 80, placeholder: "Un nom à la fois…"});
@@ -1955,6 +2251,38 @@ const WIDGETS = {
     },
 
 };
+
+// Toile de dessin 400 × 400 de la série 9 : un trait (ou plusieurs avec « libre »), coordonnées ramenées sur 400 × 400
+function toile9({libre = false, onTrace = null, fond = null} = {}) {
+    const toile = el("canvas", {class: "toile9", width: 400, height: 400});
+    const ctx = toile.getContext("2d");
+    const t = {toile, ctx, actif: true, traits: []};
+    t.position = ev => { const r = toile.getBoundingClientRect(); return [Math.round((ev.clientX - r.left) * 400 / r.width), Math.round((ev.clientY - r.top) * 400 / r.height)]; };
+    t.effacer = () => { ctx.clearRect(0, 0, 400, 400); if (fond) fond(ctx); };
+    t.points = () => t.traits.flat();
+    const envoyer = () => { if (!onTrace) return; const pts = t.points(), pas = Math.ceil(pts.length / 600); onTrace(pts.filter((_, i) => i % pas === 0 || i === pts.length - 1)); };
+    t.boutonEffacer = el("button", {type: "button", class: "btn secondaire", texte: "🧽 Effacer", onclick: () => { if (!t.actif) return; t.traits = []; t.effacer(); envoyer(); }});
+    if (onTrace) {
+        let encours = null;
+        toile.addEventListener("pointerdown", ev => {
+            if (!t.actif) return;
+            toile.setPointerCapture(ev.pointerId);
+            if (!libre) { t.traits = []; t.effacer(); }
+            encours = [t.position(ev)]; t.traits.push(encours);
+        });
+        toile.addEventListener("pointermove", ev => {
+            if (!encours) return;
+            const p = t.position(ev), d = encours[encours.length - 1];
+            if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 2) return;
+            ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 5; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+            if (t.points().length < 2900) encours.push(p);
+        });
+        toile.addEventListener("pointerup", () => { if (encours) { encours = null; envoyer(); } });
+    }
+    t.effacer();
+    return t;
+}
 
 // Score en direct pour les séries Cash, Carré ou Duo
 let SCORE = 0;

@@ -8,6 +8,11 @@ import csv,json
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.wrappers import ResponseStream
 from prediction import charger_modele, profil_depuis_user
+from cartes import charger_cartes
+import serie2
+import serie3
+import serie4
+import serie_cash
 load_dotenv()  # Lit le fichier .env en local ; en production, les variables viennent de l'hébergeur
 app=Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY')  # Définit la clé secrète (jamais en dur dans le code)
@@ -85,6 +90,20 @@ class Prediction(db.Model):
     source = db.Column(db.String(20), nullable=False)  # "modele" (modele.json) ou "moyenne" (repli)
     version_modele = db.Column(db.String(50))
     created_at = db.Column(db.DateTime, server_default=db.func.now())
+class ReponseInteractive(db.Model):
+    # Séries interactives (2, 3 et 4) : une ligne par joueur et par question, notée de 0 à 100 points.
+    # Table à part pour ne pas mélanger ces questions avec celles qui servent à entraîner la prédiction.
+    __tablename__ = "reponses_interactives"
+    __table_args__ = (db.UniqueConstraint("user_id", "question_id"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    serie = db.Column(db.Integer, nullable=False)  # 2, 3 ou 4
+    question_id = db.Column(db.Integer, nullable=False)  # id dans questions_serie2.json ou questions_serie3.json
+    reponse = db.Column(db.Text)  # réponse brute envoyée par le navigateur (JSON), vide si pas de réponse
+    points = db.Column(db.Integer, nullable=False)  # de 0 à 100
+    temps_ms = db.Column(db.Integer)
+    created_at = db.Column(db.DateTime, server_default=db.func.now())
 with app.app_context():
     db.create_all()
 
@@ -117,6 +136,42 @@ def charger_questions(chemin):
 
 QUESTIONS = charger_questions(os.path.join(app.root_path, "questions.json"))
 QUESTIONS_PAR_ID = {q["id"]: q for q in QUESTIONS}
+
+# Séries interactives : chaque défi vaut de 0 à 100 points (voir serie2.py, serie3.py et cartes.py)
+CARTES, PAYS = charger_cartes(os.path.join(app.root_path, "donnees"))
+SERIES = {
+    2: {"questions": serie2.charger_questions_serie2(os.path.join(app.root_path, "questions_serie2.json"), CARTES, PAYS),
+        "publique": lambda q: serie2.version_publique(q),
+        "corriger": serie2.corriger,
+        "nom": "l’interactive"},
+    3: {"questions": serie3.charger_questions_serie3(os.path.join(app.root_path, "questions_serie3.json"), PAYS),
+        "publique": lambda q: serie3.version_publique(q, CARTES, PAYS),
+        "corriger": serie3.corriger,
+        "essai": serie3.essai,
+        "nom": "les défis fous"},
+    4: {"questions": serie4.charger_questions_serie4(os.path.join(app.root_path, "questions_serie4.json")),
+        "publique": lambda q: serie4.version_publique(q),
+        "corriger": serie4.corriger,
+        "essai": serie4.essai,
+        "nom": "les énigmes"},
+}
+# Séries 5 à 8 : questions tirées des quiz de Momo, à taper sans propositions (Cash) ou avec aide (Carré, Duo).
+# Elles se jouent avec le serveur : l'état de chaque question est gardé en session (« etat »), pas dans le navigateur.
+for _n, _nom in ((5, "culture G sans filet"), (6, "les mots et les gens"), (7, "sport"), (8, "écrans et mangas")):
+    SERIES[_n] = {"questions": serie_cash.charger_questions_cash(os.path.join(app.root_path, f"questions_serie{_n}.json")),
+                  "publique": serie_cash.version_publique,
+                  "corriger": serie_cash.corriger,
+                  "essai": serie_cash.essai,
+                  "etat": True,
+                  "nom": _nom}
+for _n, _serie in SERIES.items():
+    _serie["par_id"] = {q["id"]: q for q in _serie["questions"]}
+QUESTIONS_SERIE2 = SERIES[2]["questions"]
+QUESTIONS_SERIE3 = SERIES[3]["questions"]
+QUESTIONS_SERIE4 = SERIES[4]["questions"]
+_ids = [q["id"] for q in QUESTIONS] + [q["id"] for s in SERIES.values() for q in s["questions"]]
+if len(_ids) != len(set(_ids)):
+    raise ValueError("Deux questions de séries différentes ont le même id : chaque id doit être unique")
 
 # Modèle de prédiction entraîné par train_model.py ; None tant que modele.json n'existe pas
 MODELE = charger_modele(os.path.join(app.root_path, "modele.json"))
@@ -253,10 +308,18 @@ def user_info():
         db.session.commit()
         enregistrer_prediction(newuser)
         print(newuser.id)
-        #session['user_info']=user_info
-        #print(user_info)          
-        return redirect(url_for('quizz',id=newuser.id))
+        session['joueur'] = newuser.id
+        return redirect(url_for('choix_serie', id=newuser.id))
     return render_template('form.html')# Affiche le formulaire
+
+@app.route('/choix/<int:id>')
+def choix_serie(id):
+    # Après le formulaire : le joueur choisit la série 1 (classique) ou la série 2 (interactive)
+    db.get_or_404(User, id)
+    faites = {n: points_serie(n, id) is not None for n in SERIES}
+    faites[1] = score_enregistre(id) is not None
+    return render_template('choix_serie.html', id=id, faites=faites,
+                           serie1_faite=faites[1], serie2_faite=faites[2], serie3_faite=faites[3], serie4_faite=faites[4])
 
 @app.route('/media/<int:question_id>')
 def media(question_id):
@@ -339,7 +402,10 @@ def submit_quizz():
     #save_to_csv(user_info,nb_question)
     joueur = session.get('joueur')
     details = resultats_detailles(joueur, score) if joueur is not None else {}
-    return render_template("result.html", score=score, total=nb_question, **details)
+    return render_template("result.html", score=score, total=nb_question, joueur=joueur,
+                           serie2_faite=joueur is not None and points_serie(2, joueur) is not None,
+                           serie3_faite=joueur is not None and points_serie(3, joueur) is not None,
+                           serie4_faite=joueur is not None and points_serie(4, joueur) is not None, **details)
 
 def resultats_detailles(user_id, score):
     # Prédiction, auto-évaluation et correction question par question pour la page de résultat
@@ -380,6 +446,135 @@ def resultats_detailles(user_id, score):
         })
     details["corrections"] = corrections
     return details
+
+# ---------- Séries interactives (2 et 3) ----------
+
+def points_serie(n, user_id):
+    # Total des points de la série n pour ce joueur, ou None s'il ne l'a pas encore jouée
+    points = db.session.execute(db.select(ReponseInteractive.points)
+                                .filter_by(user_id=user_id, serie=n)).scalars().all()
+    return sum(points) if points else None
+
+def serie_ou_404(n):
+    if n not in SERIES:
+        abort(404)
+    return SERIES[n]
+
+def etat_serie(n, user_id):
+    # État des questions « Cash, Carré ou Duo » de ce joueur, gardé en session pendant la partie
+    memoire = session.get(f'etat_serie{n}')
+    if not memoire or memoire.get("joueur") != user_id:
+        # Le cookie de session est limité (4 Ko) : une seule partie « Cash » en cours à la fois
+        for cle in [k for k in session if k.startswith('etat_serie')]:
+            session.pop(cle)
+        memoire = {"joueur": user_id, "questions": {}}
+        session[f'etat_serie{n}'] = memoire
+    return memoire["questions"]
+
+def cartes_pour_la_page():
+    return {nom: {"viewbox": c.viewbox(), "chemins": c.chemins} for nom, c in CARTES.items()}
+
+@app.route('/serie<int:n>/<int:id>', methods=['GET', 'POST'])
+def quizz_interactif(n, id):
+    serie = serie_ou_404(n)
+    db.get_or_404(User, id)
+    if points_serie(n, id) is not None:
+        # Déjà jouée (double envoi, retour arrière) : on réaffiche le résultat enregistré
+        session[f'joueur_serie{n}'] = id
+        return redirect(url_for('resultat_interactif', n=n))
+    etat = etat_serie(n, id) if serie.get("etat") else None
+    if request.method == "POST":
+        lignes = []
+        for q in serie["questions"]:
+            if etat is not None:
+                # Séries jouées avec le serveur : on ignore ce qu'envoie le navigateur, seul l'état en session compte
+                brut = etat.get(str(q["id"]))
+                texte = json.dumps(brut, ensure_ascii=False) if brut else None
+            else:
+                texte = request.form.get(f"rep_{q['id']}")
+                brut = serie2.decoder(texte)
+            lignes.append(ReponseInteractive(
+                user_id=id,
+                serie=n,
+                question_id=q["id"],
+                reponse=texte if brut is not None else None,
+                points=serie["corriger"](q, brut, CARTES, PAYS)["points"],
+                temps_ms=lire_entier(request.form.get(f"temps_{q['id']}"), 0, 3_600_000),
+            ))
+        db.session.add_all(lignes)
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()  # deux envois simultanés : le premier est gardé
+        session.pop(f'etat_serie{n}', None)
+        session[f'joueur_serie{n}'] = id
+        return redirect(url_for('resultat_interactif', n=n))
+    if etat is not None:
+        questions = [serie["publique"](q, etat.get(str(q["id"]))) for q in serie["questions"]]
+    else:
+        questions = [serie["publique"](q) for q in serie["questions"]]
+    return render_template('quizz_interactif.html', id=id, n=n, nom_serie=serie["nom"], questions=questions,
+                           cartes=cartes_pour_la_page())
+
+@app.route('/serie<int:n>/essai/<int:question_id>', methods=['POST'])
+def essai_interactif(n, question_id):
+    # Réponse du serveur pendant le jeu (Motus, juste prix, énigmes : « juste » ou « faux », pesées…)
+    serie = serie_ou_404(n)
+    q = serie["par_id"].get(question_id)
+    donnees = request.get_json(silent=True)
+    essayer = serie.get("essai")
+    if not essayer or q is None or not isinstance(donnees, dict):
+        abort(400)
+    if serie.get("etat"):
+        # Cash / Carré / Duo : l'état de la question est lu et mis à jour dans la session du joueur
+        memoire = session.get(f'etat_serie{n}')
+        if not memoire or points_serie(n, memoire["joueur"]) is not None:
+            abort(400)
+        etat_q = memoire["questions"].setdefault(str(question_id), {})
+        reponse = essayer(q, donnees.get("essai"), etat_q)
+        session.modified = True
+    else:
+        reponse = essayer(q, donnees.get("essai"))
+    if reponse is None:
+        abort(400)
+    return reponse
+
+@app.route('/resultat_serie<int:n>')
+def resultat_interactif(n):
+    serie = serie_ou_404(n)
+    joueur = session.get(f'joueur_serie{n}')
+    total = points_serie(n, joueur) if joueur is not None else None
+    if total is None:
+        return redirect(url_for('home'))
+    reponses = {r.question_id: r for r in db.session.execute(
+        db.select(ReponseInteractive).filter_by(user_id=joueur, serie=n)).scalars()}
+    # Moyenne des joueurs, par question et au total (affichée à partir de 5 joueurs)
+    moyennes = {qid: (moy, nb) for qid, moy, nb in db.session.execute(
+        db.select(ReponseInteractive.question_id, db.func.avg(ReponseInteractive.points), db.func.count())
+        .filter_by(serie=n).group_by(ReponseInteractive.question_id)).all()}
+    corrections = []
+    for num, q in enumerate(serie["questions"], start=1):
+        r = reponses.get(q["id"])
+        brut = serie2.decoder(r.reponse) if r is not None else None
+        c = serie["corriger"](q, brut, CARTES, PAYS)
+        moy, nb = moyennes.get(q["id"], (None, 0))
+        c.update(num=num, texte=q["texte"], theme=q.get("theme", ""), type=q["type"],
+                 moyenne=round(float(moy)) if nb >= 5 else None)
+        corrections.append(c)
+    nb_joueurs = db.session.execute(db.select(db.func.count(db.distinct(ReponseInteractive.user_id)))
+                                    .filter_by(serie=n)).scalar()
+    moyenne_totale = None
+    if nb_joueurs >= 5:
+        moyenne_totale = db.session.execute(db.select(db.func.sum(ReponseInteractive.points))
+                                            .filter_by(serie=n)).scalar() / nb_joueurs
+    user = db.session.get(User, joueur)
+    maximum = serie2.POINTS_MAX * len(serie["questions"])
+    autres = [(k, SERIES[k]["nom"] if k in SERIES else "le classique") for k in [1] + sorted(SERIES) if k != n]
+    return render_template("result_interactif.html", n=n, total=total, maximum=maximum,
+                           sur20=round(total / maximum * 20, 1),
+                           auto_evaluation=lire_entier(user.auto_evaluation, 0, 20) if user is not None else None,
+                           moyenne_totale=round(moyenne_totale) if moyenne_totale is not None else None,
+                           corrections=corrections, cartes=cartes_pour_la_page(), joueur=joueur, autres=autres)
 
 def save_to_csv(user_info,nb_question):
     try:

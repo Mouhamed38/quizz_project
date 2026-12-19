@@ -1,0 +1,194 @@
+[
+  {
+    "id": 201,
+    "type": "motus",
+    "theme": "Animaux",
+    "texte": "Motus : trouve ce mot de 5 lettres en 6 essais (c'est un animal)",
+    "reponse": "TIGRE"
+  },
+  {
+    "id": 202,
+    "type": "silhouette",
+    "theme": "Géographie",
+    "texte": "Quel est ce pays ?",
+    "pays": "ISL",
+    "reponse": "Islande",
+    "acceptees": ["iceland"]
+  },
+  {
+    "id": 203,
+    "type": "horloge",
+    "theme": "Géographie",
+    "texte": "Il est midi à Paris, en hiver. Règle l'horloge sur l'heure qu'il est au même moment à Tokyo",
+    "reponse": "20:00",
+    "tolerance_min": 180
+  },
+  {
+    "id": 204,
+    "type": "vraifaux",
+    "theme": "Idées reçues",
+    "texte": "Rafale vrai ou faux : 8 affirmations, 40 secondes !",
+    "duree_s": 40,
+    "affirmations": [
+      {"texte": "La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.", "vrai": false},
+      {"texte": "La foudre peut frapper deux fois au même endroit.", "vrai": true},
+      {"texte": "Le cœur d'une crevette se trouve dans sa tête.", "vrai": true},
+      {"texte": "Napoléon était particulièrement petit pour son époque.", "vrai": false},
+      {"texte": "Les bananes sont très légèrement radioactives.", "vrai": true},
+      {"texte": "Le sang est bleu dans les veines.", "vrai": false},
+      {"texte": "Il y a plus d'arbres sur Terre que d'étoiles dans la Voie lactée.", "vrai": true},
+      {"texte": "Les poissons rouges n'ont que 3 secondes de mémoire.", "vrai": false}
+    ]
+  },
+  {
+    "id": 205,
+    "type": "indices",
+    "theme": "Qui suis-je ?",
+    "texte": "Qui suis-je ? Moins tu demandes d'indices, plus tu marques de points",
+    "indices": ["Je suis née à Varsovie en 1867.", "J'ai reçu deux prix Nobel, dans deux disciplines différentes.", "Je repose au Panthéon.", "J'ai découvert le polonium et le radium."],
+    "reponse": "Marie Curie",
+    "acceptees": ["curie", "marie sklodowska curie", "madame curie"]
+  },
+  {
+    "id": 206,
+    "type": "repartition",
+    "theme": "Sciences",
+    "texte": "Répartis les 100 % : de quoi est composé l'air que tu respires ?",
+    "categories": ["Azote", "Oxygène", "Autres gaz (argon, CO₂…)"],
+    "reponse": [78, 21, 1],
+    "tolerance": 40
+  },
+  {
+    "id": 207,
+    "type": "justeprix",
+    "theme": "Géographie",
+    "texte": "Juste prix : quelle est l'altitude du mont Everest, en mètres ? Je te dis « plus » ou « moins »",
+    "min": 0, "max": 15000, "unite": "m",
+    "reponse": 8849,
+    "tolerance": 30,
+    "essais_max": 8
+  },
+  {
+    "id": 208,
+    "type": "reflexe",
+    "theme": "Défi",
+    "texte": "Réflexes : clique dès que le carré devient vert. Trois essais, gare aux faux départs !",
+    "essais": 3
+  },
+  {
+    "id": 209,
+    "type": "kim",
+    "theme": "Mémoire",
+    "texte": "Jeu de Kim : mémorise ces 8 objets, ils disparaissent au bout de 8 secondes",
+    "duree_s": 8,
+    "montres": ["🍕", "🎸", "🐙", "⚽", "🌵", "🚲", "👑", "🍌"],
+    "leurres": ["🍔", "🎺", "🦑", "🏀", "🌴", "🛴"]
+  },
+  {
+    "id": 210,
+    "type": "etiquettes",
+    "theme": "Géographie",
+    "texte": "Place chaque nom sur le bon pays d'Europe centrale",
+    "pays": ["AUT", "CZE", "SVK", "HUN", "SVN"],
+    "noms": ["Autriche", "Tchéquie", "Slovaquie", "Hongrie", "Slovénie"]
+  },
+  {
+    "id": 211,
+    "type": "oreille",
+    "theme": "Musique",
+    "texte": "Oreille absolue : écoute le LA de référence, puis règle ta note pour qu'elle sonne exactement pareil",
+    "frequence": 440,
+    "min": 330, "max": 590
+  },
+  {
+    "id": 212,
+    "type": "motus",
+    "theme": "Musique",
+    "texte": "Motus : un mot de 5 lettres, on y chante… beaucoup",
+    "reponse": "OPERA"
+  },
+  {
+    "id": 213,
+    "type": "cercle",
+    "theme": "Défi",
+    "texte": "Dessine le cercle le plus parfait possible, d'un seul trait",
+    "tolerance": 0.2
+  },
+  {
+    "id": 214,
+    "type": "indices",
+    "theme": "Qui suis-je ?",
+    "texte": "Qui suis-je ? Moins tu demandes d'indices, plus tu marques de points",
+    "indices": ["Je passe une bonne partie de ma vie la tête en bas.", "Je me repère dans le noir grâce à l'écho.", "Je suis le seul mammifère vraiment capable de voler.", "Un célèbre justicier de Gotham s'est inspiré de moi."],
+    "reponse": "Chauve-souris",
+    "acceptees": ["chauves souris", "une chauve souris", "la chauve souris"]
+  },
+  {
+    "id": 215,
+    "type": "calcul",
+    "theme": "Calcul mental",
+    "texte": "Calcul mental : 6 opérations, 60 secondes, pas de calculatrice !",
+    "duree_s": 60,
+    "operations": [
+      {"texte": "17 × 4", "reponse": 68},
+      {"texte": "125 + 278", "reponse": 403},
+      {"texte": "1000 − 357", "reponse": 643},
+      {"texte": "144 ÷ 12", "reponse": 12},
+      {"texte": "15 % de 80", "reponse": 12},
+      {"texte": "9 × 9 + 9", "reponse": 90}
+    ]
+  },
+  {
+    "id": 216,
+    "type": "silhouette",
+    "theme": "Géographie",
+    "texte": "Et celui-là, quel est ce pays ?",
+    "pays": "VNM",
+    "reponse": "Viêt Nam",
+    "acceptees": ["vietnam", "viet nam"]
+  },
+  {
+    "id": 217,
+    "type": "vraifaux",
+    "theme": "France",
+    "texte": "Rafale spéciale France : 8 affirmations, 40 secondes !",
+    "duree_s": 40,
+    "affirmations": [
+      {"texte": "La France est le pays qui a le plus de fuseaux horaires au monde.", "vrai": true},
+      {"texte": "Paris est la ville la plus peuplée d'Europe.", "vrai": false},
+      {"texte": "La Marseillaise a été composée à Strasbourg.", "vrai": true},
+      {"texte": "La France a une frontière terrestre avec le Brésil.", "vrai": true},
+      {"texte": "Le croissant est né en France.", "vrai": false},
+      {"texte": "La tour Eiffel ne devait rester debout que 20 ans.", "vrai": true},
+      {"texte": "La Seine est le plus long fleuve de France.", "vrai": false},
+      {"texte": "Le français est langue officielle dans moins de 10 pays.", "vrai": false}
+    ]
+  },
+  {
+    "id": 218,
+    "type": "horloge",
+    "theme": "Histoire",
+    "texte": "Le Titanic a heurté l'iceberg dans la nuit du 14 au 15 avril 1912. Règle l'horloge sur l'heure du choc",
+    "reponse": "23:40",
+    "tolerance_min": 120
+  },
+  {
+    "id": 219,
+    "type": "repartition",
+    "theme": "Géographie",
+    "texte": "Répartis les 100 % : comment se répartit la population mondiale entre les continents ?",
+    "categories": ["Asie", "Afrique", "Europe", "Amériques", "Océanie"],
+    "reponse": [59, 18, 9, 13, 1],
+    "tolerance": 50
+  },
+  {
+    "id": 220,
+    "type": "justeprix",
+    "theme": "Histoire",
+    "texte": "Juste prix : en quelle année le mur de Berlin a-t-il été construit ?",
+    "min": 1900, "max": 2000, "unite": "",
+    "reponse": 1961,
+    "tolerance": 0,
+    "essais_max": 7
+  }
+]

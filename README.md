@@ -6,8 +6,9 @@ Un quiz de culture générale en Flask qui essaie de deviner ton score à partir
 
 1. **Accueil**, puis **formulaire** : âge, lectures, actualité, diplôme, centres d'intérêt, auto-évaluation… Le profil est enregistré dans `users`.
 2. **Prédiction** : dès l'envoi du formulaire, l'app prédit le score et l'enregistre dans `predictions`. Le joueur ne la voit qu'à la fin, pour ne pas être influencé.
-3. **Quiz** : le navigateur n'envoie que le numéro de l'option choisie et le temps passé par question. C'est le serveur qui corrige, et il enregistre une ligne par question dans `reponses_questions`.
-4. **Résultat** : le score, la prédiction face à l'auto-évaluation, puis la correction de chaque question avec le pourcentage de joueurs qui l'ont trouvée.
+3. **Choix de la série** (`/choix/<id>`) : la série 1 (QCM, ci-dessous), les séries 2, 3 et 4 (interactives, voir plus bas).
+4. **Quiz** : le navigateur n'envoie que le numéro de l'option choisie et le temps passé par question. C'est le serveur qui corrige, et il enregistre une ligne par question dans `reponses_questions`.
+5. **Résultat** : le score, la prédiction face à l'auto-évaluation, puis la correction de chaque question avec le pourcentage de joueurs qui l'ont trouvée.
 
 ## Structure
 
@@ -105,3 +106,51 @@ L'hébergeur doit définir deux variables d'environnement :
 - `DATABASE_URL` : l'URL de la base Supabase.
 
 Il démarre le site avec `web: gunicorn app:app` (`Procfile`) en Python 3.13 (`.python-version`).
+
+## Les séries interactives (2, 3 et 4)
+
+20 défis sans QCM, définis dans `questions_serie2.json` (ids à partir de 101) et corrigés par `serie2.py` :
+cartes de France et du monde à cliquer (`carte`), curseurs d'estimation (`curseur`), classements par glisser-déposer (`classement`),
+drapeau à colorier (`drapeau`), cases à cocher piégées (`multi`), paires à relier (`association`), chrono à l'aveugle (`chrono`),
+mélodie à rejouer (`melodie`), lettres à remettre dans l'ordre (`anagramme`) et réponse à écrire (`saisie`).
+
+- Chaque défi vaut de 0 à 100 points selon la précision (distance en km pour les cartes, écart pour les curseurs…).
+- Le navigateur envoie la réponse brute en JSON (`rep_<id>`), le serveur la note et l'enregistre dans la table `reponses_interactives` (colonne `serie`),
+  séparée de `reponses_questions` pour ne pas perturber l'entraînement du modèle de prédiction.
+- Les contours des cartes sont dans `donnees/` (`cartes.py` les dessine en SVG et convertit un clic en latitude/longitude).
+- Pour une nouvelle ville : `{"type": "carte", "carte": "france", "cible": {"nom": "Lyon", "lat": 45.76, "lon": 4.83}, "echelle_km": 120}` ;
+  pour un pays : `"carte": "monde", "cible": {"nom": "le Pérou", "pays": "PER"}` (code ISO à 3 lettres).
+
+La série 3 (`questions_serie3.json`, ids à partir de 201, corrigée par `serie3.py`) ajoute d'autres mécaniques :
+Motus (`motus`), juste prix « plus ou moins » (`justeprix`), silhouette de pays (`silhouette`), horloge à régler (`horloge`),
+rafale vrai/faux chronométrée (`vraifaux`), « qui suis-je » à indices progressifs (`indices`), pourcentages à répartir (`repartition`),
+réflexes (`reflexe`), jeu de Kim (`kim`), noms à placer sur une carte (`etiquettes`), oreille absolue (`oreille`),
+cercle à dessiner (`cercle`) et calcul mental chronométré (`calcul`).
+Pendant Motus et le juste prix, le navigateur demande les indices à `/serie3/essai/<id>` ; la note finale est recalculée
+par le serveur à partir de tous les essais.
+
+La série 4 (`questions_serie4.json`, ids à partir de 301, corrigée par `serie4.py`) propose des énigmes :
+scènes où il faut glisser le bon objet (`scene`), suites de nombres ou de couleurs (`suite`, `couleurs`), cadenas à indices (`cadenas`),
+mini escape game (`escape`), sons à ranger du grave à l'aigu (`sons`), bips à compter (`bips`), message en morse (`morse`),
+allumette à déplacer (`allumettes`), matrice logique (`matrice`), pesées de billes (`billes`), et des casse-têtes à coups :
+rivière (`riviere`), lampes (`lumieres`), tour de Hanoï (`hanoi`), bidons (`transvasement`), labyrinthe (`labyrinthe`) et taquin (`taquin`).
+Le joueur peut réessayer : 100 points au premier essai, puis 80, 60, 40. Pour les casse-têtes à coups, le serveur rejoue la partie
+et retire 5 points par coup en trop par rapport à la solution la plus courte (calculée au démarrage).
+
+## Les séries « Cash, Carré ou Duo » (5 à 8)
+
+Quatre séries tirées des quiz de Momo : `questions_serie5.json` (culture G, ids 401+), `questions_serie6.json` (mots et personnalités, 501+),
+`questions_serie7.json` (sport, 601+) et `questions_serie8.json` (écrans et mangas, 701+), toutes gérées par `serie_cash.py`.
+
+- **Cash** : le joueur écrit la réponse sans propositions → 100 pts. **Carré** : il demande 4 propositions → 50 pts. **Duo** : 2 propositions → 25 pts.
+- L'orthographe est tolérante : accents, majuscules, articles (« la », « les »…), lettres doublées, « an »/« en », « ph »/« f »,
+  lettres muettes en fin de mot et petites fautes de frappe passent (le joueur voit alors la bonne orthographe).
+  Si c'est « presque » ça (une faute de trop), il a droit à un deuxième essai.
+- Tout se joue avec le serveur (`/serie<n>/essai/<id>`) et l'état de chaque question est gardé dans la session Flask :
+  recharger la page ne permet ni de retenter une question ratée, ni de répondre « cash » après avoir vu les propositions.
+- Types : `cash` (texte), `nombre` (avec une `tolerance`) et `liste` (plusieurs éléments à citer, points au prorata).
+- Ajouter une question :
+  `{"id": 421, "type": "cash", "theme": "Géographie", "texte": "Capitale du Portugal ?", "reponse": "Lisbonne", "pieges": ["Porto", "Madrid", "Séville"]}`.
+  Le premier piège est celui qui reste dans le Duo. `variantes` liste d'autres réponses acceptées (« Torres » pour « Fernando Torres »),
+  `refus` des réponses proches mais fausses (« Louis XIV » quand on attend « Louis XVI »), `info` un complément affiché dans la correction.
+  Au démarrage, le site refuse une question dont un piège serait accepté comme bonne réponse.

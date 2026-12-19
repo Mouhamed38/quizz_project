@@ -1,0 +1,304 @@
+[
+ {
+  "id": 501,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Comment appelle-t-on un joueur de ping-pong ?",
+  "reponse": "Pongiste",
+  "pieges": [
+   "Raquettiste",
+   "Tennisman de table",
+   "Pingpongueur"
+  ],
+  "emoji": "🏓"
+ },
+ {
+  "id": 502,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Un palefrenier s'occupe de quel animal ?",
+  "reponse": "Cheval",
+  "pieges": [
+   "Vache",
+   "Mouton",
+   "Chien"
+  ],
+  "variantes": [
+   "chevaux",
+   "les chevaux"
+  ],
+  "emoji": "🐴"
+ },
+ {
+  "id": 503,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Quel mot désigne une abondance excessive, une surabondance ?",
+  "reponse": "Pléthore",
+  "pieges": [
+   "Pénurie",
+   "Plénitude",
+   "Parcimonie"
+  ]
+ },
+ {
+  "id": 504,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Comment qualifie-t-on quelqu'un qui manque d'audace et de courage ?",
+  "reponse": "Pusillanime",
+  "pieges": [
+   "Magnanime",
+   "Unanime",
+   "Pugnace"
+  ]
+ },
+ {
+  "id": 505,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Quelqu'un qui aime l'humanité et l'aide sans rien attendre en retour est…",
+  "reponse": "Philanthrope",
+  "pieges": [
+   "Misanthrope",
+   "Anthropologue",
+   "Philatéliste"
+  ],
+  "refus": [
+   "Misanthrope"
+  ]
+ },
+ {
+  "id": 506,
+  "type": "cash",
+  "theme": "Expressions",
+  "texte": "Complète l'expression : « mettre du beurre dans les… »",
+  "reponse": "Épinards",
+  "pieges": [
+   "Tartines",
+   "Pâtes",
+   "Carottes"
+  ],
+  "emoji": "🧈"
+ },
+ {
+  "id": 507,
+  "type": "cash",
+  "theme": "Expressions",
+  "texte": "Comment dit-on « l'erreur est humaine » en latin ?",
+  "reponse": "Errare humanum est",
+  "pieges": [
+   "Veni vidi vici",
+   "Carpe diem",
+   "Alea jacta est"
+  ],
+  "variantes": [
+   "Errare humanum"
+  ]
+ },
+ {
+  "id": 508,
+  "type": "cash",
+  "theme": "Grammaire",
+  "texte": "« Mais où est donc Ornicar ? » sert à retenir la liste des…",
+  "reponse": "Conjonctions de coordination",
+  "pieges": [
+   "Prépositions",
+   "Pronoms personnels",
+   "Adverbes"
+  ],
+  "variantes": [
+   "conjonctions",
+   "conjonction de coordination",
+   "les conjonctions de coordination"
+  ]
+ },
+ {
+  "id": 509,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Au théâtre, les indications de mise en scène écrites par l'auteur s'appellent des…",
+  "reponse": "Didascalies",
+  "pieges": [
+   "Tirades",
+   "Apartés",
+   "Répliques"
+  ],
+  "emoji": "🎭"
+ },
+ {
+  "id": 510,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Un journal qui paraît chaque semaine est un…",
+  "reponse": "Hebdomadaire",
+  "pieges": [
+   "Quotidien",
+   "Mensuel",
+   "Bimensuel"
+  ],
+  "emoji": "📰"
+ },
+ {
+  "id": 511,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Comment appelle-t-on la perte totale de la vue ?",
+  "reponse": "Cécité",
+  "pieges": [
+   "Surdité",
+   "Myopie",
+   "Mutité"
+  ]
+ },
+ {
+  "id": 512,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Un animal qui se reproduit en pondant des œufs est…",
+  "reponse": "Ovipare",
+  "pieges": [
+   "Vivipare",
+   "Omnivore",
+   "Ovovivipare"
+  ],
+  "refus": [
+   "Vivipare",
+   "Ovovivipare"
+  ],
+  "emoji": "🥚"
+ },
+ {
+  "id": 513,
+  "type": "liste",
+  "theme": "Littérature",
+  "texte": "Cite les trois mousquetaires d'Alexandre Dumas (d'Artagnan ne compte pas !).",
+  "elements": [
+   [
+    "Athos"
+   ],
+   [
+    "Porthos"
+   ],
+   [
+    "Aramis"
+   ]
+  ],
+  "attendus": 3,
+  "emoji": "⚔️"
+ },
+ {
+  "id": 514,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Le marcassin est le petit de quel animal ?",
+  "reponse": "Sanglier",
+  "pieges": [
+   "Cochon",
+   "Hérisson",
+   "Blaireau"
+  ],
+  "variantes": [
+   "laie",
+   "sangliers"
+  ],
+  "info": "sa mère est la laie",
+  "emoji": "🐗"
+ },
+ {
+  "id": 515,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Peintre italien de la Renaissance, ingénieur et inventeur, j'ai dessiné des machines volantes et peint la Joconde. Je suis mort à Amboise en 1519. Qui suis-je ?",
+  "reponse": "Léonard de Vinci",
+  "pieges": [
+   "Michel-Ange",
+   "Raphaël",
+   "Botticelli"
+  ],
+  "variantes": [
+   "De Vinci",
+   "Leonardo da Vinci",
+   "Léonard",
+   "Da Vinci"
+  ]
+ },
+ {
+  "id": 516,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Humoriste de mon vrai nom Michel Colucci, j'ai fondé les Restos du cœur en 1985. Qui suis-je ?",
+  "reponse": "Coluche",
+  "pieges": [
+   "Bourvil",
+   "Louis de Funès",
+   "Fernand Raynaud"
+  ],
+  "emoji": "🎤"
+ },
+ {
+  "id": 517,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Magistrate, rescapée d'Auschwitz, j'ai fait voter en 1975 la loi sur l'IVG qui porte mon nom. Qui suis-je ?",
+  "reponse": "Simone Veil",
+  "pieges": [
+   "Gisèle Halimi",
+   "Simone de Beauvoir",
+   "Marie Curie"
+  ],
+  "variantes": [
+   "Veil"
+  ]
+ },
+ {
+  "id": 518,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "En 1955, à Montgomery, j'ai refusé de céder ma place à un passager blanc dans un bus. Qui suis-je ?",
+  "reponse": "Rosa Parks",
+  "pieges": [
+   "Harriet Tubman",
+   "Angela Davis",
+   "Michelle Obama"
+  ],
+  "variantes": [
+   "Parks"
+  ],
+  "emoji": "🚌"
+ },
+ {
+  "id": 519,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Écrivain, j'ai pris la défense du capitaine Dreyfus dans un article intitulé « J'accuse… ! ». Qui suis-je ?",
+  "reponse": "Émile Zola",
+  "pieges": [
+   "Victor Hugo",
+   "Guy de Maupassant",
+   "Gustave Flaubert"
+  ],
+  "variantes": [
+   "Zola"
+  ],
+  "emoji": "📜"
+ },
+ {
+  "id": 520,
+  "type": "cash",
+  "theme": "Littérature",
+  "texte": "Qui a écrit Le Petit Prince ?",
+  "reponse": "Antoine de Saint-Exupéry",
+  "pieges": [
+   "Jules Verne",
+   "Victor Hugo",
+   "Albert Camus"
+  ],
+  "variantes": [
+   "Saint-Exupéry",
+   "Saint Exupery",
+   "Exupéry"
+  ],
+  "emoji": "🌹"
+ }
+]

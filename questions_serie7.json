@@ -1,0 +1,320 @@
+[
+ {
+  "id": 601,
+  "type": "cash",
+  "theme": "Rugby",
+  "texte": "Au rugby, comment s'appelle le fait d'aplatir le ballon dans l'en-but adverse ?",
+  "reponse": "Essai",
+  "pieges": [
+   "Drop",
+   "Transformation",
+   "Touche"
+  ],
+  "emoji": "🏉"
+ },
+ {
+  "id": 602,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Comment appelle-t-on trois buts marqués par le même joueur dans un match ?",
+  "reponse": "Coup du chapeau",
+  "pieges": [
+   "Doublé",
+   "Grand chelem",
+   "Panenka"
+  ],
+  "variantes": [
+   "hat-trick",
+   "hat trick",
+   "triplé"
+  ],
+  "emoji": "🎩"
+ },
+ {
+  "id": 603,
+  "type": "nombre",
+  "theme": "Football",
+  "texte": "À combien de mètres du but se trouve le point de penalty ?",
+  "reponse": 11,
+  "tolerance": 0,
+  "pieges": [
+   9,
+   16,
+   20
+  ],
+  "unite": "m"
+ },
+ {
+  "id": 604,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Quel joueur est le seul à avoir gagné trois Coupes du monde ?",
+  "reponse": "Pelé",
+  "pieges": [
+   "Maradona",
+   "Ronaldo",
+   "Cafu"
+  ],
+  "info": "1958, 1962 et 1970",
+  "emoji": "🏆"
+ },
+ {
+  "id": 605,
+  "type": "nombre",
+  "theme": "Football",
+  "texte": "En quelle année Lionel Messi a-t-il gagné son premier Ballon d'or ?",
+  "reponse": 2009,
+  "tolerance": 0,
+  "pieges": [
+   2010,
+   2008,
+   2012
+  ],
+  "emoji": "⚽"
+ },
+ {
+  "id": 606,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Contre quel pays l'Espagne a-t-elle gagné la finale de la Coupe du monde 2010 ?",
+  "reponse": "Pays-Bas",
+  "pieges": [
+   "Allemagne",
+   "Italie",
+   "Portugal"
+  ],
+  "variantes": [
+   "Hollande"
+  ],
+  "info": "1-0 après prolongation, but d'Iniesta"
+ },
+ {
+  "id": 607,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Quel attaquant espagnol est surnommé « El Niño » ?",
+  "reponse": "Fernando Torres",
+  "pieges": [
+   "David Villa",
+   "Raúl",
+   "Xavi"
+  ],
+  "variantes": [
+   "Torres"
+  ]
+ },
+ {
+  "id": 608,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Quel club espagnol est surnommé « Los Leones » ?",
+  "reponse": "Athletic Bilbao",
+  "pieges": [
+   "Valence",
+   "Séville",
+   "Real Sociedad"
+  ],
+  "variantes": [
+   "Bilbao",
+   "Athletic Club"
+  ],
+  "emoji": "🦁"
+ },
+ {
+  "id": 609,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Quel attaquant uruguayen est surnommé « El Pistolero » ?",
+  "reponse": "Luis Suárez",
+  "pieges": [
+   "Edinson Cavani",
+   "Diego Forlán",
+   "Radamel Falcao"
+  ],
+  "variantes": [
+   "Suárez"
+  ],
+  "emoji": "🔫"
+ },
+ {
+  "id": 610,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Quel joueur français est surnommé « Petit Vélo » ?",
+  "reponse": "Mathieu Valbuena",
+  "pieges": [
+   "Franck Ribéry",
+   "Dimitri Payet",
+   "Samir Nasri"
+  ],
+  "variantes": [
+   "Valbuena"
+  ],
+  "emoji": "🚲"
+ },
+ {
+  "id": 611,
+  "type": "liste",
+  "theme": "Football",
+  "texte": "Jusqu'en 2025, seuls trois clubs allemands avaient gagné la Coupe des clubs champions / Ligue des champions. Cite-les !",
+  "elements": [
+   [
+    "Bayern Munich",
+    "Bayern",
+    "Bayern München"
+   ],
+   [
+    "Borussia Dortmund",
+    "Dortmund",
+    "BVB"
+   ],
+   [
+    "Hambourg",
+    "Hambourg SV",
+    "HSV",
+    "Hamburg"
+   ]
+  ],
+  "attendus": 3,
+  "info": "Hambourg en 1983, Dortmund en 1997"
+ },
+ {
+  "id": 612,
+  "type": "nombre",
+  "theme": "Football",
+  "texte": "En quelle année l'OM a-t-il gagné la Ligue des champions ?",
+  "reponse": 1993,
+  "tolerance": 0,
+  "pieges": [
+   1991,
+   1998,
+   1995
+  ],
+  "info": "1-0 contre le Milan AC, but de Basile Boli"
+ },
+ {
+  "id": 613,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Quel club a battu le PSG en finale de la Coupe de France 2019 ?",
+  "reponse": "Stade Rennais",
+  "pieges": [
+   "AS Monaco",
+   "Olympique Lyonnais",
+   "Les Herbiers"
+  ],
+  "variantes": [
+   "Rennes"
+  ],
+  "info": "aux tirs au but après 2-2"
+ },
+ {
+  "id": 614,
+  "type": "cash",
+  "theme": "Football",
+  "texte": "Pour quelle sélection nationale a joué Emmanuel Adebayor ?",
+  "reponse": "Togo",
+  "pieges": [
+   "Nigeria",
+   "Ghana",
+   "Cameroun"
+  ]
+ },
+ {
+  "id": 615,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Passé par Chelsea et la Turquie, j'ai été 4 fois Ballon d'or africain et j'ai gagné 2 fois la CAN. Qui suis-je ?",
+  "reponse": "Samuel Eto'o",
+  "pieges": [
+   "Didier Drogba",
+   "Yaya Touré",
+   "George Weah"
+  ],
+  "variantes": [
+   "Eto'o",
+   "Etoo",
+   "Eto"
+  ]
+ },
+ {
+  "id": 616,
+  "type": "cash",
+  "theme": "UFC",
+  "texte": "Ancien champion de la WWE puis de l'UFC, je suis célèbre pour ma prise « F5 ». Qui suis-je ?",
+  "reponse": "Brock Lesnar",
+  "pieges": [
+   "Mark Hunt",
+   "Cain Velasquez",
+   "Frank Mir"
+  ],
+  "variantes": [
+   "Lesnar"
+  ],
+  "emoji": "🤼"
+ },
+ {
+  "id": 617,
+  "type": "cash",
+  "theme": "UFC",
+  "texte": "Qui a mis fin au règne d'Anderson Silva chez les poids moyens de l'UFC en 2013 ?",
+  "reponse": "Chris Weidman",
+  "pieges": [
+   "Vitor Belfort",
+   "Luke Rockhold",
+   "Dan Henderson"
+  ],
+  "variantes": [
+   "Weidman"
+  ],
+  "emoji": "🥊"
+ },
+ {
+  "id": 618,
+  "type": "cash",
+  "theme": "UFC",
+  "texte": "Sous quel surnom Bruce Buffer annonce-t-il Conor McGregor ?",
+  "reponse": "The Notorious",
+  "pieges": [
+   "The Eagle",
+   "Bones",
+   "The Predator"
+  ],
+  "variantes": [
+   "Notorious"
+  ],
+  "emoji": "🎙️"
+ },
+ {
+  "id": 619,
+  "type": "cash",
+  "theme": "UFC",
+  "texte": "Qui a mis Ben Askren KO en 5 secondes en 2019, le KO le plus rapide de l'UFC ?",
+  "reponse": "Jorge Masvidal",
+  "pieges": [
+   "Kamaru Usman",
+   "Colby Covington",
+   "Nate Diaz"
+  ],
+  "variantes": [
+   "Masvidal"
+  ],
+  "emoji": "⚡"
+ },
+ {
+  "id": 620,
+  "type": "cash",
+  "theme": "UFC",
+  "texte": "Contre qui Ciryl Gane a-t-il gagné la ceinture intérimaire des lourds en 2021 ?",
+  "reponse": "Derrick Lewis",
+  "pieges": [
+   "Francis Ngannou",
+   "Tai Tuivasa",
+   "Alexander Volkov"
+  ],
+  "variantes": [
+   "Lewis"
+  ],
+  "emoji": "🇫🇷"
+ }
+]

@@ -125,7 +125,9 @@ La série 3 (`questions_serie3.json`, ids à partir de 201, corrigée par `serie
 Motus (`motus`), juste prix « plus ou moins » (`justeprix`), silhouette de pays (`silhouette`), horloge à régler (`horloge`),
 rafale vrai/faux chronométrée (`vraifaux`), « qui suis-je » à indices progressifs (`indices`), pourcentages à répartir (`repartition`),
 réflexes (`reflexe`), jeu de Kim (`kim`), noms à placer sur une carte (`etiquettes`), oreille absolue (`oreille`),
-cercle à dessiner (`cercle`) et calcul mental chronométré (`calcul`).
+cercle à dessiner (`cercle`), calcul mental chronométré (`calcul`) et date exacte à trouver en trois étapes, année puis mois puis jour (`date`).
+Le Motus n'accepte que de vrais mots (dictionnaire `donnees/mots_motus.txt`, tiré de la liste « an-array-of-french-words », licence MIT)
+et affiche un clavier AZERTY coloré. Un juste prix peut être contre la montre avec `"duree_s"`.
 Pendant Motus et le juste prix, le navigateur demande les indices à `/serie3/essai/<id>` ; la note finale est recalculée
 par le serveur à partir de tous les essais.
 

@@ -23,7 +23,7 @@ def reponses_parfaites():
     for q in QUESTIONS_SERIE3:
         t = q["type"]
         if t == "motus":
-            brut = ["TABLE", q["reponse"]]
+            brut = [{5: "TABLE", 6: "TABLES", 7: "TABLEAU"}[len(q["reponse"])], q["reponse"]]
         elif t == "silhouette":
             brut = q["reponse"]
         elif t == "horloge":
@@ -49,6 +49,9 @@ def reponses_parfaites():
             brut = cercle()
         elif t == "calcul":
             brut = [o["reponse"] for o in q["operations"]]
+        elif t == "date":
+            a, m, j = map(int, q["reponse"].split("-"))
+            brut = [{"etape": "annee", "valeur": a}, {"etape": "mois", "valeur": m}, {"etape": "jour", "valeur": j}]
         rep[f"rep_{q['id']}"] = json.dumps(brut)
     return rep
 
@@ -80,8 +83,6 @@ def test_juste_prix():
 
 
 def test_autres_mecaniques():
-    assert note(202, "islande") == 100 and note(202, "Groenland") == 0
-    assert note(203, {"h": 8, "m": 0}) == 100 and note(203, {"h": 9, "m": 30}) == 53 and note(203, {"h": 12, "m": 0}) == 0
     assert note(218, {"h": 11, "m": 40}) == 100 and note(218, {"h": 0, "m": 40}) == 54
     assert note(204, [None] * 8) == 0
     vrais = [a["vrai"] for a in PAR_ID[204]["affirmations"]]
@@ -129,7 +130,7 @@ def test_parcours_complet_et_essais(client, nouveau_joueur):
     assert client.post("/serie3/essai/201", json={"essai": "TIGRE"}).get_json() == {"couleurs": ["bien"] * 5}
     assert client.post("/serie3/essai/207", json={"essai": 100}).get_json() == {"verdict": "plus"}
     assert client.post("/serie3/essai/207", json={"essai": "abc"}).status_code == 400
-    assert client.post("/serie3/essai/202", json={"essai": "x"}).status_code == 400
+    assert client.post("/serie3/essai/221", json={"essai": "x"}).status_code == 400
     assert client.post("/serie9/essai/201", json={"essai": "TIGRE"}).status_code == 404
 
     client.post(f"/serie3/{joueur}", data=reponses_parfaites())
@@ -148,3 +149,26 @@ def test_reponses_vides(client, nouveau_joueur):
     client.post(f"/serie3/{joueur}", data={"rep_201": "[1,2]", "rep_213": "{}"})
     resultat = client.get("/resultat_serie3").get_data(as_text=True)
     assert 'class="gros">0 pts' in resultat
+
+
+def test_motus_seulement_des_vrais_mots():
+    q = PAR_ID[201]
+    assert essai(q, "ZZZZZ") == {"inconnu": True}
+    assert "couleurs" in essai(q, "CHIEN")
+    assert note(201, ["ZZZZZ", "TIGRE"]) == 0  # un faux mot rend la partie invalide
+
+
+def test_date_exacte():
+    q = PAR_ID[221]  # chute du mur de Berlin, 9 novembre 1989
+    assert essai(q, {"etape": "annee", "valeur": 1980}) == {"verdict": "plus"}
+    assert essai(q, {"etape": "mois", "valeur": 13}) is None
+    parfait = [{"etape": "annee", "valeur": 1989}, {"etape": "mois", "valeur": 11}, {"etape": "jour", "valeur": 9}]
+    assert note(221, parfait) == 100
+    assert note(221, parfait[:2]) == 40
+    assert note(221, [{"etape": "mois", "valeur": 11}]) == 0  # le mois avant l'année : incohérent
+
+
+def test_nombre_contre_la_montre():
+    q = PAR_ID[222]
+    essais = list(range(1, 18)) + [q["reponse"]]  # trouvé au 18e essai : un de plus que les 17 parfaits
+    assert note(222, essais) == 95

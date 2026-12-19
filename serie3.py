@@ -5,8 +5,10 @@ une réponse brute en JSON et le serveur la note. Motus et le juste prix ont bes
 (« plus », « moins », lettres bien placées) : le navigateur les demande au serveur avec essai(), et la note
 finale est recalculée à partir de la liste complète des essais, sans faire confiance au navigateur.
 """
+import datetime
 import json
 import math
+import os
 import random
 import re
 
@@ -14,8 +16,15 @@ from cartes import point_dans_polygones
 from serie2 import POINTS_MAX, _lineaire, _liste_de_textes, _melanger, _nombre, normaliser
 
 TYPES = {"motus", "silhouette", "horloge", "vraifaux", "indices", "repartition", "justeprix", "reflexe", "kim",
-         "etiquettes", "oreille", "cercle", "calcul"}
+         "etiquettes", "oreille", "cercle", "calcul", "date"}
 ESSAIS_MOTUS = 6
+ETAPES_DATE = ("annee", "mois", "jour")
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+# Dictionnaire du Motus : mots français de 5 à 7 lettres, sans accents (liste « an-array-of-french-words », licence MIT).
+# On ne peut proposer qu'un mot qui existe, comme dans le vrai jeu.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "donnees", "mots_motus.txt"), encoding="utf-8") as _f:
+    DICTIONNAIRE = {ligne.strip() for ligne in _f if ligne.strip()}
 
 
 # ---------- Chargement et vérification ----------
@@ -25,8 +34,14 @@ def _verifier(q, pays):
     if t not in TYPES:
         return f"type inconnu ({', '.join(sorted(TYPES))})"
     if t == "motus":
-        if not re.fullmatch(r"[A-Z]{5}", q["reponse"]):
-            return "la réponse doit faire 5 lettres majuscules sans accent"
+        if not re.fullmatch(r"[A-Z]{5,7}", q["reponse"]):
+            return "la réponse doit faire de 5 à 7 lettres majuscules sans accent"
+        if q["reponse"] not in DICTIONNAIRE:
+            return "la réponse n'est pas dans le dictionnaire du Motus (donnees/mots_motus.txt)"
+    elif t == "date":
+        jour = datetime.date.fromisoformat(q["reponse"])
+        if not (q["annee_min"] <= jour.year <= q["annee_max"]) or q["essais_max"] < 6:
+            return "la date doit être AAAA-MM-JJ entre annee_min et annee_max, avec au moins 6 essais"
     elif t in ("silhouette", "indices"):
         if t == "silhouette" and q["pays"] not in pays:
             return f"code pays inconnu : {q['pays']}"
@@ -139,7 +154,9 @@ def version_publique(q, cartes, pays, rng=random):
     elif t == "repartition":
         pub["categories"] = q["categories"]
     elif t == "justeprix":
-        pub.update({k: q[k] for k in ("min", "max", "unite", "essais_max")})
+        pub.update({k: q[k] for k in ("min", "max", "unite", "essais_max", "duree_s") if k in q})
+    elif t == "date":
+        pub.update({k: q[k] for k in ("annee_min", "annee_max", "essais_max")})
     elif t == "reflexe":
         pub["essais"] = q["essais"]
     elif t == "kim":
@@ -173,7 +190,35 @@ def couleurs_motus(essai, mot):
 
 
 def _essai_motus_valide(valeur, q):
-    return isinstance(valeur, str) and re.fullmatch(rf"[A-Z]{{{len(q['reponse'])}}}", valeur) is not None
+    """Bonne longueur, et un vrai mot (ou la réponse elle-même)."""
+    return (isinstance(valeur, str) and re.fullmatch(rf"[A-Z]{{{len(q['reponse'])}}}", valeur) is not None
+            and (valeur in DICTIONNAIRE or valeur == q["reponse"]))
+
+
+def _verdict_date(q, etape, valeur):
+    """« plus », « moins » ou « trouve » pour l'année, le mois ou le jour ; None si la valeur est impossible."""
+    cible = datetime.date.fromisoformat(q["reponse"])
+    v = _nombre(valeur)
+    bornes = {"annee": (q["annee_min"], q["annee_max"]), "mois": (1, 12), "jour": (1, 31)}
+    if etape not in bornes or v is None or not float(v).is_integer() or not bornes[etape][0] <= v <= bornes[etape][1]:
+        return None
+    attendu = {"annee": cible.year, "mois": cible.month, "jour": cible.day}[etape]
+    return "trouve" if v == attendu else "plus" if v < attendu else "moins"
+
+
+def _rejouer_date(q, essais):
+    """Rejoue les essais d'une date : (nombre d'étapes trouvées, nombre d'essais) ou None si la partie est incohérente."""
+    etape, n = 0, 0
+    for e in essais[:q["essais_max"]]:
+        if not isinstance(e, dict) or etape >= 3 or e.get("etape") != ETAPES_DATE[etape]:
+            return None
+        verdict = _verdict_date(q, e["etape"], e.get("valeur"))
+        if verdict is None:
+            return None
+        n += 1
+        if verdict == "trouve":
+            etape += 1
+    return etape, n
 
 
 def _verdict_prix(v, q):
@@ -186,7 +231,14 @@ def essai(q, valeur):
     """Réponse du serveur à un essai pendant le jeu ; None si l'essai est invalide."""
     if q["type"] == "motus":
         valeur = valeur.upper() if isinstance(valeur, str) else valeur
+        if isinstance(valeur, str) and re.fullmatch(rf"[A-Z]{{{len(q['reponse'])}}}", valeur) and not _essai_motus_valide(valeur, q):
+            return {"inconnu": True}  # pas dans le dictionnaire : l'essai ne compte pas
         return {"couleurs": couleurs_motus(valeur, q["reponse"])} if _essai_motus_valide(valeur, q) else None
+    if q["type"] == "date":
+        if not isinstance(valeur, dict):
+            return None
+        verdict = _verdict_date(q, valeur.get("etape"), valeur.get("valeur"))
+        return {"verdict": verdict} if verdict else None
     if q["type"] == "justeprix":
         v = _nombre(valeur)
         return {"verdict": _verdict_prix(v, q)} if v is not None and q["min"] <= v <= q["max"] else None
@@ -297,7 +349,8 @@ def corriger(q, brut, cartes, pays):
                 if "trouve" in verdicts:
                     n = verdicts.index("trouve") + 1
                     res["ta_reponse"] = f"Trouvé en {n} essai{'s' if n > 1 else ''} ({res['ta_reponse']})"
-                    res["points"] = POINTS_MAX if n <= 3 else max(30, POINTS_MAX - 12 * (n - 3))
+                    parfaits, malus = q.get("essais_parfaits", 3), q.get("malus", 12)
+                    res["points"] = POINTS_MAX if n <= parfaits else max(30, POINTS_MAX - malus * (n - parfaits))
                 else:
                     # Pas trouvé : quelques points si le dernier essai était proche
                     ecart = abs(essais[-1] - q["reponse"]) / (q["max"] - q["min"])
@@ -350,11 +403,28 @@ def corriger(q, brut, cartes, pays):
 
     elif t == "calcul":
         ops = q["operations"]
-        res["bonne_reponse"] = " · ".join(f"{o['texte']} = {o['reponse']:g}" for o in ops)
+        res["bonne_reponse"] = ""  # détail opération par opération, en liste, dans « lignes »
+        valeurs = [_nombre(v) for v in brut] if isinstance(brut, list) and len(brut) == len(ops) else [None] * len(ops)
+        justes = sum(v is not None and abs(v - o["reponse"]) < 1e-9 for v, o in zip(valeurs, ops))
+        res["lignes"] = [("✅ " if v is not None and abs(v - o["reponse"]) < 1e-9 else "❌ ")
+                         + f"{o['texte']} = {o['reponse']:g}" + ("" if v is None else f" (toi : {v:g})")
+                         for v, o in zip(valeurs, ops)]
         if isinstance(brut, list) and len(brut) == len(ops):
-            valeurs = [_nombre(v) for v in brut]
-            justes = sum(v is not None and abs(v - o["reponse"]) < 1e-9 for v, o in zip(valeurs, ops))
-            res["ta_reponse"] = f"{justes} / {len(ops)} justes (" + " · ".join("?" if v is None else f"{v:g}" for v in valeurs) + ")"
+            res["ta_reponse"] = f"{justes} / {len(ops)} justes"
             res["points"] = round(POINTS_MAX * justes / len(ops))
+
+    elif t == "date":
+        cible = datetime.date.fromisoformat(q["reponse"])
+        res["bonne_reponse"] = f"{cible.day} {MOIS[cible.month - 1]} {cible.year}"
+        rejeu = _rejouer_date(q, brut) if isinstance(brut, list) and brut else None
+        if rejeu:
+            etapes, n = rejeu
+            noms = ["l'année", "le mois", "le jour"]
+            if etapes == 3:
+                res["ta_reponse"] = f"Date complète trouvée en {n} essais"
+                res["points"] = POINTS_MAX if n <= q.get("essais_parfaits", 12) else max(40, POINTS_MAX - 4 * (n - q.get("essais_parfaits", 12)))
+            else:
+                res["ta_reponse"] = (f"Trouvé : {', '.join(noms[:etapes])} ({n} essais)" if etapes else f"Rien trouvé en {n} essais")
+                res["points"] = 20 * etapes
 
     return res

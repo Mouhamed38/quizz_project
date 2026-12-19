@@ -141,6 +141,12 @@
         </div>
         {% endif %}
 
+        {% if c.lignes %}
+        <ul class="vf">
+            {% for ligne in c.lignes %}<li>{{ ligne }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
         {% if c.detail_vf %}
         <ul class="vf">
             {% for a in c.detail_vf %}
@@ -186,5 +192,25 @@
             n'hésitez pas à me contacter sur <a href="https://www.linkedin.com/in/kmouhamed/" target="_blank">LinkedIn</a>.</p>
     </div>
 </div>
+{% if total >= maximum * 0.5 %}
+<canvas id="confettis" style="position:fixed;inset:0;pointer-events:none;z-index:1000"></canvas>
+<script>
+// Bon score : pluie de confettis à l'arrivée sur la page
+(function () {
+    const toile = document.getElementById("confettis"), ctx = toile.getContext("2d");
+    toile.width = innerWidth; toile.height = innerHeight;
+    const couleurs = ["#facc15", "#22c55e", "#3b82f6", "#ef4444", "#a855f7", "#f97316"];
+    const bouts = Array.from({length: 250}, () => ({x: Math.random() * innerWidth, y: -Math.random() * innerHeight, v: 2 + Math.random() * 4,
+        t: 6 + Math.random() * 8, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3, c: couleurs[Math.floor(Math.random() * couleurs.length)]}));
+    const debut = performance.now();
+    (function image(now) {
+        ctx.clearRect(0, 0, toile.width, toile.height);
+        for (const b of bouts) { b.y += b.v; b.x += Math.sin(b.a) * 1.5; b.a += b.va;
+            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = b.c; ctx.fillRect(-b.t / 2, -b.t / 4, b.t, b.t / 2); ctx.restore(); }
+        if (now - debut < 5000) requestAnimationFrame(image); else toile.remove();
+    })(debut);
+})();
+</script>
+{% endif %}
 </body>
 </html>

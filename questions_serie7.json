@@ -16,27 +16,23 @@
   "id": 602,
   "type": "cash",
   "theme": "Football",
-  "texte": "Comment appelle-t-on trois buts marqués par le même joueur dans un match ?",
-  "reponse": "Coup du chapeau",
+  "texte": "Au foot, qu'est-ce qu'un hat-trick ?",
+  "reponse": "Trois buts marqués par le même joueur dans un match",
   "pieges": [
-   "Doublé",
-   "Grand chelem",
-   "Panenka"
+   "Un but marqué directement sur corner",
+   "Trois victoires de suite en championnat",
+   "Un ballon passé au-dessus de la tête d'un adversaire"
   ],
-  "variantes": [
-   "hat-trick",
-   "hat trick",
-   "triplé"
-  ],
-  "emoji": "🎩"
+  "emoji": "⚽",
+  "carre_direct": true
  },
  {
   "id": 603,
   "type": "nombre",
   "theme": "Football",
-  "texte": "À combien de mètres du but se trouve le point de penalty ?",
+  "texte": "À combien de mètres du but se trouve le point de penalty ? (à 1 m près)",
   "reponse": 11,
-  "tolerance": 0,
+  "tolerance": 1,
   "pieges": [
    9,
    16,

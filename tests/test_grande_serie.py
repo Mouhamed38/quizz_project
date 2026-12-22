@@ -5,7 +5,7 @@ import app as appli
 def test_contenu_de_la_grande_serie():
     questions = appli.SERIES[10]["questions"]
     themes = {q["theme"] for q in questions}
-    assert "L'Attaque des Titans" not in themes and "UFC" not in themes
+    assert not themes & {"L'Attaque des Titans", "UFC", "One Piece"}
     ids = [q["id"] - appli.GRANDE_SERIE_DECALAGE for q in questions]
     assert not set(ids) & appli.GRANDE_SERIE_RETIREES
     assert {401, 501, 602, 701, 720}.issubset(ids)
@@ -25,3 +25,36 @@ def test_jouable_apres_les_series_separees(client, nouveau_joueur):
     assert client.post("/serie10/essai/1401", json={"essai": {"cash": "varsovi"}}).get_json()["verdict"] == "juste"
     client.post(f"/serie10/{joueur}", data={})
     assert 'class="gros">100 pts' in client.get("/resultat_serie10").get_data(as_text=True)
+
+
+def test_le_formulaire_mene_a_la_grande_serie(client):
+    from conftest import PROFIL
+    reponse = client.post("/form", data={**PROFIL, "interests[]": ["Histoire"]})
+    assert "/serie10/" in reponse.headers["Location"]
+
+
+def test_vocabulaire_en_carre_d_office(client, nouveau_joueur):
+    joueur = nouveau_joueur()
+    q = appli.SERIES[10]["par_id"][1503]
+    pub = appli.SERIES[10]["publique"](q)
+    assert pub["carre_direct"] and len(pub["options"]) == 4 and "pléthore" in pub["texte"]
+    assert pub["options"] == appli.SERIES[10]["publique"](q)["options"]  # toujours le même ordre
+    client.get(f"/serie10/{joueur}")
+    assert client.post("/serie10/essai/1503", json={"essai": {"cash": "surabondance"}}).status_code == 400
+    assert client.post("/serie10/essai/1503", json={"essai": {"aide": 2}}).status_code == 400
+    rep = client.post("/serie10/essai/1503", json={"essai": {"choix": q["reponse"]}}).get_json()
+    assert rep["verdict"] == "juste" and rep["points"] == 50
+    assert client.post("/serie10/essai/1602", json={"essai": {"choix": "n'importe quoi"}}).status_code == 400
+    rep = client.post("/serie10/essai/1511", json={"essai": {"choix": appli.SERIES[10]["par_id"][1511]["pieges"][0]}}).get_json()
+    assert rep["verdict"] == "faux" and rep["points"] == 0
+
+
+def test_penalty_a_un_metre_pres():
+    from serie_cash import juger
+    q = appli.SERIES[10]["par_id"][1603]
+    assert juger(q, "12") == "juste" and juger(q, "10") == "juste" and juger(q, "16") == "faux"
+
+
+def test_les_emojis_ne_donnent_pas_la_reponse():
+    par_id = appli.SERIES[10]["par_id"]
+    assert "emoji" not in par_id[1502] and "emoji" not in par_id[1514] and par_id[1602]["emoji"] != "🎩"

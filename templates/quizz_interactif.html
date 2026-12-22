@@ -328,6 +328,16 @@
         .trouves { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 36px; }
         .pastille { background: #166534; border-radius: 20px; padding: 6px 14px; animation: apparition .25s; }
         .score-cash { color: #facc15; font-weight: bold; }
+        /* La question en grand, les aides plus discrètes */
+        .q-cash h2, .q-nombre h2, .q-liste h2 { font-size: 34px; line-height: 1.25; text-align: center; margin: 22px 0 26px; }
+        .q-cash .gros-emoji, .q-nombre .gros-emoji { font-size: 48px; margin: -10px 0 12px; }
+        .q-cash .cash-zone, .q-nombre .cash-zone { padding: 12px 14px; border-width: 1px; }
+        .q-cash .cash-titre, .q-nombre .cash-titre { font-size: 14px; margin-bottom: 8px; }
+        .q-cash .aide, .q-nombre .aide { font-size: 12px; margin-top: 6px; }
+        .q-cash .aides, .q-nombre .aides { gap: 8px; margin-top: 10px; }
+        .q-cash .aide-btn, .q-nombre .aide-btn { padding: 8px; font-size: 14px; min-width: 150px; }
+        .q-cash .aide-btn small, .q-nombre .aide-btn small { font-size: 12px; }
+        .carre-direct-info { text-align: center; color: #aaa; font-size: 14px; }
 
         /* ===== Série 9 : mémoire et dessin ===== */
         .simon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 300px; margin: 10px auto; }
@@ -1837,6 +1847,7 @@ const WIDGETS = {
 
     cash(q, zone) {
         if (q.emoji) zone.appendChild(el("div", {class: "gros-emoji", texte: q.emoji}));
+        if (q.carre_direct) return WIDGETS.carreDirect(q, zone);
         const nombre = q.type === "nombre";
         const champ = el("input", {type: "text", class: "saisie", autocomplete: "off", maxlength: 80, inputmode: nombre ? "decimal" : "text",
                                    placeholder: nombre ? "Ton nombre…" + (q.unite ? " (en " + q.unite + ")" : "") : "Écris ta réponse…"});
@@ -1924,6 +1935,33 @@ const WIDGETS = {
     },
 
     nombre(q, zone) { WIDGETS.cash(q, zone); },
+
+    // Question à 4 propositions d'office (ex. « Que signifie pléthore ? ») : on clique directement
+    carreDirect(q, zone) {
+        const props = el("div", {class: "propositions"});
+        const verdict = el("div", {class: "verdict"});
+        zone.append(el("p", {class: "carre-direct-info", texte: "🟨 Carré d'office : 4 propositions, la bonne vaut 50 pts"}), props, verdict);
+        const finir = (rep, choisi) => {
+            props.querySelectorAll("button").forEach(b => {
+                b.disabled = true;
+                if (b.textContent === rep.option) b.classList.add("bonne");
+                else if (b.textContent === choisi) b.classList.add("mauvaise");
+            });
+            verdict.className = "verdict " + (rep.verdict === "juste" ? "ok" : "ko");
+            verdict.textContent = rep.verdict === "juste" ? `✅ Bravo ! +${rep.points} pts` : "❌ Raté !";
+            if (!rep.deja) { if (rep.verdict === "juste") jouerNote(523, 0, 0.12), jouerNote(784, 0.12, 0.25); else jouerNote(220, 0, 0.3, "sawtooth", 0.15); }
+            ajouterScore(rep.points || 0);
+            repondre(q, {fini: true});
+        };
+        props.replaceChildren(...q.options.map(o => el("button", {type: "button", class: "proposition", texte: o, onclick: async () => {
+            props.querySelectorAll("button").forEach(x => x.disabled = true);
+            const rep = await demander(q, {choix: o});
+            if (!rep) { props.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+            finir(rep, o);
+        }})));
+        const d = q.deja;
+        if (d && d.fini) finir({deja: true, verdict: d.points > 0 ? "juste" : "faux", points: d.points, option: d.option}, null);
+    },
 
     // ===================== Série 9 : mémoire =====================
 
@@ -2296,7 +2334,7 @@ function ajouterScore(points) {
 const conteneur = document.getElementById("questions");
 QUESTIONS.forEach((q, i) => {
     const zone = el("div", {class: "zone"});
-    const bloc = el("div", {class: "question", id: "bloc_" + q.id}, [
+    const bloc = el("div", {class: "question q-" + q.type, id: "bloc_" + q.id}, [
         el("span", {class: "theme", texte: q.theme}),
         el("h2", {texte: `${i + 1}. ${q.texte}`}),
         zone,

@@ -158,10 +158,12 @@ def charger_questions_cash(chemin):
                 pieges = q["pieges"]
                 if len(pieges) != 3 or len({str(p) for p in pieges} | {str(q["reponse"])}) != 4:
                     erreur = "il faut exactement 3 pièges, tous différents de la réponse"
-                elif q["type"] == "cash" and any(juger(q, p) == "juste" for p in pieges):
+                elif q["type"] == "cash" and not q.get("carre_direct") and any(juger(q, p) == "juste" for p in pieges):
                     erreur = "un piège serait accepté comme bonne réponse : il est trop proche"
                 elif q["type"] == "nombre" and any(abs(p - q["reponse"]) <= q.get("tolerance", 0) for p in pieges):
                     erreur = "un piège est dans la tolérance"
+                elif q.get("carre_direct") and q["type"] != "cash":
+                    erreur = "« carre_direct » (4 propositions d'office) ne marche qu'avec le type cash"
         except (KeyError, TypeError) as e:
             erreur = f"champ manquant ou mal formé ({e})"
         if erreur:
@@ -203,6 +205,8 @@ def version_publique(q, etat=None):
             pub[k] = q[k]
     if q["type"] == "liste":
         pub["essais_max"] = essais_liste(q)
+    if q.get("carre_direct"):
+        pub.update(carre_direct=True, options=options_fixes(q))
     pub["deja"] = resume(q, etat)
     return pub
 
@@ -217,6 +221,11 @@ def options(q, combien, rng=random):
     choix = [q["reponse"]] + q["pieges"][: combien - 1]
     rng.shuffle(choix)
     return [_affiche(c, q) for c in choix]
+
+
+def options_fixes(q):
+    """Les 4 propositions d'une question « carre_direct » : mélangées, mais toujours dans le même ordre pour cette question."""
+    return options(q, 4, random.Random(q["id"]))
 
 
 def essai(q, valeur, etat, rng=random):
@@ -251,6 +260,13 @@ def essai(q, valeur, etat, rng=random):
         if etat.get("fini"):
             rep.update(points=points_de(q, etat), bonne=solution(q))
         return rep
+
+    if q.get("carre_direct"):
+        # Question à 4 propositions d'office (ex. « Que signifie pléthore ? ») : pas de cash ni de duo
+        if "choix" not in valeur:
+            return None
+        etat.setdefault("mode", "carre")
+        etat.setdefault("options", options_fixes(q))
 
     if "cash" in valeur:
         saisie = valeur["cash"]

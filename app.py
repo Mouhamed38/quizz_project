@@ -172,8 +172,12 @@ SERIES[9] = {"questions": serie9.charger_questions_serie9(os.path.join(app.root_
              "nom": "test mémoire et dessin"}
 # Série 10 : la grande série, toutes les questions des séries 5 à 8 mélangées, sans les thèmes trop pointus
 # (L'Attaque des Titans, UFC) et en ne gardant que les questions de foot vraiment grand public.
-GRANDE_SERIE_RETIREES = {605, 607, 608, 609, 610, 611, 613, 614, 615}  # foot trop pointu
-GRANDE_SERIE_THEMES_RETIRES = {"L'Attaque des Titans", "UFC"}
+GRANDE_SERIE_RETIREES = {605, 607, 608, 609, 610, 611, 613, 614, 615,  # foot trop pointu
+                         704}  # les trois balles du Quidditch
+GRANDE_SERIE_THEMES_RETIRES = {"L'Attaque des Titans", "UFC", "One Piece"}
+# True : après le formulaire, le joueur arrive directement sur la grande série et les autres séries sont cachées
+# (elles restent jouables par leur adresse, ex. /choix/<id>). Mettre False pour revenir à la page de choix.
+GRANDE_SERIE_SEULE = True
 
 
 def melanger_themes(listes):
@@ -339,6 +343,8 @@ def user_info():
         enregistrer_prediction(newuser)
         print(newuser.id)
         session['joueur'] = newuser.id
+        if GRANDE_SERIE_SEULE:
+            return redirect(url_for('quizz_interactif', n=10, id=newuser.id))
         return redirect(url_for('choix_serie', id=newuser.id))
     return render_template('form.html')# Affiche le formulaire
 
@@ -599,7 +605,7 @@ def resultat_interactif(n):
                                             .filter_by(serie=n)).scalar() / nb_joueurs
     user = db.session.get(User, joueur)
     maximum = serie2.POINTS_MAX * len(serie["questions"])
-    autres = [(k, SERIES[k]["nom"] if k in SERIES else "le classique") for k in [1] + sorted(SERIES) if k != n]
+    autres = [] if GRANDE_SERIE_SEULE else [(k, SERIES[k]["nom"] if k in SERIES else "le classique") for k in [1] + sorted(SERIES) if k != n]
     return render_template("result_interactif.html", n=n, total=total, maximum=maximum,
                            sur20=round(total / maximum * 20, 1),
                            auto_evaluation=lire_entier(user.auto_evaluation, 0, 20) if user is not None else None,

@@ -3,70 +3,66 @@
   "id": 501,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Comment appelle-t-on un joueur de ping-pong ?",
-  "reponse": "Pongiste",
+  "texte": "Qu'est-ce qu'un pongiste ?",
+  "reponse": "Un joueur de ping-pong",
   "pieges": [
-   "Raquettiste",
-   "Tennisman de table",
-   "Pingpongueur"
+   "Un joueur de water-polo",
+   "Un ouvrier qui construit des ponts",
+   "Un pêcheur d'éponges"
   ],
-  "emoji": "🏓"
+  "carre_direct": true
  },
  {
   "id": 502,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Un palefrenier s'occupe de quel animal ?",
-  "reponse": "Cheval",
+  "texte": "Qu'est-ce qu'un palefrenier ?",
+  "reponse": "Une personne qui s'occupe des chevaux",
   "pieges": [
-   "Vache",
-   "Mouton",
-   "Chien"
+   "Un fabricant de pelles",
+   "Un gardien de phare",
+   "Un ouvrier qui récolte le sel"
   ],
-  "variantes": [
-   "chevaux",
-   "les chevaux"
-  ],
-  "emoji": "🐴"
+  "carre_direct": true
  },
  {
   "id": 503,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Quel mot désigne une abondance excessive, une surabondance ?",
-  "reponse": "Pléthore",
+  "texte": "Que signifie « pléthore » ?",
+  "reponse": "Une abondance excessive, une surabondance",
   "pieges": [
-   "Pénurie",
-   "Plénitude",
-   "Parcimonie"
-  ]
+   "Un manque, une pénurie",
+   "Une très grande fatigue",
+   "Un mélange de couleurs vives"
+  ],
+  "carre_direct": true
  },
  {
   "id": 504,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Comment qualifie-t-on quelqu'un qui manque d'audace et de courage ?",
-  "reponse": "Pusillanime",
+  "texte": "Que veut dire « pusillanime » ?",
+  "reponse": "Qui manque d'audace et de courage",
   "pieges": [
-   "Magnanime",
-   "Unanime",
-   "Pugnace"
-  ]
+   "Qui est généreux et pardonne facilement",
+   "Qui aime la bagarre",
+   "Qui est d'accord avec tout le monde"
+  ],
+  "carre_direct": true
  },
  {
   "id": 505,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Quelqu'un qui aime l'humanité et l'aide sans rien attendre en retour est…",
-  "reponse": "Philanthrope",
+  "texte": "Qu'est-ce qu'un philanthrope ?",
+  "reponse": "Une personne qui aide les autres sans rien attendre en retour",
   "pieges": [
-   "Misanthrope",
-   "Anthropologue",
-   "Philatéliste"
+   "Une personne qui collectionne les timbres",
+   "Une personne qui déteste le genre humain",
+   "Une personne qui étudie les origines de l'homme"
   ],
-  "refus": [
-   "Misanthrope"
-  ]
+  "carre_direct": true
  },
  {
   "id": 506,
@@ -117,56 +113,54 @@
   "id": 509,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Au théâtre, les indications de mise en scène écrites par l'auteur s'appellent des…",
-  "reponse": "Didascalies",
+  "texte": "Au théâtre, que sont les didascalies ?",
+  "reponse": "Les indications de mise en scène écrites par l'auteur",
   "pieges": [
-   "Tirades",
-   "Apartés",
-   "Répliques"
+   "Les longues répliques d'un seul personnage",
+   "Les paroles qu'un personnage dit pour lui seul",
+   "Les saluts des acteurs à la fin de la pièce"
   ],
-  "emoji": "🎭"
+  "emoji": "🎭",
+  "carre_direct": true
  },
  {
   "id": 510,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Un journal qui paraît chaque semaine est un…",
-  "reponse": "Hebdomadaire",
+  "texte": "Qu'est-ce qu'un journal hebdomadaire ?",
+  "reponse": "Un journal qui paraît chaque semaine",
   "pieges": [
-   "Quotidien",
-   "Mensuel",
-   "Bimensuel"
+   "Un journal qui paraît chaque jour",
+   "Un journal qui paraît chaque mois",
+   "Un journal qui paraît deux fois par an"
   ],
-  "emoji": "📰"
+  "carre_direct": true
  },
  {
   "id": 511,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Comment appelle-t-on la perte totale de la vue ?",
-  "reponse": "Cécité",
+  "texte": "Qu'est-ce que la cécité ?",
+  "reponse": "La perte totale de la vue",
   "pieges": [
-   "Surdité",
-   "Myopie",
-   "Mutité"
-  ]
+   "La perte totale de l'ouïe",
+   "La perte de l'odorat",
+   "L'impossibilité de parler"
+  ],
+  "carre_direct": true
  },
  {
   "id": 512,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Un animal qui se reproduit en pondant des œufs est…",
-  "reponse": "Ovipare",
+  "texte": "Que veut dire « ovipare » pour un animal ?",
+  "reponse": "Il se reproduit en pondant des œufs",
   "pieges": [
-   "Vivipare",
-   "Omnivore",
-   "Ovovivipare"
+   "Ses petits naissent déjà formés",
+   "Il mange de tout",
+   "Il ne vit que la nuit"
   ],
-  "refus": [
-   "Vivipare",
-   "Ovovivipare"
-  ],
-  "emoji": "🥚"
+  "carre_direct": true
  },
  {
   "id": 513,
@@ -191,19 +185,15 @@
   "id": 514,
   "type": "cash",
   "theme": "Vocabulaire",
-  "texte": "Le marcassin est le petit de quel animal ?",
-  "reponse": "Sanglier",
+  "texte": "Qu'est-ce qu'un marcassin ?",
+  "reponse": "Le petit du sanglier",
   "pieges": [
-   "Cochon",
-   "Hérisson",
-   "Blaireau"
-  ],
-  "variantes": [
-   "laie",
-   "sangliers"
+   "Le petit du cerf",
+   "Le petit du blaireau",
+   "Le petit du hérisson"
   ],
   "info": "sa mère est la laie",
-  "emoji": "🐗"
+  "carre_direct": true
  },
  {
   "id": 515,

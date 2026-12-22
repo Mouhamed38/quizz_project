@@ -22,6 +22,7 @@
         .serie.quatre .bouton { background: linear-gradient(90deg, #22c55e, #0ea5e9); color: white; }
         .serie.cash .bouton { background: linear-gradient(90deg, #facc15, #f97316); color: black; }
         .serie.cash { width: 300px; border-top: 4px solid #facc15; }
+        .serie.cash.grande { width: 520px; border-top: 4px solid #facc15; box-shadow: 0 0 25px rgba(250,204,21,0.35); }
         .serie.faite { opacity: .75; }
         h2.section { color: #facc15; margin: 50px 0 5px; font-size: 26px; }
         .regle { color: #ddd; max-width: 760px; margin: 0 auto 25px; line-height: 1.6; font-size: 17px; }
@@ -31,7 +32,24 @@
 </head>
 <body>
     <h1>Choisis ta série 🎯</h1>
-    <p class="sous-titre">Huit séries pour te creuser la tête. Tu pourras faire les autres ensuite !</p>
+    <p class="sous-titre">Commence par la grande série : toutes les questions à la suite, tous les thèmes mélangés.</p>
+    <p class="regle">À chaque question : <strong>écris la réponse (Cash : 100 pts)</strong>, ou demande <strong>4 propositions (Carré : 50 pts)</strong>
+        ou <strong>2 propositions (Duo : 25 pts)</strong>. Pas besoin d’une orthographe parfaite.</p>
+    <div class="series">
+        <a class="serie cash grande{% if faites[10] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=10, id=id) }}">
+            <span class="emoji">🏆</span>
+            <h2>La grande série</h2>
+            <ul>
+                <li>{{ nb_grande_serie }} questions à la suite, tous thèmes mélangés</li>
+                <li>Géographie, sciences, histoire, mots, personnalités, sport, Harry Potter, One Piece, Disney, cinéma…</li>
+                <li>Cash, Carré ou Duo à chaque question</li>
+            </ul>
+            {% if faites[10] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la grande série</span>
+        </a>
+    </div>
+
+    <h2 class="section">🎯 Les séries séparées</h2>
     <div class="series">
         <a class="serie un{% if serie1_faite %} faite{% endif %}" href="{{ url_for('quizz', id=id) }}">
             <span class="emoji">🧠</span>

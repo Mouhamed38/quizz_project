@@ -170,6 +170,30 @@ SERIES[9] = {"questions": serie9.charger_questions_serie9(os.path.join(app.root_
              "publique": serie9.version_publique,
              "corriger": serie9.corriger,
              "nom": "test mémoire et dessin"}
+# Série 10 : la grande série, toutes les questions des séries 5 à 8 mélangées, sans les thèmes trop pointus
+# (L'Attaque des Titans, UFC) et en ne gardant que les questions de foot vraiment grand public.
+GRANDE_SERIE_RETIREES = {605, 607, 608, 609, 610, 611, 613, 614, 615}  # foot trop pointu
+GRANDE_SERIE_THEMES_RETIRES = {"L'Attaque des Titans", "UFC"}
+
+
+def melanger_themes(listes):
+    """Répartit les questions de plusieurs listes régulièrement, pour que les thèmes alternent (ordre fixe)."""
+    positions = [((i + 0.5) / len(l), k, q) for k, l in enumerate(listes) for i, q in enumerate(l)]
+    return [q for _, _, q in sorted(positions, key=lambda t: (t[0], t[1]))]
+
+
+# Les questions sont copiées avec un id décalé de 1000 (1401, 1501…) : un joueur peut ainsi jouer la grande série
+# même s'il a déjà fait les séries séparées (une seule réponse par question et par joueur dans la base).
+GRANDE_SERIE_DECALAGE = 1000
+SERIES[10] = {"questions": melanger_themes([[dict(q, id=q["id"] + GRANDE_SERIE_DECALAGE) for q in SERIES[n]["questions"]
+                                             if q["id"] not in GRANDE_SERIE_RETIREES
+                                             and q.get("theme") not in GRANDE_SERIE_THEMES_RETIRES]
+                                            for n in (5, 6, 7, 8)]),
+              "publique": serie_cash.version_publique,
+              "corriger": serie_cash.corriger,
+              "essai": serie_cash.essai,
+              "etat": True,
+              "nom": "la grande série"}
 for _n, _serie in SERIES.items():
     _serie["par_id"] = {q["id"]: q for q in _serie["questions"]}
 QUESTIONS_SERIE2 = SERIES[2]["questions"]
@@ -324,7 +348,7 @@ def choix_serie(id):
     db.get_or_404(User, id)
     faites = {n: points_serie(n, id) is not None for n in SERIES}
     faites[1] = score_enregistre(id) is not None
-    return render_template('choix_serie.html', id=id, faites=faites,
+    return render_template('choix_serie.html', id=id, faites=faites, nb_grande_serie=len(SERIES[10]["questions"]),
                            serie1_faite=faites[1], serie2_faite=faites[2], serie3_faite=faites[3], serie4_faite=faites[4])
 
 @app.route('/media/<int:question_id>')

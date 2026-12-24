@@ -24,13 +24,19 @@ def test_jouable_apres_les_series_separees(client, nouveau_joueur):
     assert "Varsovie" not in page
     assert client.post("/serie10/essai/1401", json={"essai": {"cash": "varsovi"}}).get_json()["verdict"] == "juste"
     client.post(f"/serie10/{joueur}", data={})
-    assert 'class="gros">100 pts' in client.get("/resultat_serie10").get_data(as_text=True)
+    resultat = client.get("/resultat_serie10").get_data(as_text=True)
+    assert 'class="gros">100 pts' in resultat
+    assert f"/choix/{joueur}" in resultat  # à la fin, on revient au choix des séries
 
 
-def test_le_formulaire_mene_a_la_grande_serie(client):
+def test_le_formulaire_mene_a_la_page_de_choix(client):
+    # Aucune série ne démarre toute seule : le joueur choisit sur la page de choix
     from conftest import PROFIL
     reponse = client.post("/form", data={**PROFIL, "interests[]": ["Histoire"]})
-    assert "/serie10/" in reponse.headers["Location"]
+    assert "/choix/" in reponse.headers["Location"]
+    joueur = int(reponse.headers["Location"].rsplit("/", 1)[1])
+    page = client.get(f"/choix/{joueur}").get_data(as_text=True)
+    assert page.index(f"/serie10/{joueur}") < page.index(f"/serie5/{joueur}")  # la grande série est en tête
 
 
 def test_vocabulaire_en_carre_d_office(client, nouveau_joueur):

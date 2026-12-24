@@ -177,7 +177,7 @@ GRANDE_SERIE_RETIREES = {605, 607, 608, 609, 610, 611, 613, 614, 615,  # foot tr
 GRANDE_SERIE_THEMES_RETIRES = {"L'Attaque des Titans", "UFC", "One Piece"}
 # True : après le formulaire, le joueur arrive directement sur la grande série et les autres séries sont cachées
 # (elles restent jouables par leur adresse, ex. /choix/<id>). Mettre False pour revenir à la page de choix.
-GRANDE_SERIE_SEULE = True
+GRANDE_SERIE_SEULE = False
 
 
 def melanger_themes(listes):

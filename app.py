@@ -294,6 +294,8 @@ def home():
             <h1>Bienvenue dans le Quiz de l’Axoulou !</h1>
             <p>Prêt à montrer que t’as le cerveau bien affûté ? 🔥</p>
             <a class="start-btn" href="/form">💡 Commencer le Quiz 💡</a>
+            <p>30 épreuves, les mêmes pour tout le monde, qui changent chaque jour :</p>
+            <a class="start-btn" href="/jour">Défi du jour</a>
             <p>Ou teste ton œil, ton oreille et ta main, seul ou en duel :</p>
             <a class="start-btn" href="/defi">Qui peut faire mieux ?</a>
         </div>
@@ -307,6 +309,20 @@ def home():
 def defi():
     # Les dix jeux de perception : une page autonome, sans formulaire ni enregistrement en base
     return send_from_directory(app.static_folder, 'defi.html')
+
+@app.route('/jour')
+def defi_du_jour():
+    # 30 épreuves tirées à partir de la date : une page autonome, comme /defi
+    return send_from_directory(app.static_folder, 'jour.html')
+
+@app.route('/<any("jeux.js","jour-questions.json","jour-cartes.json"):fichier>')
+def fichier_des_defis(fichier):
+    # Chargés par /defi et /jour avec une adresse relative, pour que ces pages marchent aussi hors du site
+    return send_from_directory(app.static_folder, fichier)
+
+@app.route('/jour-mots.txt')
+def mots_du_defi():
+    return send_from_directory(os.path.join(app.root_path, 'donnees'), 'mots_motus.txt')
 
 #Fonction formulaire 
 @app.route('/form',methods=['GET','POST'])

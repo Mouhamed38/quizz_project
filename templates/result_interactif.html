@@ -180,6 +180,10 @@
     {% endfor %}
 
     <div class="boutons">
+        <a class="btn" href="{{ url_for('choix_serie', id=joueur) }}">🎯 Choisir une autre série</a>
+        <a class="btn secondaire" href="{{ url_for('home') }}">🏠 Accueil</a>
+    </div>
+    <div class="boutons">
         {% for k, nom in autres %}
         <a class="btn{% if k != 1 %} secondaire{% endif %}" href="{{ url_for('quizz', id=joueur) if k == 1 else url_for('quizz_interactif', n=k, id=joueur) }}">Série {{ k }} : {{ nom }}</a>
         {% endfor %}

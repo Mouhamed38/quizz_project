@@ -9,6 +9,7 @@ from flask_sqlalchemy import SQLAlchemy
 from werkzeug.wrappers import ResponseStream
 from prediction import charger_modele, profil_depuis_user
 from cartes import charger_cartes
+import geoguessr
 import serie2
 import serie3
 import serie4
@@ -298,6 +299,8 @@ def home():
             <a class="start-btn" href="/jour">Défi du jour</a>
             <p>Ou teste ton œil, ton oreille et ta main, seul ou en duel :</p>
             <a class="start-btn" href="/defi">Qui peut faire mieux ?</a>
+            <p>Ou devine où a été prise la photo, sur la carte du monde :</p>
+            <a class="start-btn" href="/geo">🌍 Où est-ce ?</a>
         </div>
     </body>
     </html>
@@ -505,6 +508,39 @@ def resultats_detailles(user_id, score):
         })
     details["corrections"] = corrections
     return details
+
+# ---------- Petit GeoGuessr : une photo, un clic sur la carte du monde, un score selon la distance ----------
+QUESTIONS_GEO = geoguessr.charger_questions_geo(os.path.join(app.root_path, "questions_geo.json"))
+GEO_PAR_ID = {q["id"]: q for q in QUESTIONS_GEO}
+
+@app.route('/geo')
+def geo():
+    # Le petit GeoGuessr : une page autonome, comme /defi, sans formulaire ni enregistrement en base
+    return render_template('geo.html', carte=cartes_pour_la_page()["monde"])
+
+@app.route('/geo/partie')
+def geo_partie():
+    # Tire une manche : n lieux au hasard, sans jamais renvoyer leur nom ni leur pays
+    n = lire_entier(request.args.get("n"), 1, 20) or 5
+    exclus = {int(x) for x in (request.args.get("vus") or "").split(",") if x.isdigit()}
+    choisies = geoguessr.choisir_partie(QUESTIONS_GEO, n, exclus)
+    return {"lieux": [geoguessr.version_publique(q) for q in choisies]}
+
+@app.route('/geo/photo/<int:lieu_id>')
+def geo_photo(lieu_id):
+    q = GEO_PAR_ID.get(lieu_id)
+    if q is None:
+        abort(404)
+    return send_from_directory(os.path.join(app.root_path, "donnees", "geo"), f"{lieu_id}.jpg",
+                               download_name=f"lieu{lieu_id}.jpg")
+
+@app.route('/geo/corriger/<int:lieu_id>', methods=['POST'])
+def geo_corriger(lieu_id):
+    q = GEO_PAR_ID.get(lieu_id)
+    if q is None:
+        abort(404)
+    donnees = request.get_json(silent=True)
+    return geoguessr.corriger(q, donnees.get("clic") if isinstance(donnees, dict) else None, CARTES["monde"], PAYS)
 
 # ---------- Séries interactives (2 et 3) ----------
 

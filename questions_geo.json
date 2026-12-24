@@ -1,0 +1,664 @@
+[
+ {
+  "id": 901,
+  "nom": "la tour Eiffel, à Paris",
+  "pays": "France",
+  "code": "FRA",
+  "lat": 48.8584,
+  "lon": 2.2945,
+  "anecdote": "Construite pour l'Exposition universelle de 1889, elle devait être démontée au bout de vingt ans.",
+  "credit": {
+   "auteur": "Sabrina Bol",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_au_coucher_de_soleil_vue_du_pont_de_l'Alma.jpg"
+  }
+ },
+ {
+  "id": 902,
+  "nom": "le Mont-Saint-Michel",
+  "pays": "France",
+  "code": "FRA",
+  "lat": 48.6361,
+  "lon": -1.5115,
+  "anecdote": "À marée haute, la mer peut l'entourer complètement.",
+  "credit": {
+   "auteur": "Tristan Mimet",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Mont_Saint_Michel_(177064519).jpeg"
+  }
+ },
+ {
+  "id": 903,
+  "nom": "la Sagrada Família, à Barcelone",
+  "pays": "Espagne",
+  "code": "ESP",
+  "lat": 41.4036,
+  "lon": 2.1744,
+  "anecdote": "Sa construction a commencé en 1882.",
+  "credit": {
+   "auteur": "Cezary p",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_in_Barcelona.jpg"
+  }
+ },
+ {
+  "id": 904,
+  "nom": "le Colisée, à Rome",
+  "pays": "Italie",
+  "code": "ITA",
+  "lat": 41.8902,
+  "lon": 12.4922,
+  "anecdote": "L'amphithéâtre a été inauguré en l'an 80.",
+  "credit": {
+   "auteur": "Marcok - it.wikipedia.org",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Colonne_Tempio_Venere_Colosseo_Roma_09feb08.jpg"
+  }
+ },
+ {
+  "id": 905,
+  "nom": "la tour de Pise",
+  "pays": "Italie",
+  "code": "ITA",
+  "lat": 43.723,
+  "lon": 10.3966,
+  "anecdote": "Elle a commencé à pencher pendant sa construction, au XIIe siècle.",
+  "credit": {
+   "auteur": "Hannes Henn",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Leaning_Tower_of_Pisa_-_panoramio_-_Hannes_Henn.jpg"
+  }
+ },
+ {
+  "id": 906,
+  "nom": "la place Saint-Marc, à Venise",
+  "pays": "Italie",
+  "code": "ITA",
+  "lat": 45.434,
+  "lon": 12.3385,
+  "anecdote": "Le campanile s'est effondré en 1902, puis a été reconstruit à l'identique.",
+  "credit": {
+   "auteur": "Ștefan Jurcă from Munich, Germany",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Piazza_San_Marco_(27997718740).jpg"
+  }
+ },
+ {
+  "id": 907,
+  "nom": "Tower Bridge, à Londres",
+  "pays": "Royaume-Uni",
+  "code": "GBR",
+  "lat": 51.5055,
+  "lon": -0.0754,
+  "anecdote": "On le confond souvent avec le London Bridge, le pont voisin.",
+  "credit": {
+   "auteur": "AwOiSoAk KaOsIoWa",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:London_-_panoramio_(227).jpg"
+  }
+ },
+ {
+  "id": 908,
+  "nom": "Stonehenge",
+  "pays": "Royaume-Uni",
+  "code": "GBR",
+  "lat": 51.1789,
+  "lon": -1.8262,
+  "anecdote": "Certaines de ses pierres viennent du pays de Galles, à plus de 200 km.",
+  "credit": {
+   "auteur": "Institute for the Study of the Ancient World from New York, United States of America",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Stonehenge_(VII)_(5596569580).jpg"
+  }
+ },
+ {
+  "id": 909,
+  "nom": "la porte de Brandebourg, à Berlin",
+  "pays": "Allemagne",
+  "code": "DEU",
+  "lat": 52.5163,
+  "lon": 13.3777,
+  "anecdote": "Pendant la guerre froide, elle se trouvait juste derrière le mur de Berlin.",
+  "credit": {
+   "auteur": "Андрей Бобровский",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B5%D1%80%D0%BB%D0%B8%D0%BD_-_panoramio_(165).jpg"
+  }
+ },
+ {
+  "id": 910,
+  "nom": "les moulins de Kinderdijk",
+  "pays": "Pays-Bas",
+  "code": "NLD",
+  "lat": 51.883,
+  "lon": 4.649,
+  "anecdote": "Les 19 moulins servaient à pomper l'eau : la région est sous le niveau de la mer.",
+  "credit": {
+   "auteur": "bertknot from scarborough, australia",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:KINDERDIJK_AND_ENVIRONS_2007_(116)_(8189234161).jpg"
+  }
+ },
+ {
+  "id": 911,
+  "nom": "le Cervin, près de Zermatt",
+  "pays": "Suisse",
+  "code": "CHE",
+  "lat": 45.9763,
+  "lon": 7.6586,
+  "anecdote": "Le sommet culmine à 4 478 m, sur la frontière avec l'Italie.",
+  "credit": {
+   "auteur": "Bass fishing physicist",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Matterhorn_Reflected_in_Riffelsee.JPG"
+  }
+ },
+ {
+  "id": 912,
+  "nom": "la cathédrale Saint-Basile, à Moscou",
+  "pays": "Russie",
+  "code": "RUS",
+  "lat": 55.7525,
+  "lon": 37.6231,
+  "anecdote": "Elle a été construite au XVIe siècle, sous Ivan le Terrible.",
+  "credit": {
+   "auteur": "CivArmy",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:St._Basil's_Cathedral,_Moscow,_Russia.jpg"
+  }
+ },
+ {
+  "id": 913,
+  "nom": "le Parthénon, à Athènes",
+  "pays": "Grèce",
+  "code": "GRC",
+  "lat": 37.9715,
+  "lon": 23.7267,
+  "anecdote": "Ce temple dédié à Athéna a près de 2 500 ans.",
+  "credit": {
+   "auteur": "Larry from Charlottetown, PEI, Canada",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Parthenon,_Athens,_Greece_(6638007289).jpg"
+  }
+ },
+ {
+  "id": 914,
+  "nom": "Santorin",
+  "pays": "Grèce",
+  "code": "GRC",
+  "lat": 36.432,
+  "lon": 25.423,
+  "anecdote": "L'île est le bord d'un volcan effondré sous la mer.",
+  "credit": {
+   "auteur": "Berard Gagnon",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Imerovigli_02.jpg"
+  }
+ },
+ {
+  "id": 915,
+  "nom": "l'église Hallgrímskirkja, à Reykjavik",
+  "pays": "Islande",
+  "code": "ISL",
+  "lat": 64.1417,
+  "lon": -21.9266,
+  "anecdote": "Sa façade rappelle les colonnes de basalte des paysages islandais.",
+  "credit": {
+   "auteur": "David Stanley from Nanaimo, Canada",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Hallgrimskirkja_(21877785058).jpg"
+  }
+ },
+ {
+  "id": 916,
+  "nom": "le fjord de Geiranger",
+  "pays": "Norvège",
+  "code": "NOR",
+  "lat": 62.1015,
+  "lon": 7.094,
+  "anecdote": "Il est inscrit au patrimoine mondial de l'Unesco depuis 2005.",
+  "credit": {
+   "auteur": "Mariordo (Mario Roberto Durán Ortiz)",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_10_2018_3441.jpg"
+  }
+ },
+ {
+  "id": 917,
+  "nom": "les pyramides de Gizeh",
+  "pays": "Égypte",
+  "code": "EGY",
+  "lat": 29.9773,
+  "lon": 31.1325,
+  "anecdote": "La grande pyramide de Khéops a environ 4 500 ans.",
+  "credit": {
+   "auteur": "Simon Matzinger",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Pyramids_from_Giza.jpg"
+  }
+ },
+ {
+  "id": 918,
+  "nom": "Pétra",
+  "pays": "Jordanie",
+  "code": "JOR",
+  "lat": 30.3222,
+  "lon": 35.4517,
+  "anecdote": "Cette façade est taillée directement dans la falaise.",
+  "credit": {
+   "auteur": "David Berkowitz from New York, NY, USA",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Al_Khazneh_(The_Treasury)_-_Petra,_Jordan_-_14_Oct._2009.jpg"
+  }
+ },
+ {
+  "id": 919,
+  "nom": "la Koutoubia, à Marrakech",
+  "pays": "Maroc",
+  "code": "MAR",
+  "lat": 31.6242,
+  "lon": -7.9936,
+  "anecdote": "Son minaret, du XIIe siècle, mesure environ 77 m.",
+  "credit": {
+   "auteur": "Ninara from Helsinki, Finland",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Marrakech_IMG_0808_(387202947).jpg"
+  }
+ },
+ {
+  "id": 920,
+  "nom": "la grande mosquée de Djenné",
+  "pays": "Mali",
+  "code": "MLI",
+  "lat": 13.9053,
+  "lon": -4.5552,
+  "anecdote": "Elle est en terre crue : les habitants refont l'enduit ensemble, lors d'une grande fête.",
+  "credit": {
+   "auteur": "Ruud Zwart",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Djenne_great_mud_mosque.jpg"
+  }
+ },
+ {
+  "id": 921,
+  "nom": "l'allée des baobabs",
+  "pays": "Madagascar",
+  "code": "MDG",
+  "lat": -20.2508,
+  "lon": 44.4183,
+  "anecdote": "Certains de ces arbres auraient plusieurs siècles.",
+  "credit": {
+   "auteur": "Gavinevans",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Walking_the_Avenue_of_the_Baobabs.jpg"
+  }
+ },
+ {
+  "id": 922,
+  "nom": "la montagne de la Table, au Cap",
+  "pays": "Afrique du Sud",
+  "code": "ZAF",
+  "lat": -33.9628,
+  "lon": 18.4098,
+  "anecdote": "Son sommet est plat sur environ 3 km.",
+  "credit": {
+   "auteur": "Azwi",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:View_from_the_Container_terminal_-_panoramio.jpg"
+  }
+ },
+ {
+  "id": 923,
+  "nom": "le Taj Mahal, à Agra",
+  "pays": "Inde",
+  "code": "IND",
+  "lat": 27.1751,
+  "lon": 78.0421,
+  "anecdote": "L'empereur Shah Jahan l'a fait bâtir en mémoire de son épouse.",
+  "credit": {
+   "auteur": "Fiona Selvan",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_from_the_Agra_Fort.jpg",
+   "recadree": true
+  }
+ },
+ {
+  "id": 924,
+  "nom": "le Hawa Mahal, à Jaipur",
+  "pays": "Inde",
+  "code": "IND",
+  "lat": 26.9239,
+  "lon": 75.8267,
+  "anecdote": "Le « palais des vents » compte 953 petites fenêtres.",
+  "credit": {
+   "auteur": "Sreesarkar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_from_the_front.jpg"
+  }
+ },
+ {
+  "id": 925,
+  "nom": "le palais du Potala, à Lhassa",
+  "pays": "Chine (Tibet)",
+  "code": "CHN",
+  "lat": 29.6578,
+  "lon": 91.117,
+  "anecdote": "Il est perché à environ 3 700 m d'altitude.",
+  "credit": {
+   "auteur": "Xiaohan4749",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:%E5%B8%83%E5%AE%AB16.JPG"
+  }
+ },
+ {
+  "id": 926,
+  "nom": "la Grande Muraille de Chine",
+  "pays": "Chine",
+  "code": "CHN",
+  "lat": 40.4319,
+  "lon": 116.5704,
+  "anecdote": "Cette partie, Mutianyu, est à environ 70 km de Pékin.",
+  "credit": {
+   "auteur": "Marcin Białek",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Mur_chi%C5%84ski_2010_5.JPG"
+  }
+ },
+ {
+  "id": 927,
+  "nom": "Angkor Vat",
+  "pays": "Cambodge",
+  "code": "KHM",
+  "lat": 13.4125,
+  "lon": 103.867,
+  "anecdote": "Le temple figure sur le drapeau du Cambodge.",
+  "credit": {
+   "auteur": "Ajax Xu",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_(55562052).jpeg"
+  }
+ },
+ {
+  "id": 928,
+  "nom": "la pagode Shwedagon, à Rangoun",
+  "pays": "Birmanie",
+  "code": "MMR",
+  "lat": 16.7983,
+  "lon": 96.1497,
+  "anecdote": "Elle est couverte de véritables plaques d'or.",
+  "credit": {
+   "auteur": "Go-Myanmar",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Shwedagon_Pagoda_and_other_religious_sites_07.jpg"
+  }
+ },
+ {
+  "id": 929,
+  "nom": "le temple de Borobudur, sur l'île de Java",
+  "pays": "Indonésie",
+  "code": "IDN",
+  "lat": -7.6079,
+  "lon": 110.2038,
+  "anecdote": "C'est le plus grand temple bouddhiste du monde.",
+  "credit": {
+   "auteur": "Giovanni Boccardi",
+   "licence": "CC BY-SA 3.0 IGO",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/igo/",
+   "source": "https://commons.wikimedia.org/wiki/File:Borobudur_Temple_Compounds-111351.jpg"
+  }
+ },
+ {
+  "id": 930,
+  "nom": "les tours Petronas, à Kuala Lumpur",
+  "pays": "Malaisie",
+  "code": "MYS",
+  "lat": 3.1579,
+  "lon": 101.7116,
+  "anecdote": "Elles ont été les plus hautes tours du monde de 1998 à 2004.",
+  "credit": {
+   "auteur": "ak ba",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Petronas_Tower_-_panoramio_(3).jpg"
+  }
+ },
+ {
+  "id": 931,
+  "nom": "le Pavillon d'or, à Kyoto",
+  "pays": "Japon",
+  "code": "JPN",
+  "lat": 35.0394,
+  "lon": 135.7292,
+  "anecdote": "Incendié par un moine en 1950, il a été reconstruit en 1955.",
+  "credit": {
+   "auteur": "Henry Ngo",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Kinkauji_Pagoda_Japan_(90101761).jpeg"
+  }
+ },
+ {
+  "id": 932,
+  "nom": "l'opéra de Sydney",
+  "pays": "Australie",
+  "code": "AUS",
+  "lat": -33.8568,
+  "lon": 151.2153,
+  "anecdote": "Son toit est couvert de plus d'un million de tuiles.",
+  "credit": {
+   "auteur": "David Edwards",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:SOH_-_panoramio_(2).jpg"
+  }
+ },
+ {
+  "id": 933,
+  "nom": "Uluru",
+  "pays": "Australie",
+  "code": "AUS",
+  "lat": -25.3444,
+  "lon": 131.0369,
+  "anecdote": "Ce rocher est sacré pour les Anangu : il est interdit d'y grimper depuis 2019.",
+  "credit": {
+   "auteur": "edmondo gnerre",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Az_Uluru_alkonyatkor.jpg"
+  }
+ },
+ {
+  "id": 934,
+  "nom": "la statue de la Liberté, à New York",
+  "pays": "États-Unis",
+  "code": "USA",
+  "lat": 40.6892,
+  "lon": -74.0445,
+  "anecdote": "Offerte par la France, elle est arrivée en pièces détachées en 1885.",
+  "credit": {
+   "auteur": "Ingfbruno",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:USA-NYC-Liberty_Island.JPG"
+  }
+ },
+ {
+  "id": 935,
+  "nom": "le Golden Gate, à San Francisco",
+  "pays": "États-Unis",
+  "code": "USA",
+  "lat": 37.8199,
+  "lon": -122.4783,
+  "anecdote": "Sa couleur s'appelle « orange international ».",
+  "credit": {
+   "auteur": "Roman Eugeniusz",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:San_Francisco,California,USA._-_panoramio_(53).jpg"
+  }
+ },
+ {
+  "id": 936,
+  "nom": "Monument Valley",
+  "pays": "États-Unis",
+  "code": "USA",
+  "lat": 36.998,
+  "lon": -110.0985,
+  "anecdote": "Le décor de nombreux westerns, sur les terres de la nation navajo.",
+  "credit": {
+   "auteur": "Nicolas Vollmer from Munich [Allemagne]",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Monument_Valley_-1_(9103471882).jpg"
+  }
+ },
+ {
+  "id": 937,
+  "nom": "le mont Rushmore",
+  "pays": "États-Unis",
+  "code": "USA",
+  "lat": 43.8791,
+  "lon": -103.4591,
+  "anecdote": "De gauche à droite : Washington, Jefferson, Roosevelt et Lincoln.",
+  "credit": {
+   "auteur": "Idawriter",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Mount_Rushmore_-_panoramio_(2).jpg"
+  }
+ },
+ {
+  "id": 938,
+  "nom": "les chutes du Niagara",
+  "pays": "États-Unis / Canada",
+  "code": "USA",
+  "lat": 43.0828,
+  "lon": -79.0742,
+  "anecdote": "Elles marquent la frontière entre les deux pays.",
+  "credit": {
+   "auteur": "user:matanya",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Niagara_Falls025.jpg"
+  }
+ },
+ {
+  "id": 939,
+  "nom": "la pyramide de Chichén Itzá",
+  "pays": "Mexique",
+  "code": "MEX",
+  "lat": 20.6843,
+  "lon": -88.5678,
+  "anecdote": "Avec la plateforme du sommet, ses escaliers totalisent 365 marches.",
+  "credit": {
+   "auteur": "DevonDuchess",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_March_2018.jpg",
+   "recadree": true
+  }
+ },
+ {
+  "id": 940,
+  "nom": "le Machu Picchu",
+  "pays": "Pérou",
+  "code": "PER",
+  "lat": -13.1631,
+  "lon": -72.545,
+  "anecdote": "La cité inca est à environ 2 400 m d'altitude.",
+  "credit": {
+   "auteur": "Laslovarga",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru_-_Laslovarga_(101).jpg"
+  }
+ },
+ {
+  "id": 941,
+  "nom": "le Pain de Sucre, à Rio de Janeiro",
+  "pays": "Brésil",
+  "code": "BRA",
+  "lat": -22.9486,
+  "lon": -43.1566,
+  "anecdote": "On monte au sommet, à 396 m, en téléphérique.",
+  "credit": {
+   "auteur": "LEONARDO DASILVA",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Sugar_Loaf_-_Pao_de_Acucar_-_panoramio.jpg"
+  }
+ },
+ {
+  "id": 942,
+  "nom": "les chutes d'Iguazú",
+  "pays": "Argentine / Brésil",
+  "code": "ARG",
+  "lat": -25.6953,
+  "lon": -54.4367,
+  "anecdote": "Le site compte environ 275 cascades.",
+  "credit": {
+   "auteur": "Elvis Boaventura",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Cataratas_do_Igua%C3%A7u_-_panoramio_(5).jpg"
+  }
+ },
+ {
+  "id": 943,
+  "nom": "le salar d'Uyuni",
+  "pays": "Bolivie",
+  "code": "BOL",
+  "lat": -20.1338,
+  "lon": -67.4891,
+  "anecdote": "C'est le plus grand désert de sel du monde.",
+  "credit": {
+   "auteur": "Yoann Supertramp",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Salar_D_Uyuni_(172664527).jpeg"
+  }
+ },
+ {
+  "id": 944,
+  "nom": "les moaï de l'île de Pâques",
+  "pays": "Chili",
+  "code": "CHL",
+  "lat": -27.1258,
+  "lon": -109.2769,
+  "anecdote": "L'île est à plus de 3 500 km des côtes du Chili.",
+  "credit": {
+   "auteur": "Arian Zwegers",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Easter_Island,_Ahu_Tongariki_(6691207937).jpg"
+  }
+ }
+]

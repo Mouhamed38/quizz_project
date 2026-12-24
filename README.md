@@ -156,3 +156,13 @@ Quatre séries tirées des quiz de Momo : `questions_serie5.json` (culture G, id
   Le premier piège est celui qui reste dans le Duo. `variantes` liste d'autres réponses acceptées (« Torres » pour « Fernando Torres »),
   `refus` des réponses proches mais fausses (« Louis XIV » quand on attend « Louis XVI »), `info` un complément affiché dans la correction.
   Au démarrage, le site refuse une question dont un piège serait accepté comme bonne réponse.
+
+## « Qui peut faire mieux ? » (`/defi`)
+
+Dix jeux de perception, sans formulaire et sans rien enregistrer en base, dans une seule page autonome : `static/defi.html`.
+
+- **Les classiques** reprennent les cinq épreuves de Perceptle : compter des points, deviner le point de chute, ouvrir un angle, garder le tempo, couper une ligne.
+- **Les inédits** : retrouver une couleur, couper une forme en deux, trouver son équilibre, regonfler un cercle, estimer une mosaïque.
+- Chaque jeu se joue seul ou en duel sur le même écran, en normal ou en corsé.
+- Ajouter un jeu : un bloc dans l'objet `JEUX`, avec une fonction `jouer(m, corse, fin)` qui appelle `fin(erreur, tolerance, phrase)`.
+  La note vaut `100 × exp(-0,5 × (erreur / tolérance)²)`.

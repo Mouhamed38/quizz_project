@@ -64,3 +64,10 @@ def test_penalty_a_un_metre_pres():
 def test_les_emojis_ne_donnent_pas_la_reponse():
     par_id = appli.SERIES[10]["par_id"]
     assert "emoji" not in par_id[1502] and "emoji" not in par_id[1514] and par_id[1602]["emoji"] != "🎩"
+
+
+def test_bouton_menu_dans_chaque_serie(client, nouveau_joueur):
+    joueur = nouveau_joueur()
+    for url in [f"/quizz/{joueur}"] + [f"/serie{n}/{joueur}" for n in appli.SERIES]:
+        page = client.get(url).get_data(as_text=True)
+        assert f'class="retour-menu" href="/choix/{joueur}"' in page, url

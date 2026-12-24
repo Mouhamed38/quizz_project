@@ -1,4 +1,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<a class="retour-menu" href="{{ url_for('choix_serie', id=id) }}"
+   onclick="return confirm('Quitter la série et revenir au menu ?')">🏠 Menu</a>
 <form id="quiz-form" method="POST">
     {# Les questions viennent de questions.json. Le HTML ne contient ni la bonne réponse ni le nom des fichiers : #}
     {# chaque bouton envoie juste le numéro de l'option choisie, et c'est le serveur qui corrige. #}
@@ -77,6 +79,9 @@
         }
     </script>
     <style>
+        .retour-menu { position: fixed; top: 12px; left: 12px; z-index: 50; background: #333; color: white; text-decoration: none;
+                       padding: 8px 14px; border-radius: 8px; font: bold 15px Arial, sans-serif; opacity: .85; }
+        .retour-menu:hover { opacity: 1; background: #444; }
         body {
             display: flex;
             justify-content: center; /* Centre horizontalement */

@@ -328,6 +328,9 @@
         .trouves { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 36px; }
         .pastille { background: #166534; border-radius: 20px; padding: 6px 14px; animation: apparition .25s; }
         .score-cash { color: #facc15; font-weight: bold; }
+        .retour-menu { display: inline-block; margin-bottom: 10px; background: #333; color: white; text-decoration: none;
+                       padding: 8px 14px; border-radius: 8px; font: bold 15px Arial, sans-serif; opacity: .85; }
+        .retour-menu:hover { opacity: 1; background: #444; }
         /* La question en grand, les aides plus discrètes */
         .q-cash h2, .q-nombre h2, .q-liste h2 { font-size: 34px; line-height: 1.25; text-align: center; margin: 22px 0 26px; }
         .q-cash .gros-emoji, .q-nombre .gros-emoji { font-size: 48px; margin: -10px 0 12px; }
@@ -360,6 +363,8 @@
 </head>
 <body>
 <div class="entete">
+    <a class="retour-menu" href="{{ url_for('choix_serie', id=id) }}"
+   onclick="return confirm('Quitter la série et revenir au menu ?')">🏠 Menu</a>
     <div class="progression"><div id="barre"></div></div>
     <div class="compteur"><span id="compteur"></span>{% if n >= 5 %}<span class="score-cash" id="score-cash">💰 0 pts</span>{% endif %}<span>Série {{ n }} · {{ nom_serie }}</span></div>
 </div>

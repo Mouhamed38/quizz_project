@@ -159,10 +159,25 @@ Quatre séries tirées des quiz de Momo : `questions_serie5.json` (culture G, id
 
 ## « Qui peut faire mieux ? » (`/defi`)
 
-Dix jeux de perception, sans formulaire et sans rien enregistrer en base, dans une seule page autonome : `static/defi.html`.
+Dix jeux de perception, sans formulaire et sans rien enregistrer en base, dans une page autonome, `static/defi.html`, avec les jeux dans `static/jeux.js`.
 
 - **Les classiques** reprennent les cinq épreuves de Perceptle : compter des points, deviner le point de chute, ouvrir un angle, garder le tempo, couper une ligne.
 - **Les inédits** : retrouver une couleur, couper une forme en deux, trouver son équilibre, regonfler un cercle, estimer une mosaïque.
 - Chaque jeu se joue seul ou en duel sur le même écran, en normal ou en corsé.
-- Ajouter un jeu : un bloc dans l'objet `JEUX`, avec une fonction `jouer(m, corse, fin)` qui appelle `fin(erreur, tolerance, phrase)`.
+- Ajouter un jeu : un bloc dans l’objet `JEUX` de `static/jeux.js`, avec une fonction `jouer(m, corse, fin)` qui appelle `fin(erreur, tolerance, phrase)`.
   La note vaut `100 × exp(-0,5 × (erreur / tolérance)²)`.
+
+## Le défi du jour (`/jour`)
+
+30 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 10 jeux de perception (5 en normal, 5 en corsé),
+3 questions de cinéma, 3 de géographie (une ville à placer, un pays à placer, une question), 13 questions d'autres thèmes et un Motus. Score sur 3000.
+
+- `static/jour.html` est une page autonome : elle calcule le tirage à partir du numéro du jour et note les réponses dans le navigateur, sans base de données.
+  Les réponses sont donc lisibles dans les fichiers de la page par un joueur curieux.
+- Le score, la partie en cours et le classement sont gardés dans le navigateur (`localStorage`). Plusieurs joueurs peuvent jouer sur le même appareil,
+  et on peut coller le résultat reçu d'un ami pour l'ajouter au classement.
+- `static/jour-questions.json` contient les questions par rubrique (ids 2001 et plus, au même format que les séries Cash ; `curseur`, `carte` et `motus` en plus).
+  Une question ne revient que lorsque toute sa rubrique est passée, soit 14 jours au minimum aujourd'hui.
+  Ajouter des questions change les tirages, y compris celui du jour même : mieux vaut le faire avant que les gens aient joué.
+- Pour ajouter un type d'épreuve : une fonction dans `EPREUVES` et une ligne dans `PROGRAMME`, au début et au milieu du script de `jour.html`.
+- `static/jour-cartes.json` est produit par `python cartes.py`. Les jeux de perception sont dans `static/jeux.js`, partagé avec `/defi`.

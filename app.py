@@ -294,12 +294,19 @@ def home():
             <h1>Bienvenue dans le Quiz de l’Axoulou !</h1>
             <p>Prêt à montrer que t’as le cerveau bien affûté ? 🔥</p>
             <a class="start-btn" href="/form">💡 Commencer le Quiz 💡</a>
+            <p>Ou teste ton œil, ton oreille et ta main, seul ou en duel :</p>
+            <a class="start-btn" href="/defi">Qui peut faire mieux ?</a>
         </div>
     </body>
     </html>
     """
 
 
+
+@app.route('/defi')
+def defi():
+    # Les dix jeux de perception : une page autonome, sans formulaire ni enregistrement en base
+    return send_from_directory(app.static_folder, 'defi.html')
 
 #Fonction formulaire 
 @app.route('/form',methods=['GET','POST'])

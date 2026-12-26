@@ -145,17 +145,15 @@ def distance_au_pays(lon, lat, polygones):
 
 
 def exporter_pour_le_navigateur(cartes, pays):
-    """Les cartes telles que le défi du jour les charge (static/jour-cartes.json) : tracés et projection.
+    """La carte du monde telle que le défi du jour la charge (static/jour-cartes.json) : tracés et projection.
 
     Le défi du jour est une page autonome qui se corrige toute seule : elle a donc besoin des contours par pays.
     """
-    export = {}
-    for nom, c in cartes.items():
-        export[nom] = {"projection": c.projection, "largeur": round(c.largeur), "hauteur": round(c.hauteur), "marge": c.marge,
-                       "echelle": c.echelle, "x0": c.x0, "y_haut": c.y_haut, "lat0": c.lat0}
-    export["france"]["traces"] = {"FRA": "".join(cartes["france"].chemins)}
-    export["monde"]["traces"] = {code: cartes["monde"].chemin(polygones) for code, polygones in pays.items() if code != "ATA"}
-    return json.dumps(export, ensure_ascii=False, indent=0) + "\n"
+    c = cartes["monde"]
+    monde = {"projection": c.projection, "largeur": round(c.largeur), "hauteur": round(c.hauteur), "marge": c.marge,
+             "echelle": c.echelle, "x0": c.x0, "y_haut": c.y_haut, "lat0": c.lat0,
+             "traces": {code: c.chemin(polygones) for code, polygones in pays.items() if code != "ATA"}}
+    return json.dumps({"monde": monde}, ensure_ascii=False, indent=0) + "\n"
 
 
 if __name__ == "__main__":  # python cartes.py : à relancer si les contours de donnees/ changent

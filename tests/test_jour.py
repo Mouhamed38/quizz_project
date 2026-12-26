@@ -11,7 +11,7 @@ import serie3
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(RACINE, "static", "jour-questions.json"), encoding="utf-8") as f:
     BANQUE = json.load(f)
-CASH = ["cinema", "geo", "sciences", "histoire", "mots", "sport", "arts", "quisuisje"]
+CASH = ["cinema", "geo", "sciences", "histoire", "sport", "arts", "quisuisje"]
 
 
 def test_page_et_fichiers(client):
@@ -45,10 +45,10 @@ def test_cartes_a_jour():
     with open(os.path.join(RACINE, "static", "jour-cartes.json"), encoding="utf-8") as f:
         assert json.load(f) == json.loads(cartes.exporter_pour_le_navigateur(dessins, pays)), "relance python cartes.py"
     assert all(q["cible"]["pays"] in pays for q in BANQUE["monde"])
-    for q in BANQUE["france"]:
+    for q in BANQUE["lieux"]:
         c = q["cible"]
-        x, y = dessins["france"].projeter(c["lon"], c["lat"])
-        assert 0 < x < dessins["france"].largeur and 0 < y < dessins["france"].hauteur, c["nom"]
+        x, y = dessins["monde"].projeter(c["lon"], c["lat"])
+        assert 0 < x < dessins["monde"].largeur and 0 < y < dessins["monde"].hauteur, c["nom"]
 
 
 def test_mots_du_motus():

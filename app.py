@@ -295,7 +295,7 @@ def home():
             <h1>Bienvenue dans le Quiz de l’Axoulou !</h1>
             <p>Prêt à montrer que t’as le cerveau bien affûté ? 🔥</p>
             <a class="start-btn" href="/form">💡 Commencer le Quiz 💡</a>
-            <p>30 épreuves, les mêmes pour tout le monde, qui changent chaque jour :</p>
+            <p>20 épreuves, les mêmes pour tout le monde, qui changent chaque jour :</p>
             <a class="start-btn" href="/jour">Défi du jour</a>
             <p>Ou teste ton œil, ton oreille et ta main, seul ou en duel :</p>
             <a class="start-btn" href="/defi">Qui peut faire mieux ?</a>
@@ -315,7 +315,7 @@ def defi():
 
 @app.route('/jour')
 def defi_du_jour():
-    # 30 épreuves tirées à partir de la date : une page autonome, comme /defi
+    # 20 épreuves tirées à partir de la date : une page autonome, comme /defi
     return send_from_directory(app.static_folder, 'jour.html')
 
 @app.route('/<any("jeux.js","jour-questions.json","jour-cartes.json"):fichier>')

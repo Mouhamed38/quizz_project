@@ -11,7 +11,7 @@ import serie3
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(RACINE, "static", "jour-questions.json"), encoding="utf-8") as f:
     BANQUE = json.load(f)
-CASH = ["cinema", "geo", "sciences", "histoire", "mots", "sport", "arts", "quisuisje"]
+CASH = ["cinema", "geo", "sciences", "histoire", "sport", "arts", "quisuisje"]
 
 
 def test_page_et_fichiers(client):

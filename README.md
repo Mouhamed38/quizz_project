@@ -169,15 +169,16 @@ Dix jeux de perception, sans formulaire et sans rien enregistrer en base, dans u
 
 ## Le défi du jour (`/jour`)
 
-30 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 10 jeux de perception (5 en normal, 5 en corsé),
-3 questions de cinéma, 3 de géographie (une ville à placer, un pays à placer, une question), 13 questions d'autres thèmes et un Motus. Score sur 3000.
+20 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 10 jeux de perception (5 en normal, 5 en corsé),
+2 questions de cinéma, 3 de géographie (une ville à placer, un pays à trouver, une question), 4 de culture générale et un Motus. Score sur 2000.
+Les questions doivent rester générales : pas de vocabulaire, rien de trop propre à la France.
 
 - `static/jour.html` est une page autonome : elle calcule le tirage à partir du numéro du jour et note les réponses dans le navigateur, sans base de données.
   Les réponses sont donc lisibles dans les fichiers de la page par un joueur curieux.
 - Le score, la partie en cours et le classement sont gardés dans le navigateur (`localStorage`). Plusieurs joueurs peuvent jouer sur le même appareil,
   et on peut coller le résultat reçu d'un ami pour l'ajouter au classement.
 - `static/jour-questions.json` contient les questions par rubrique (ids 2001 et plus, au même format que les séries Cash ; `curseur`, `carte` et `motus` en plus).
-  Une question ne revient que lorsque toute sa rubrique est passée, soit 14 jours au minimum aujourd'hui.
+  Une question ne revient que lorsque toute sa rubrique est passée, soit 18 jours au minimum aujourd'hui.
   Ajouter des questions change les tirages, y compris celui du jour même : mieux vaut le faire avant que les gens aient joué.
 - Pour ajouter un type d'épreuve : une fonction dans `EPREUVES` et une ligne dans `PROGRAMME`, au début et au milieu du script de `jour.html`.
 - `static/jour-cartes.json` est produit par `python cartes.py`. Les jeux de perception sont dans `static/jeux.js`, partagé avec `/defi`.

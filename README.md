@@ -170,7 +170,7 @@ Dix jeux de perception, sans formulaire et sans rien enregistrer en base, dans u
 ## Le défi du jour (`/jour`)
 
 20 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 10 jeux de perception (5 en normal, 5 en corsé),
-2 questions de cinéma, 3 de géographie (une ville à placer, un pays à trouver, une question), 4 de culture générale et un Motus. Score sur 2000.
+2 questions de cinéma, 3 de géographie (un lieu connu à placer sur la carte du monde, un pays à trouver, une question), 4 de culture générale et un Motus. Score sur 2000.
 Les questions doivent rester générales : pas de vocabulaire, rien de trop propre à la France.
 
 - `static/jour.html` est une page autonome : elle calcule le tirage à partir du numéro du jour et note les réponses dans le navigateur, sans base de données.

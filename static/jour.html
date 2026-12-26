@@ -162,7 +162,7 @@ const PREMIER_JOUR = Date.UTC(2026, 11, 24), EPREUVES_PAR_JOUR = 20, MAXI = 100 
 const LIEN_HORS_SITE = "https://claude.ai/artifact/GBRLcL9kxD49fcsoy78CtJ";
 // Le menu du jour : [rubrique de jour-questions.json, nombre]. Avec 10 jeux de perception et le Motus final, cela fait 20.
 // Une liste de rubriques veut dire « chacune son tour », un jour sur trois ici.
-const PROGRAMME = [["cinema", 2], ["geo", 1], ["france", 1], ["monde", 1], ["sciences", 1], ["histoire", 1], ["estimation", 1], [["sport", "arts", "quisuisje"], 1]];
+const PROGRAMME = [["cinema", 2], ["geo", 1], ["lieux", 1], ["monde", 1], ["sciences", 1], ["histoire", 1], ["estimation", 1], [["sport", "arts", "quisuisje"], 1]];
 const PERCEPTION = ["trajectoire", "compte", "moitie", "angle", "partage"];
 const COULEURS = {"Cinéma": "#fda4af", "Géographie": "#5eead4", "Sciences": "#93c5fd", "Histoire": "#fdba74",
     "Sport": "#d8b4fe", "Musique, livres et jeux": "#f9a8d4", "Qui suis-je ?": "#fde68a", "À vue de nez": "#a5b4fc", "Motus": "#7dd3fc"};
@@ -369,9 +369,9 @@ const EPREUVES = {
     },
 
     carte(m, q, cours, fin) {
-        const c = CARTES[q.carte], pays = q.cible.pays, dessin = svg("svg", {class: "carte" + (pays ? " pays" : ""), role: "img", "aria-label": pays ? "Carte du monde" : "Carte de France"});
+        const c = CARTES[q.carte], pays = q.cible.pays, dessin = svg("svg", {class: "carte" + (pays ? " pays" : ""), role: "img", "aria-label": "Carte du monde"});
         const traces = Object.entries(c.traces).map(([code, d]) => { const p = svg("path", {d}); if (code === pays) p.cible = true; dessin.append(p); return p; });
-        const dessus = svg("g", {"pointer-events": "none"}), zoomMax = pays ? 14 : 6; dessin.append(dessus);
+        const dessus = svg("g", {"pointer-events": "none"}), zoomMax = 14; dessin.append(dessus);
         let vue = [0, 0, c.largeur, c.hauteur], point = null;
         const rayon = () => 7 * vue[2] / (dessin.clientWidth || 400);
         const poser = () => dessus.replaceChildren(...(point ? [svg("circle", {cx: point[0], cy: point[1], r: rayon(), fill: "#dc2626", stroke: "#fff", "stroke-width": rayon() / 4})] : []));
@@ -419,15 +419,16 @@ const EPREUVES = {
         const valider = bouton("Valider", () => {
             if (!point || m.finie) return;
             m.finie = true; dessin.classList.add("finie");
-            const {d, but} = mesurer(c, q.cible, point), n = pays ? (d === 0 ? 100 : Math.round(100 * Math.exp(-d / q.echelle_km))) : d <= 10 ? 100 : Math.round(100 * Math.exp(-(d - 10) / q.echelle_km));
+            // 100 points dans le pays, ou à moins de « rayon_km » du lieu ; ensuite la note baisse avec la distance
+            const {d, but} = mesurer(c, q.cible, point), trop = Math.max(0, d - (q.rayon_km || 0)), n = Math.round(100 * Math.exp(-trop / q.echelle_km));
             dire("En rouge, ton point. En vert, la réponse.");
             traces.forEach(t => { t.classList.remove("choisi"); if (t.cible) t.classList.add("cible"); });
-            const ecart = Math.max(Math.abs(but[0] - point[0]) / c.largeur, Math.abs(but[1] - point[1]) / c.hauteur, 0.05), l = c.largeur / borner(0.5 / ecart, 1, pays ? 3 : 2.5);
+            const ecart = Math.max(Math.abs(but[0] - point[0]) / c.largeur, Math.abs(but[1] - point[1]) / c.hauteur, 0.05), l = c.largeur / borner(0.5 / ecart, 1, 3);
             amener([(but[0] + point[0]) / 2, (but[1] + point[1]) / 2], [0.5, 0.5], l);
             if (d > 0) dessus.prepend(svg("line", {x1: point[0], y1: point[1], x2: but[0], y2: but[1]}));
             if (!pays) dessus.append(svg("circle", {cx: but[0], cy: but[1], r: rayon(), fill: "#16a34a", stroke: "#fff", "stroke-width": rayon() / 4}));
             const loin = `${Math.round(d).toLocaleString("fr-FR")} km`;
-            fin(n, d === 0 ? "En plein dedans" : `À ${loin}`, q.cible.nom, d === 0 ? "En plein dedans !" : `Tu es à ${loin}.`);
+            fin(n, d === 0 ? "En plein dedans" : `À ${loin}`, q.cible.nom, d === 0 ? "En plein dedans !" : trop ? `Tu es à ${loin}.` : `Bien placé, à ${loin} près !`);
         });
         valider.disabled = true;
         $("zone").replaceChildren(dessin); cadrer(0, 0, c.largeur);

@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Série {{ n }} – Quiz de l’Axoulou</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #121212; color: white; margin: 0; padding: 20px 10px 40px; }
+        .entete { max-width: 900px; margin: 0 auto 15px; }
+        .progression { height: 10px; background: #2a2a2a; border-radius: 5px; overflow: hidden; }
+        .progression div { height: 100%; width: 0; background: linear-gradient(90deg, #22d3ee, #a855f7); transition: width .3s; }
+        .compteur { color: #aaa; font-size: 14px; margin-top: 6px; display: flex; justify-content: space-between; }
+        .question { display: none; max-width: 900px; margin: 0 auto; background: #1e1e1e; border-radius: 15px; padding: 25px;
+                    box-shadow: 0 0 15px rgba(255,255,255,0.12); }
+        .question.active { display: block; animation: apparition .25s ease-out; }
+        @keyframes apparition { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        .theme { display: inline-block; background: #333; color: #facc15; padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+        .question h2 { font-size: 24px; margin: 12px 0 20px; line-height: 1.3; }
+        .actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 25px; flex-wrap: wrap; }
+        .btn { padding: 12px 25px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: .2s; }
+        .btn.valider { background: #facc15; color: black; }
+        .btn.valider:hover { background: #f59e0b; }
+        .btn.valider:disabled { background: #555; color: #999; cursor: not-allowed; }
+        .btn.secondaire { background: #333; color: white; }
+        .btn.secondaire:hover { background: #444; }
+        .aide { color: #999; font-size: 14px; margin-top: 8px; }
+
+        /* Cartes */
+        .carte-zone { position: relative; background: #0b3954; border-radius: 10px; overflow: hidden; touch-action: none; }
+        .carte-zone svg { display: block; width: 100%; height: auto; max-height: 65vh; cursor: crosshair; user-select: none; }
+        .carte-zone path { fill: #e9e4d8; stroke: #7a7466; stroke-width: .6; vector-effect: non-scaling-stroke; }
+        .carte-zone.france path { fill: #e9e4d8; stroke: #5b5548; stroke-width: 1.2; }
+        .zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 5px; }
+        .zoom button { width: 36px; height: 36px; font-size: 20px; border-radius: 6px; border: none; background: rgba(0,0,0,.6); color: white; cursor: pointer; }
+        .repere { fill: #ef4444; stroke: white; stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+        /* Curseur */
+        .curseur-valeur { font-size: 56px; font-weight: bold; text-align: center; color: #22d3ee; margin: 10px 0; }
+        .curseur-valeur.vide { color: #555; }
+        input[type=range] { width: 100%; height: 30px; accent-color: #a855f7; }
+        .bornes { display: flex; justify-content: space-between; color: #888; }
+        .ajuste { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+        .ajuste button { background: #333; color: white; border: none; border-radius: 6px; padding: 8px 14px; font-size: 16px; cursor: pointer; }
+
+        /* Classement */
+        .borne-classement { color: #aaa; font-size: 15px; margin: 6px 0; }
+        .liste-classement { list-style: none; padding: 0; margin: 0; }
+        .liste-classement li { background: #2b2b2b; margin: 8px 0; padding: 14px 15px; border-radius: 10px; font-size: 18px; display: flex;
+                               align-items: center; gap: 12px; cursor: grab; user-select: none; touch-action: none; border: 2px solid transparent; }
+        .liste-classement li.saisi { background: #3b2f63; border-color: #a855f7; cursor: grabbing; position: relative; z-index: 2; box-shadow: 0 5px 15px rgba(0,0,0,.5); }
+        .liste-classement .poignee { color: #888; font-size: 22px; }
+        .liste-classement .rang { background: #a855f7; color: white; border-radius: 50%; width: 28px; height: 28px; display: inline-flex;
+                                  align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+        .liste-classement .fleches { margin-left: auto; display: flex; gap: 4px; }
+        .liste-classement .fleches button { background: #444; border: none; color: white; border-radius: 5px; width: 32px; height: 32px; cursor: pointer; }
+
+        /* Drapeau */
+        .drapeau { display: flex; width: 330px; max-width: 100%; height: 220px; margin: 0 auto; border: 3px solid #444; border-radius: 4px; overflow: hidden; }
+        .drapeau.horizontal { flex-direction: column; }
+        .drapeau .bande { flex: 1; background: repeating-linear-gradient(45deg, #3a3a3a, #3a3a3a 10px, #303030 10px, #303030 20px); cursor: pointer; transition: background .15s; }
+        .drapeau .bande:hover { filter: brightness(1.15); }
+        .palette { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .palette button { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #555; cursor: pointer; }
+        .palette button.choisie { border-color: #facc15; transform: scale(1.15); }
+
+        /* Choix multiples / association / clavier */
+        .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+        .tuile { background: #2b2b2b; border: 2px solid #444; color: white; border-radius: 10px; padding: 16px 10px; font-size: 17px; cursor: pointer; transition: .15s; }
+        .tuile:hover { border-color: #888; }
+        .tuile.cochee { background: #14532d; border-color: #22c55e; }
+        .association { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; }
+        .association .colonne { display: flex; flex-direction: column; gap: 10px; }
+        .association .tuile.active { border-color: #facc15; box-shadow: 0 0 10px #facc15; }
+        .clavier { display: flex; justify-content: center; gap: 4px; margin: 20px 0 10px; }
+        .touche { width: 52px; height: 160px; background: white; color: #333; border-radius: 0 0 8px 8px; border: 2px solid #222; cursor: pointer;
+                  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; font-weight: bold; font-size: 14px; user-select: none; }
+        .touche.joue { background: #22d3ee; }
+        .sequence { min-height: 40px; text-align: center; font-size: 18px; color: #22d3ee; letter-spacing: 2px; }
+
+        /* Anagramme */
+        .cases { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 25px; }
+        .case { width: 48px; height: 56px; border-bottom: 4px solid #a855f7; font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .lettres { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .lettre { width: 52px; height: 56px; background: #facc15; color: black; border-radius: 8px; font-size: 30px; font-weight: bold; border: none; cursor: pointer; }
+        .lettre:disabled { visibility: hidden; }
+
+        /* Chrono / saisie */
+        .chrono { text-align: center; }
+        .chrono button { width: 200px; height: 200px; border-radius: 50%; font-size: 30px; font-weight: bold; border: none; cursor: pointer; color: white; background: #16a34a; }
+        .chrono button.encours { background: #dc2626; animation: pulse 1s infinite; }
+        @keyframes pulse { 50% { transform: scale(1.05); } }
+        .chrono .resultat { font-size: 24px; margin-top: 20px; color: #22d3ee; }
+        .saisie { width: 100%; padding: 15px; font-size: 22px; border-radius: 10px; border: 2px solid #444; background: #2b2b2b; color: white; }
+
+        .fin { text-align: center; }
+        .fin h2 { color: #facc15; }
+
+        /* ----- Série 3 ----- */
+        .centre { text-align: center; }
+        .gros-bouton { padding: 16px 40px; font-size: 22px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; background: #22c55e; color: white; }
+        .minuteur { font-size: 28px; font-weight: bold; color: #facc15; text-align: center; margin-bottom: 10px; }
+        /* Motus */
+        .motus { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 15px; }
+        .motus .rangee { display: flex; gap: 6px; }
+        .motus .lettre-m { width: 54px; height: 54px; border: 2px solid #444; display: flex; align-items: center; justify-content: center;
+                           font-size: 28px; font-weight: bold; text-transform: uppercase; background: #0b3954; }
+        .motus .bien { background: #dc2626; border-color: #dc2626; }
+        .motus .mal { background: #eab308; border-color: #eab308; border-radius: 50%; color: black; }
+        .motus .absente { background: #1e40af; border-color: #1e40af; }
+        .motus .lettre-m.courante { border-color: #facc15; }
+        .motus .rangee.tremble { animation: tremble .4s; }
+        @keyframes tremble { 0%,100% { transform: none; } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+        .clavier { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 10px; user-select: none; }
+        .clavier .ligne { display: flex; gap: 5px; }
+        .clavier button { min-width: 40px; height: 52px; border: none; border-radius: 6px; background: #4b5563; color: white; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .clavier button.large { min-width: 74px; font-size: 15px; }
+        .clavier button.bien { background: #dc2626; }
+        .clavier button.mal { background: #eab308; color: black; }
+        .clavier button.absente { background: #1f2937; color: #555; }
+        .message { min-height: 26px; text-align: center; font-size: 18px; margin: 8px 0; }
+        /* Date exacte */
+        .etapes-date { display: flex; gap: 12px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
+        .etape-date { background: #262626; border: 2px solid #444; border-radius: 12px; padding: 12px 20px; min-width: 120px; text-align: center; }
+        .etape-date b { display: block; font-size: 26px; margin-top: 4px; }
+        .etape-date.encours { border-color: #facc15; box-shadow: 0 0 12px rgba(250,204,21,.4); }
+        .etape-date.ok { border-color: #22c55e; background: #14532d; }
+        .chrono-barre { height: 12px; background: #333; border-radius: 6px; overflow: hidden; margin: 10px 0; }
+        .chrono-barre div { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #22c55e); transition: width 1s linear; }
+        /* Confettis */
+        #confettis { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+        .bravo-flash { animation: flash .6s; }
+        @keyframes flash { 0% { box-shadow: 0 0 0 rgba(34,197,94,0); } 30% { box-shadow: 0 0 60px rgba(34,197,94,.8); } 100% { box-shadow: 0 0 15px rgba(255,255,255,0.12); } }
+        .historique { max-height: 270px; overflow-y: auto; }
+        .fin-score { font-size: 56px; font-weight: bold; color: #facc15; text-align: center; margin: 10px 0; }
+        .saisie-courte { width: 220px; padding: 12px; font-size: 24px; text-align: center; text-transform: uppercase; letter-spacing: 6px;
+                         border-radius: 10px; border: 2px solid #444; background: #2b2b2b; color: white; }
+        .message { min-height: 28px; text-align: center; color: #facc15; font-size: 18px; margin-top: 8px; }
+        /* Silhouette */
+        .silhouette { background: #0b3954; border-radius: 10px; padding: 15px; text-align: center; margin-bottom: 15px; }
+        .silhouette svg { width: 100%; max-height: 330px; }
+        .silhouette path { fill: #facc15; stroke: #a16207; stroke-width: 1; vector-effect: non-scaling-stroke; }
+        /* Horloge */
+        .horloge svg { width: 300px; max-width: 100%; display: block; margin: 0 auto; touch-action: none; cursor: pointer; }
+        .heure-texte { text-align: center; font-size: 26px; color: #22d3ee; margin-top: 8px; }
+        /* Vrai / faux */
+        .carte-vf { background: #2b2b2b; border-radius: 12px; padding: 25px; font-size: 22px; text-align: center; min-height: 120px;
+                    display: flex; align-items: center; justify-content: center; margin-bottom: 15px; }
+        .boutons-vf { display: flex; gap: 15px; justify-content: center; }
+        .boutons-vf button { width: 150px; padding: 16px; font-size: 22px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; color: white; }
+        .boutons-vf .vrai { background: #16a34a; } .boutons-vf .faux { background: #dc2626; }
+        /* Indices */
+        .indice { background: #2b2b2b; border-left: 4px solid #a855f7; padding: 12px 15px; border-radius: 6px; margin-bottom: 8px; font-size: 18px; }
+        /* Répartition */
+        .repartition .ligne { display: grid; grid-template-columns: 180px 1fr 70px; gap: 12px; align-items: center; margin: 10px 0; }
+        .repartition .valeur { font-size: 20px; font-weight: bold; text-align: right; color: #22d3ee; }
+        .barre-totale { display: flex; height: 26px; border-radius: 6px; overflow: hidden; background: #333; margin: 15px 0 5px; }
+        .total { text-align: center; font-size: 18px; }
+        .total.ok { color: #22c55e; } .total.ko { color: #ef4444; }
+        /* Juste prix */
+        .historique { display: flex; flex-direction: column; gap: 5px; align-items: center; margin-top: 12px; font-size: 18px; }
+        /* Réflexe */
+        .zone-reflexe { height: 260px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px;
+                        font-weight: bold; cursor: pointer; user-select: none; background: #333; text-align: center; padding: 10px; white-space: pre-line; }
+        .zone-reflexe.attente { background: #b91c1c; } .zone-reflexe.go { background: #16a34a; }
+        /* Kim */
+        .kim { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
+        .kim .objet { font-size: 46px; background: #2b2b2b; border-radius: 10px; padding: 10px; text-align: center; border: 3px solid transparent; cursor: pointer; }
+        .kim .objet.cochee { border-color: #22c55e; background: #14532d; }
+        /* Étiquettes */
+        .etiquettes-noms { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; position: sticky; top: 0; z-index: 5;
+                           background: #1e1e1e; padding: 8px 0; }
+        .etiquettes-noms .tuile { touch-action: none; cursor: grab; }
+        .tuile-volante { position: fixed; z-index: 999; pointer-events: none; padding: 10px 14px; border-radius: 10px; background: #facc15; color: black;
+                         font-weight: bold; transform: translate(-50%, -50%) rotate(-3deg); box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+        .num-pays.survol circle { fill: #facc15; }
+        .etiquettes-noms .tuile { padding: 10px 14px; }
+        .etiquettes-noms .tuile.active { border-color: #facc15; box-shadow: 0 0 10px #facc15; }
+        .etiquettes-noms .tuile.posee { opacity: .35; }
+        .num-pays { cursor: pointer; }
+        /* Oreille */
+        .oreille { display: flex; flex-direction: column; gap: 15px; align-items: center; }
+        .oreille input[type=range] { width: 100%; }
+        /* Cercle */
+        .toile { display: block; margin: 0 auto; background: #f8fafc; border-radius: 12px; touch-action: none; cursor: crosshair; max-width: 100%; }
+        /* Calcul */
+        .calculs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .calculs label { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #2b2b2b; padding: 10px 14px; border-radius: 8px; font-size: 20px; }
+        .calculs input { width: 100px; padding: 8px; font-size: 20px; border-radius: 6px; border: 2px solid #444; background: #1a1a1a; color: white; text-align: center; }
+
+        /* ----- Série 4 : énigmes ----- */
+        .retour-enigme { min-height: 30px; text-align: center; font-size: 18px; margin-top: 12px; }
+        .retour-enigme.ok { color: #22c55e; font-weight: bold; } .retour-enigme.ko { color: #f87171; }
+        .tremble { animation: tremble .4s; }
+        @keyframes tremble { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
+        .bravo { animation: bravo .6s; }
+        @keyframes bravo { 50% { transform: scale(1.15); } }
+        /* Scènes */
+        .scene { position: relative; height: 280px; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 30px; }
+        .scene.cuisine { background: linear-gradient(#78350f 0 18%, #fde68a 18% 70%, #a8a29e 70%); }
+        .scene.tuyau { background: linear-gradient(#bae6fd 0 60%, #a8a29e 60%); }
+        .scene.cabane { background: radial-gradient(circle at 50% 40%, #1e293b, #020617); }
+        .cible { position: relative; font-size: 110px; line-height: 1; }
+        .cible .effet { position: absolute; left: 50%; top: -55px; transform: translateX(-50%); font-size: 90px; animation: flamme .5s infinite alternate; }
+        @keyframes flamme { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.12) rotate(4deg); } }
+        .cible.survol { filter: drop-shadow(0 0 20px #facc15); }
+        .tube { position: relative; width: 70px; height: 230px; background: linear-gradient(90deg, #6b7280, #d1d5db, #6b7280); border-radius: 0 0 10px 10px; overflow: hidden; margin-top: 50px; }
+        .tube .eau { position: absolute; bottom: 0; left: 0; right: 0; height: 0; background: rgba(59,130,246,.75); transition: height 2s; }
+        .tube .balle { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 44px; transition: bottom 2s; }
+        .tube.sauve .eau { height: 95%; } .tube.sauve .balle { bottom: 185px; }
+        .objets { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 15px; }
+        .objet-scene { background: #2b2b2b; border: 2px solid #444; border-radius: 12px; padding: 10px 14px; cursor: grab; text-align: center; user-select: none; touch-action: none; min-width: 110px; }
+        .objet-scene .em { font-size: 42px; display: block; }
+        .objet-scene.fantome { position: fixed; pointer-events: none; z-index: 50; opacity: .9; }
+        .scene.cabane .objet-scene { background: rgba(255,255,255,.07); }
+        /* Suites, cadenas, clavier */
+        .termes { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+        .terme { background: #2b2b2b; border-radius: 10px; padding: 14px 16px; font-size: 26px; font-weight: bold; min-width: 56px; text-align: center; }
+        .terme.trou { background: #3b2f63; color: #c4b5fd; border: 2px dashed #a855f7; }
+        .ligne-essai { display: flex; justify-content: center; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .indices-cadenas { display: grid; gap: 8px; margin-bottom: 18px; }
+        .indices-cadenas div { display: flex; gap: 12px; align-items: center; background: #2b2b2b; padding: 8px 12px; border-radius: 8px; }
+        .chiffres { display: flex; gap: 4px; }
+        .chiffres span { background: #facc15; color: black; font-weight: bold; width: 32px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 22px; }
+        .molettes { display: flex; gap: 14px; justify-content: center; align-items: center; }
+        .molette { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .molette button { background: #333; color: white; border: none; border-radius: 6px; width: 54px; height: 34px; font-size: 18px; cursor: pointer; }
+        .molette .chiffre { width: 54px; height: 64px; background: #111; border: 2px solid #facc15; border-radius: 8px; font-size: 40px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+        .cadenas-icone { font-size: 70px; transition: transform .3s; }
+        /* Rivière */
+        .riviere { display: grid; grid-template-columns: 1fr 1.3fr 1fr; height: 230px; border-radius: 14px; overflow: hidden; }
+        .rive { background: #4d7c0f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .eau-riviere { background: repeating-linear-gradient(170deg, #0369a1 0 18px, #0284c7 18px 36px); position: relative; }
+        .barque { position: absolute; top: 50%; transform: translateY(-50%); transition: left .8s; font-size: 30px; background: #92400e; border-radius: 0 0 40px 40px; padding: 4px 10px; min-width: 90px; text-align: center; }
+        .perso { font-size: 46px; cursor: pointer; background: none; border: none; line-height: 1; }
+        .perso:disabled { cursor: default; opacity: .9; }
+        /* Lampes */
+        .lampes { display: grid; grid-template-columns: repeat(3, 90px); gap: 10px; justify-content: center; }
+        .lampe { width: 90px; height: 90px; border-radius: 14px; border: none; font-size: 44px; cursor: pointer; background: #1f2937; filter: grayscale(1) brightness(.5); transition: .15s; }
+        .lampe.allumee { background: #fef08a; filter: none; box-shadow: 0 0 25px #facc15; }
+        /* Sons */
+        .animaux { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .animal { background: #2b2b2b; border-radius: 12px; padding: 10px; text-align: center; }
+        .animal .em { font-size: 48px; display: block; cursor: pointer; }
+        .animal .fl { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
+        .animal .fl button { background: #444; color: white; border: none; border-radius: 5px; width: 34px; height: 30px; cursor: pointer; }
+        /* Escape */
+        .piece { background: linear-gradient(#57534e 0 65%, #78350f 65%); border-radius: 14px; height: 230px; display: flex; align-items: flex-end; justify-content: space-around; padding: 20px; position: relative; }
+        .piece button { font-size: 52px; background: none; border: none; cursor: pointer; transition: transform .15s; }
+        .piece button:hover { transform: scale(1.15); }
+        .piece .porte { position: absolute; right: 18px; top: 18px; font-size: 70px; }
+        .carnet { background: #fef9c3; color: #3f2d00; border-radius: 8px; padding: 10px 15px; margin-top: 12px; min-height: 40px; font-family: "Comic Sans MS", cursive; font-size: 16px; }
+        .clavier-code { display: grid; grid-template-columns: repeat(3, 60px); gap: 6px; justify-content: center; margin-top: 12px; }
+        .clavier-code button { height: 50px; font-size: 22px; border-radius: 8px; border: none; background: #333; color: white; cursor: pointer; }
+        .ecran-code { text-align: center; font-family: monospace; font-size: 34px; letter-spacing: 10px; background: #052e16; color: #4ade80; border-radius: 8px; padding: 8px; margin: 12px auto 0; width: 220px; min-height: 52px; }
+        /* Hanoï */
+        .hanoi { display: flex; justify-content: space-around; align-items: flex-end; height: 200px; background: #292524; border-radius: 12px; padding: 0 10px 12px; }
+        .piquet { width: 30%; height: 170px; position: relative; display: flex; flex-direction: column-reverse; align-items: center; cursor: pointer; border-radius: 8px; }
+        .piquet::before { content: ""; position: absolute; bottom: 0; width: 10px; height: 100%; background: #a16207; border-radius: 4px; }
+        .piquet.choisi { background: rgba(250,204,21,.15); }
+        .disque { height: 32px; border-radius: 16px; position: relative; z-index: 1; margin-top: 3px; transition: transform .2s; }
+        .disque.leve { transform: translateY(-20px); }
+        .compteur-coups { text-align: center; color: #aaa; margin-top: 8px; }
+        /* Allumettes */
+        .allumettes svg { width: 100%; max-width: 620px; display: block; margin: 0 auto; background: #1c1917; border-radius: 12px; }
+        .baton { cursor: pointer; }
+        .emplacement { cursor: pointer; }
+        /* Bidons */
+        .bidons { display: flex; justify-content: center; gap: 60px; align-items: flex-end; }
+        .bidon { text-align: center; }
+        .bidon .cuve { width: 90px; border: 4px solid #e5e7eb; border-top: none; border-radius: 0 0 14px 14px; position: relative; overflow: hidden; margin: 0 auto; }
+        .bidon .niveau { position: absolute; bottom: 0; left: 0; right: 0; background: #3b82f6; transition: height .6s; }
+        .bidon .litres { font-size: 22px; font-weight: bold; margin-top: 6px; }
+        .actions-bidons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 15px; }
+        .actions-bidons button { padding: 10px; border-radius: 8px; border: none; background: #333; color: white; font-size: 15px; cursor: pointer; }
+        /* Labyrinthe */
+        .labyrinthe { display: grid; gap: 2px; justify-content: center; margin: 0 auto; }
+        .labyrinthe div { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 24px; border-radius: 4px; }
+        .labyrinthe .mur { background: #44403c; } .labyrinthe .sol { background: #e7e5e4; cursor: pointer; } .labyrinthe .trace { background: #bbf7d0; }
+        .fleches-laby { display: grid; grid-template-columns: repeat(3, 54px); gap: 5px; justify-content: center; margin-top: 10px; }
+        .fleches-laby button { height: 44px; font-size: 20px; border: none; border-radius: 8px; background: #333; color: white; cursor: pointer; }
+        /* Taquin */
+        .taquin { display: grid; grid-template-columns: repeat(3, 90px); gap: 6px; justify-content: center; }
+        .taquin button { height: 90px; font-size: 38px; font-weight: bold; border: none; border-radius: 10px; background: #f59e0b; color: #1c1917; cursor: pointer; }
+        .taquin button.vide { background: transparent; cursor: default; }
+        /* Matrice */
+        .matrice { display: grid; grid-template-columns: repeat(3, 110px); gap: 6px; justify-content: center; }
+        .matrice div { height: 90px; background: #f8fafc; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; letter-spacing: 2px; }
+        .matrice .manquante { border: 3px dashed #a855f7; background: #ede9fe; }
+        .choix-matrice { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+        .choix-matrice button { min-width: 50px; height: 46px; border-radius: 8px; border: 2px solid #444; background: #2b2b2b; color: white; font-size: 22px; cursor: pointer; }
+        .choix-matrice button.cochee { border-color: #facc15; background: #3f3f46; }
+        /* Morse */
+        .table-morse { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px; margin: 12px 0; font-family: monospace; font-size: 15px; }
+        .table-morse span { background: #2b2b2b; border-radius: 5px; padding: 4px 6px; }
+        .table-morse b { color: #facc15; margin-right: 6px; }
+        /* Billes */
+        .balance { position: relative; height: 170px; margin: 10px auto; max-width: 520px; }
+        .fleau { position: absolute; left: 10%; right: 10%; top: 40px; height: 8px; background: #a16207; border-radius: 4px; transition: transform .6s; transform-origin: center; }
+        .plateau { position: absolute; top: 8px; width: 150px; min-height: 40px; border-bottom: 6px solid #a8a29e; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-items: flex-end; padding-bottom: 2px; }
+        .plateau.g { left: -25px; } .plateau.d { right: -25px; }
+        .pied { position: absolute; left: 50%; top: 44px; width: 10px; height: 110px; background: #78716c; transform: translateX(-50%); }
+        .bille { width: 34px; height: 34px; border-radius: 50%; border: none; background: radial-gradient(circle at 35% 30%, #fff, #60a5fa 40%, #1e3a8a); color: white; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .reserve { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 40px; }
+        .journal { font-size: 15px; color: #ccc; margin-top: 10px; }
+
+        /* ===== Séries 5 à 8 : Cash, Carré ou Duo ===== */
+        .gros-emoji { font-size: 64px; text-align: center; margin: -5px 0 10px; }
+        .cash-zone { background: linear-gradient(135deg, #1f2937, #111827); border: 2px solid #facc15; border-radius: 14px; padding: 18px; }
+        .cash-titre { font-weight: bold; color: #facc15; font-size: 18px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .cash-ligne { display: flex; gap: 10px; }
+        .cash-ligne .saisie { flex: 1; }
+        .aides { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+        .aide-btn { flex: 1; min-width: 200px; padding: 14px; border-radius: 12px; border: 2px solid #444; background: #262626; color: white;
+                    font-size: 17px; cursor: pointer; transition: .2s; text-align: center; }
+        .aide-btn:hover:not(:disabled) { border-color: #a855f7; transform: translateY(-2px); }
+        .aide-btn:disabled { opacity: .35; cursor: not-allowed; }
+        .aide-btn small { display: block; color: #aaa; font-size: 13px; margin-top: 3px; }
+        .propositions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+        .proposition { padding: 16px; border-radius: 12px; border: 2px solid #3b82f6; background: #172554; color: white; font-size: 18px; cursor: pointer; transition: .15s; }
+        .proposition:hover:not(:disabled) { background: #1e40af; }
+        .proposition.bonne { background: #166534; border-color: #22c55e; }
+        .proposition.mauvaise { background: #7f1d1d; border-color: #ef4444; }
+        .proposition:disabled { cursor: default; }
+        .verdict { min-height: 32px; text-align: center; font-size: 20px; margin-top: 16px; }
+        .verdict.ok { color: #22c55e; font-weight: bold; } .verdict.ko { color: #f87171; } .verdict.presque { color: #fbbf24; }
+        .verdict small { display: block; color: #ccc; font-weight: normal; font-size: 15px; margin-top: 4px; }
+        .trouves { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 36px; }
+        .pastille { background: #166534; border-radius: 20px; padding: 6px 14px; animation: apparition .25s; }
+        .score-cash { color: #facc15; font-weight: bold; }
+        .retour-menu { display: inline-block; margin-bottom: 10px; background: #333; color: white; text-decoration: none;
+                       padding: 8px 14px; border-radius: 8px; font: bold 15px Arial, sans-serif; opacity: .85; }
+        .retour-menu:hover { opacity: 1; background: #444; }
+        /* La question en grand, les aides plus discrètes */
+        .q-cash h2, .q-nombre h2, .q-liste h2 { font-size: 34px; line-height: 1.25; text-align: center; margin: 22px 0 26px; }
+        .q-cash .gros-emoji, .q-nombre .gros-emoji { font-size: 48px; margin: -10px 0 12px; }
+        .q-cash .cash-zone, .q-nombre .cash-zone { padding: 12px 14px; border-width: 1px; }
+        .q-cash .cash-titre, .q-nombre .cash-titre { font-size: 14px; margin-bottom: 8px; }
+        .q-cash .aide, .q-nombre .aide { font-size: 12px; margin-top: 6px; }
+        .q-cash .aides, .q-nombre .aides { gap: 8px; margin-top: 10px; }
+        .q-cash .aide-btn, .q-nombre .aide-btn { padding: 8px; font-size: 14px; min-width: 150px; }
+        .q-cash .aide-btn small, .q-nombre .aide-btn small { font-size: 12px; }
+        .carre-direct-info { text-align: center; color: #aaa; font-size: 14px; }
+
+        /* ===== Série 9 : mémoire et dessin ===== */
+        .simon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 300px; margin: 10px auto; }
+        .simon button { height: 130px; border: none; border-radius: 20px; opacity: .45; cursor: pointer; transition: opacity .1s, transform .1s; }
+        .simon button.allume { opacity: 1; transform: scale(1.04); box-shadow: 0 0 30px currentColor; }
+        .simon .rouge { background: #ef4444; color: #ef4444; } .simon .vert { background: #22c55e; color: #22c55e; }
+        .simon .bleu { background: #3b82f6; color: #3b82f6; } .simon .jaune { background: #facc15; color: #facc15; }
+        .memo-grille { display: grid; gap: 8px; margin: 10px auto; justify-content: center; }
+        .memo-case { width: 76px; height: 76px; border-radius: 12px; background: #262626; border: 2px solid #444; font-size: 40px;
+                     display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: transform .25s, background .2s; }
+        .memo-case.cachee { background: linear-gradient(135deg, #7c3aed, #2563eb); font-size: 0; }
+        .memo-case.trouvee { background: #14532d; border-color: #22c55e; cursor: default; }
+        .memo-case.choisie { border-color: #facc15; box-shadow: 0 0 12px #facc15; }
+        .memo-case.mauvaise { border-color: #ef4444; background: #7f1d1d; }
+        .grand-nombre { font-size: 54px; letter-spacing: 8px; text-align: center; font-weight: bold; color: #facc15; min-height: 70px; }
+        .toile9 { display: block; margin: 10px auto; background: #f8fafc; border-radius: 12px; touch-action: none; width: 100%; max-width: 400px; cursor: crosshair; }
+        .toiles-cote { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .toiles-cote > div { text-align: center; flex: 1; min-width: 260px; }
+    </style>
+</head>
+<body>
+<div class="entete">
+    <a class="retour-menu" href="{{ url_for('choix_serie', id=id) }}"
+   onclick="return confirm('Quitter la série et revenir au menu ?')">🏠 Menu</a>
+    <div class="progression"><div id="barre"></div></div>
+    <div class="compteur"><span id="compteur"></span>{% if n >= 5 %}<span class="score-cash" id="score-cash">💰 0 pts</span>{% endif %}<span>Série {{ n }} · {{ nom_serie }}</span></div>
+</div>
+
+<form id="quiz-form" method="POST">
+    {# Tout est construit en JavaScript à partir des questions publiques : ni bonnes réponses ni cibles des cartes. #}
+    {# Chaque question remplit un champ caché rep_<id> avec sa réponse brute en JSON ; le serveur corrige. #}
+    <div id="questions"></div>
+    <div class="question fin" id="fin">
+        <h2 style="text-align:center">🏁 C’est fini !</h2>
+        {% if n >= 5 %}<div class="fin-score" id="fin-score"></div>{% endif %}
+        <p style="text-align:center">Envoie tes réponses pour découvrir ton score et la correction détaillée.</p>
+        <div class="actions" style="justify-content: center">
+            <button type="button" class="btn secondaire" onclick="aller(QUESTIONS.length - 1)">Revenir à la dernière question</button>
+            <button type="submit" class="btn valider">Voir mon résultat 🎉</button>
+        </div>
+    </div>
+</form>
+
+<script>
+const QUESTIONS = {{ questions | tojson }};
+const CARTES = {{ cartes | tojson }};
+const FREQUENCES = {do: 261.63, re: 293.66, mi: 329.63, fa: 349.23, sol: 392.00, la: 440.00, si: 493.88, do2: 523.25};
+const NOM_NOTE = {do: "Do", re: "Ré", mi: "Mi", fa: "Fa", sol: "Sol", la: "La", si: "Si", do2: "Do aigu"};
+const SVGNS = "http://www.w3.org/2000/svg";
+
+let courante = 0;
+let debut = performance.now();
+
+function el(tag, attrs = {}, enfants = []) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+        if (k === "texte") e.textContent = v;
+        else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+        else e.setAttribute(k, v);
+    }
+    for (const c of enfants) e.appendChild(c);
+    return e;
+}
+
+// Enregistre la réponse brute d'une question (JSON) et active le bouton « Valider »
+function repondre(q, valeur) {
+    document.getElementById("rep_" + q.id).value = valeur === null ? "" : JSON.stringify(valeur);
+    document.getElementById("valider_" + q.id).disabled = valeur === null;
+}
+
+function ajouterTemps(i) {
+    if (i >= QUESTIONS.length) return;
+    const champ = document.getElementById("temps_" + QUESTIONS[i].id);
+    champ.value = Math.round((Number(champ.value) || 0) + performance.now() - debut);
+}
+
+function aller(i) {
+    ajouterTemps(courante);
+    document.querySelectorAll(".question").forEach(b => b.classList.remove("active"));
+    courante = i;
+    const bloc = i < QUESTIONS.length ? document.getElementById("bloc_" + QUESTIONS[i].id) : document.getElementById("fin");
+    bloc.classList.add("active");
+    document.getElementById("barre").style.width = (100 * i / QUESTIONS.length) + "%";
+    if (i >= QUESTIONS.length) { confettis(220); const f = document.getElementById("fin-score"); if (f) f.textContent = `💰 ${SCORE} pts`; }
+    document.getElementById("compteur").textContent = i < QUESTIONS.length ? `Question ${i + 1} / ${QUESTIONS.length}` : "Terminé";
+    window.scrollTo({top: 0, behavior: "smooth"});
+    debut = performance.now();
+}
+
+// Indice demandé au serveur pendant le jeu (Motus, juste prix) ; null en cas d'erreur
+async function demander(q, essai) {
+    try {
+        const r = await fetch(`/serie{{ n }}/essai/${q.id}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({essai})});
+        return r.ok ? await r.json() : null;
+    } catch (e) { return null; }
+}
+
+// Joue une note (série 4) : fréquence, départ (s), durée (s), timbre, volume
+let AUDIO4 = null;
+function jouerNote(f, quand = 0, duree = 0.4, type = "triangle", volume = 0.35) {
+    AUDIO4 = AUDIO4 || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AUDIO4.currentTime + quand, osc = AUDIO4.createOscillator(), gain = AUDIO4.createGain();
+    osc.type = type; osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+    gain.gain.setValueAtTime(volume, t + Math.max(0.02, duree - 0.03)); gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    osc.connect(gain).connect(AUDIO4.destination); osc.start(t); osc.stop(t + duree + 0.05);
+}
+
+// Confettis plein écran quand c'est gagné
+function confettis(nombre = 160) {
+    let toile = document.getElementById("confettis");
+    if (!toile) { toile = el("canvas", {id: "confettis"}); document.body.appendChild(toile); }
+    toile.width = innerWidth; toile.height = innerHeight;
+    const ctx = toile.getContext("2d"), couleurs = ["#facc15", "#22c55e", "#3b82f6", "#ef4444", "#a855f7", "#f97316", "#ffffff"];
+    const bouts = Array.from({length: nombre}, () => ({
+        x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 16, vy: -8 - Math.random() * 12,
+        t: 6 + Math.random() * 8, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, c: couleurs[Math.floor(Math.random() * couleurs.length)],
+    }));
+    const debutAnim = performance.now();
+    (function image(now) {
+        ctx.clearRect(0, 0, toile.width, toile.height);
+        for (const b of bouts) {
+            b.vy += 0.35; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.a += b.va;
+            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = b.c; ctx.fillRect(-b.t / 2, -b.t / 4, b.t, b.t / 2); ctx.restore();
+        }
+        if (now - debutAnim < 3500) requestAnimationFrame(image); else ctx.clearRect(0, 0, toile.width, toile.height);
+    })(debutAnim);
+}
+// Une bonne réponse : confettis, petite fanfare et la carte de la question qui s'illumine
+function celebrer(zone) {
+    confettis();
+    jouerNote(523, 0, 0.12); jouerNote(659, 0.12, 0.12); jouerNote(784, 0.24, 0.12); jouerNote(1047, 0.36, 0.35);
+    const bloc = zone && zone.closest(".question");
+    if (bloc) { bloc.classList.remove("bravo-flash"); void bloc.offsetWidth; bloc.classList.add("bravo-flash"); }
+}
+
+// Outils communs aux énigmes : essais envoyés au serveur, message de retour, verrouillage une fois résolue
+function enigme(q) {
+    const e = {resolu: false, tentatives: [], retour: el("div", {class: "retour-enigme"}), succes: null};
+    e.dire = (texte, ok) => { e.retour.textContent = texte; e.retour.className = "retour-enigme" + (ok === true ? " ok" : ok === false ? " ko" : ""); };
+    e.reussir = texte => {
+        e.resolu = true; e.dire(texte, true); e.retour.classList.add("bravo");
+        if (e.succes) e.succes();
+        celebrer(e.retour);
+    };
+    // Énigmes « à essais » : chaque proposition est vérifiée par le serveur et gardée pour la note finale
+    e.essayer = async valeur => {
+        if (e.resolu) return null;
+        const rep = await demander(q, valeur);
+        if (!rep) { e.dire("Hmm, ça ne ressemble pas à une réponse…", false); return null; }
+        e.tentatives.push(valeur);
+        repondre(q, {tentatives: e.tentatives});
+        if (rep.ok) e.reussir(rep.message || "✅ Bravo, c'est ça !");
+        else {
+            const reste = e.tentatives.length;
+            e.dire((rep.message ? rep.message + " " : "❌ Raté. ") + `(${reste} essai${reste > 1 ? "s" : ""} raté${reste > 1 ? "s" : ""}, chaque essai coûte 20 points)`, false);
+            e.retour.classList.remove("tremble"); void e.retour.offsetWidth; e.retour.classList.add("tremble");
+        }
+        return rep;
+    };
+    return e;
+}
+
+// ---------- Les différents types de questions ----------
+
+const WIDGETS = {
+    carte(q, zone) {
+        const infos = CARTES[q.carte];
+        const [, , L, H] = infos.viewbox.split(" ").map(Number);
+        const conteneur = el("div", {class: "carte-zone " + q.carte});
+        const svg = document.createElementNS(SVGNS, "svg");
+        svg.setAttribute("viewBox", infos.viewbox);
+        for (const d of infos.chemins) {
+            const p = document.createElementNS(SVGNS, "path");
+            p.setAttribute("d", d);
+            svg.appendChild(p);
+        }
+        const repere = document.createElementNS(SVGNS, "circle");
+        repere.setAttribute("class", "repere");
+        repere.style.display = "none";
+        svg.appendChild(repere);
+        conteneur.appendChild(svg);
+
+        // Zoom (molette ou boutons) et déplacement (glisser) en modifiant la viewBox
+        let vue = {x: 0, y: 0, l: L, h: H};
+        function appliquer() {
+            vue.l = Math.min(L, Math.max(L / 12, vue.l)); vue.h = vue.l * H / L;
+            vue.x = Math.min(L - vue.l, Math.max(0, vue.x)); vue.y = Math.min(H - vue.h, Math.max(0, vue.y));
+            svg.setAttribute("viewBox", `${vue.x} ${vue.y} ${vue.l} ${vue.h}`);
+            repere.setAttribute("r", 6 * vue.l / L * (q.carte === "monde" ? 1.4 : 1));
+        }
+        function zoomer(facteur, cx, cy) {
+            const nl = Math.min(L, Math.max(L / 12, vue.l * facteur));
+            if (cx === undefined) { cx = vue.x + vue.l / 2; cy = vue.y + vue.h / 2; }
+            vue.x = cx - (cx - vue.x) * nl / vue.l; vue.y = cy - (cy - vue.y) * nl / vue.l; vue.l = nl;
+            appliquer();
+        }
+        function point(ev) {
+            const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+            return pt.matrixTransform(svg.getScreenCTM().inverse());
+        }
+        svg.addEventListener("wheel", ev => { ev.preventDefault(); const p = point(ev); zoomer(ev.deltaY > 0 ? 1.25 : 0.8, p.x, p.y); }, {passive: false});
+        let appui = null;
+        svg.addEventListener("pointerdown", ev => { appui = {x: ev.clientX, y: ev.clientY, vx: vue.x, vy: vue.y, bouge: false}; svg.setPointerCapture(ev.pointerId); });
+        svg.addEventListener("pointermove", ev => {
+            if (!appui) return;
+            const dx = ev.clientX - appui.x, dy = ev.clientY - appui.y;
+            if (Math.hypot(dx, dy) > 6) appui.bouge = true;
+            if (appui.bouge) {
+                const echelle = vue.l / svg.getBoundingClientRect().width;
+                vue.x = appui.vx - dx * echelle; vue.y = appui.vy - dy * echelle; appliquer();
+            }
+        });
+        svg.addEventListener("pointerup", ev => {
+            if (appui && !appui.bouge) {  // un simple clic = placer le repère
+                const p = point(ev);
+                repere.setAttribute("cx", p.x); repere.setAttribute("cy", p.y); repere.style.display = "";
+                repondre(q, {x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10});
+            }
+            appui = null;
+        });
+        const zoom = el("div", {class: "zoom"}, [
+            el("button", {type: "button", texte: "+", title: "Zoomer", onclick: () => zoomer(0.7)}),
+            el("button", {type: "button", texte: "−", title: "Dézoomer", onclick: () => zoomer(1.4)}),
+            el("button", {type: "button", texte: "⟲", title: "Vue d'ensemble", onclick: () => { vue = {x: 0, y: 0, l: L, h: H}; appliquer(); }}),
+        ]);
+        conteneur.appendChild(zoom);
+        appliquer();
+        zone.appendChild(conteneur);
+        zone.appendChild(el("p", {class: "aide", texte: "Clique pour placer ton repère (tu peux le déplacer en recliquant). Molette ou boutons pour zoomer, glisse pour te déplacer."}));
+    },
+
+    curseur(q, zone) {
+        const affichage = el("div", {class: "curseur-valeur vide", texte: "?"});
+        const range = el("input", {type: "range", min: q.min, max: q.max, step: q.pas, value: (q.min + q.max) / 2});
+        const decimales = Number.isInteger(q.pas) ? 0 : 1;
+        function maj() {
+            const v = Number(range.value);
+            affichage.textContent = v.toLocaleString("fr-FR", {minimumFractionDigits: decimales, maximumFractionDigits: decimales}) + (q.unite ? " " + q.unite : "");
+            affichage.classList.remove("vide");
+            repondre(q, v);
+        }
+        range.addEventListener("input", maj);
+        const pas = (n) => () => { range.value = Number(range.value) + n * q.pas; maj(); };
+        zone.append(affichage, range,
+            el("div", {class: "bornes"}, [el("span", {texte: q.min + " " + q.unite}), el("span", {texte: q.max + " " + q.unite})]),
+            el("div", {class: "ajuste"}, [
+                el("button", {type: "button", texte: "−10", onclick: pas(-10)}), el("button", {type: "button", texte: "−1", onclick: pas(-1)}),
+                el("button", {type: "button", texte: "+1", onclick: pas(1)}), el("button", {type: "button", texte: "+10", onclick: pas(10)}),
+            ]),
+            el("p", {class: "aide", texte: "Fais glisser le curseur, puis affine avec les boutons."}));
+    },
+
+    classement(q, zone) {
+        const liste = el("ul", {class: "liste-classement"});
+        function envoyer() {
+            [...liste.children].forEach((li, i) => li.querySelector(".rang").textContent = i + 1);
+            repondre(q, [...liste.children].map(li => li.dataset.valeur));
+        }
+        for (const e of q.elements) {
+            const li = el("li", {"data-valeur": e}, [
+                el("span", {class: "poignee", texte: "⠿"}), el("span", {class: "rang"}), el("span", {texte: e}),
+                el("span", {class: "fleches"}, [
+                    el("button", {type: "button", texte: "▲", onclick: () => { if (li.previousElementSibling) liste.insertBefore(li, li.previousElementSibling); envoyer(); }}),
+                    el("button", {type: "button", texte: "▼", onclick: () => { if (li.nextElementSibling) liste.insertBefore(li.nextElementSibling, li); envoyer(); }}),
+                ]),
+            ]);
+            // Glisser-déposer à la souris ou au doigt
+            li.addEventListener("pointerdown", ev => {
+                if (ev.target.tagName === "BUTTON") return;
+                li.classList.add("saisi"); li.setPointerCapture(ev.pointerId);
+                let y0 = ev.clientY;
+                const bouger = e2 => {
+                    li.style.transform = `translateY(${e2.clientY - y0}px)`;
+                    const prec = li.previousElementSibling, suiv = li.nextElementSibling;
+                    if (prec && e2.clientY < prec.getBoundingClientRect().top + prec.offsetHeight / 2) {
+                        const h = li.getBoundingClientRect().top; liste.insertBefore(li, prec); y0 += li.getBoundingClientRect().top - h;
+                    } else if (suiv && e2.clientY > suiv.getBoundingClientRect().top + suiv.offsetHeight / 2) {
+                        const h = li.getBoundingClientRect().top; liste.insertBefore(suiv, li); y0 += li.getBoundingClientRect().top - h;
+                    }
+                    li.style.transform = `translateY(${e2.clientY - y0}px)`;
+                };
+                const lacher = () => { li.classList.remove("saisi"); li.style.transform = ""; li.removeEventListener("pointermove", bouger); envoyer(); };
+                li.addEventListener("pointermove", bouger);
+                li.addEventListener("pointerup", lacher, {once: true});
+                li.addEventListener("pointercancel", lacher, {once: true});
+            });
+            liste.appendChild(li);
+        }
+        zone.append(el("div", {class: "borne-classement", texte: q.haut}), liste, el("div", {class: "borne-classement", texte: "⬇ " + q.bas}),
+                    el("p", {class: "aide", texte: "Fais glisser les cartes (ou utilise les flèches), puis valide."}));
+        [...liste.children].forEach((li, i) => li.querySelector(".rang").textContent = i + 1);
+        // L'ordre de départ compte aussi comme une réponse, mais on attend que le joueur touche à quelque chose
+    },
+
+    drapeau(q, zone) {
+        const couleurs = Array(q.bandes).fill(null);
+        let choisie = Object.keys(q.palette)[0];
+        const drapeau = el("div", {class: "drapeau " + q.orientation});
+        for (let i = 0; i < q.bandes; i++) {
+            const bande = el("div", {class: "bande", onclick: () => {
+                couleurs[i] = choisie; bande.style.background = q.palette[choisie];
+                repondre(q, couleurs.includes(null) ? null : couleurs);
+            }});
+            drapeau.appendChild(bande);
+        }
+        const palette = el("div", {class: "palette"});
+        for (const [nom, hex] of Object.entries(q.palette)) {
+            const b = el("button", {type: "button", title: nom, style: `background:${hex}`, onclick: () => {
+                choisie = nom; palette.querySelectorAll("button").forEach(x => x.classList.remove("choisie")); b.classList.add("choisie");
+            }});
+            if (nom === choisie) b.classList.add("choisie");
+            palette.appendChild(b);
+        }
+        zone.append(drapeau, palette, el("p", {class: "aide", style: "text-align:center", texte: "Choisis une couleur dans la palette, puis clique sur une bande pour la peindre."}));
+    },
+
+    multi(q, zone) {
+        const choix = new Set();
+        const grille = el("div", {class: "grille"});
+        for (const o of q.options) {
+            const t = el("button", {type: "button", class: "tuile", texte: o, onclick: () => {
+                choix.has(o) ? choix.delete(o) : choix.add(o); t.classList.toggle("cochee");
+                repondre(q, [...choix]);
+            }});
+            grille.appendChild(t);
+        }
+        zone.append(grille, el("p", {class: "aide", texte: "Attention : chaque mauvaise case cochée annule une bonne."}));
+        repondre(q, []);  // ne rien cocher est une réponse possible
+    },
+
+    association(q, zone) {
+        const COULEURS = ["#22d3ee", "#a855f7", "#f97316", "#22c55e", "#ec4899", "#facc15"];
+        const liens = Array(q.gauche.length).fill(null);  // index de gauche -> texte de droite
+        let active = null;
+        const colG = el("div", {class: "colonne"}), colD = el("div", {class: "colonne"});
+        const tuilesG = q.gauche.map((g, i) => el("button", {type: "button", class: "tuile", texte: g, onclick: () => {
+            if (liens[i] !== null) { liens[i] = null; dessiner(); return; }  // re-clic = délier
+            active = active === i ? null : i; dessiner();
+        }}));
+        const tuilesD = q.droite.map(d => el("button", {type: "button", class: "tuile", texte: d, onclick: () => {
+            const deja = liens.indexOf(d);
+            if (active === null) { if (deja >= 0) { liens[deja] = null; dessiner(); } return; }
+            if (deja >= 0) liens[deja] = null;
+            liens[active] = d; active = null; dessiner();
+        }}));
+        function dessiner() {
+            tuilesG.forEach((t, i) => {
+                t.classList.toggle("active", active === i);
+                t.style.borderColor = t.style.background = "";
+                if (liens[i] !== null) { t.style.borderColor = COULEURS[i]; t.style.background = COULEURS[i] + "33"; }
+            });
+            tuilesD.forEach(t => {
+                const i = liens.indexOf(t.textContent);
+                t.style.borderColor = i >= 0 ? COULEURS[i] : ""; t.style.background = i >= 0 ? COULEURS[i] + "33" : "";
+            });
+            repondre(q, liens.some(l => l !== null) ? liens : null);
+        }
+        tuilesG.forEach(t => colG.appendChild(t)); tuilesD.forEach(t => colD.appendChild(t));
+        zone.append(el("div", {class: "association"}, [colG, colD]),
+                    el("p", {class: "aide", texte: "Clique sur un élément à gauche puis sur son partenaire à droite. Reclique pour délier."}));
+    },
+
+    chrono(q, zone) {
+        let depart = null;
+        const resultat = el("div", {class: "resultat"});
+        const bouton = el("button", {type: "button", texte: "▶ Lancer", onclick: () => {
+            if (depart === null) {
+                depart = performance.now(); bouton.textContent = "⏹ Stop"; bouton.classList.add("encours");
+            } else {
+                const ms = Math.round(performance.now() - depart);
+                bouton.disabled = true; bouton.classList.remove("encours"); bouton.textContent = "✔";
+                resultat.textContent = `Tu as arrêté à ${(ms / 1000).toFixed(2).replace(".", ",")} s`;
+                repondre(q, ms);
+            }
+        }});
+        zone.append(el("div", {class: "chrono"}, [bouton, resultat]),
+                    el("p", {class: "aide", style: "text-align:center", texte: "Un seul essai, ne compte pas sur ta montre 😉"}));
+    },
+
+    melodie(q, zone) {
+        let audio = null;
+        const jouee = [];
+        const sequence = el("div", {class: "sequence"});
+        function son(note, quand = 0, duree = 0.45) {
+            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            const t = audio.currentTime + quand, osc = audio.createOscillator(), gain = audio.createGain();
+            osc.type = "triangle"; osc.frequency.value = FREQUENCES[note];
+            gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+            osc.connect(gain).connect(audio.destination); osc.start(t); osc.stop(t + duree + 0.05);
+        }
+        function maj() {
+            sequence.textContent = jouee.length ? jouee.map(n => NOM_NOTE[n]).join(" · ") : "Joue les notes sur le clavier…";
+            repondre(q, jouee.length ? [...jouee] : null);
+        }
+        let ecoutes = 0;
+        const ecouter = el("button", {type: "button", class: "btn secondaire", texte: "🔊 Écouter la mélodie (3 écoutes)", onclick: () => {
+            q.notes.forEach((n, i) => son(n, i * 0.5));
+            ecoutes++;
+            ecouter.textContent = `🔊 Réécouter (${3 - ecoutes} restante${3 - ecoutes > 1 ? "s" : ""})`;
+            if (ecoutes >= 3) ecouter.disabled = true;
+        }});
+        const clavier = el("div", {class: "clavier"});
+        for (const n of Object.keys(FREQUENCES)) {
+            const t = el("div", {class: "touche", texte: NOM_NOTE[n], onpointerdown: () => {
+                son(n); t.classList.add("joue"); setTimeout(() => t.classList.remove("joue"), 200);
+                if (jouee.length < 12) jouee.push(n); maj();
+            }});
+            clavier.appendChild(t);
+        }
+        zone.append(el("div", {style: "text-align:center"}, [ecouter]), clavier, sequence,
+                    el("div", {style: "text-align:center"}, [el("button", {type: "button", class: "btn secondaire", texte: "Effacer", onclick: () => { jouee.length = 0; maj(); }})]));
+        maj();
+    },
+
+    anagramme(q, zone) {
+        const mot = [];  // indices des lettres utilisées, dans l'ordre
+        const cases = el("div", {class: "cases"}), lettres = el("div", {class: "lettres"});
+        const boutons = q.lettres.map((l, i) => el("button", {type: "button", class: "lettre", texte: l, onclick: () => { mot.push(i); maj(); }}));
+        boutons.forEach(b => lettres.appendChild(b));
+        function maj() {
+            cases.innerHTML = "";
+            q.lettres.forEach((_, k) => {
+                const c = el("div", {class: "case", texte: k < mot.length ? q.lettres[mot[k]] : ""});
+                if (k < mot.length) c.addEventListener("click", () => { mot.splice(k, 1); maj(); });
+                cases.appendChild(c);
+            });
+            boutons.forEach((b, i) => b.disabled = mot.includes(i));
+            repondre(q, mot.length ? mot.map(i => q.lettres[i]).join("") : null);
+        }
+        zone.append(cases, lettres, el("p", {class: "aide", style: "text-align:center", texte: "Clique sur les lettres dans l'ordre. Clique sur une case pour retirer sa lettre."}));
+        maj();
+    },
+
+    saisie(q, zone) {
+        const champ = el("input", {type: "text", class: "saisie", placeholder: "Ta réponse…", autocomplete: "off", maxlength: 100});
+        champ.addEventListener("input", () => repondre(q, champ.value.trim() ? champ.value : null));
+        champ.addEventListener("keydown", ev => {
+            if (ev.key === "Enter") { ev.preventDefault(); if (champ.value.trim()) document.getElementById("valider_" + q.id).click(); }
+        });
+        zone.append(champ, el("p", {class: "aide", texte: "Pas besoin des accents ni des majuscules."}));
+    },
+    // ===================== Série 3 =====================
+
+    motus(q, zone) {
+        // Comme au jeu télé : la 1re lettre est donnée, on ne peut proposer que de vrais mots, un clavier AZERTY montre les lettres utilisées
+        const essais = [];
+        let fini = false, saisie = q.premiere, occupe = false;
+        const grille = el("div", {class: "motus"});
+        const rangees = [];
+        for (let r = 0; r < q.essais_max; r++) {
+            const rangee = el("div", {class: "rangee"});
+            for (let c = 0; c < q.longueur; c++) rangee.appendChild(el("div", {class: "lettre-m"}));
+            rangees.push(rangee); grille.appendChild(rangee);
+        }
+        const connues = Array(q.longueur).fill(".");  // lettres bien placées, rappelées sur la ligne en cours
+        connues[0] = q.premiere;
+        const message = el("div", {class: "message"});
+        const touches = {};
+        const clavier = el("div", {class: "clavier"});
+        ["AZERTYUIOP", "QSDFGHJKLM", "<WXCVBN>"].forEach(ligne => {
+            const l = el("div", {class: "ligne"});
+            for (const ch of ligne) {
+                const t = ch === "<" ? el("button", {type: "button", class: "large", texte: "⌫", onclick: () => taper("RETOUR")})
+                        : ch === ">" ? el("button", {type: "button", class: "large", texte: "Entrée", onclick: () => taper("ENTREE")})
+                        : el("button", {type: "button", texte: ch, onclick: () => taper(ch)});
+                if (ch !== "<" && ch !== ">") touches[ch] = t;
+                l.appendChild(t);
+            }
+            clavier.appendChild(l);
+        });
+        const rang = {absente: 1, mal: 2, bien: 3};
+        function afficherLigne() {
+            if (fini) return;
+            const rangee = rangees[essais.length];
+            [...rangee.children].forEach((caseL, i) => {
+                caseL.textContent = saisie[i] || (connues[i] !== "." ? connues[i] : ".");
+                caseL.style.opacity = saisie[i] ? 1 : .45;
+                caseL.className = "lettre-m" + (i === saisie.length ? " courante" : "");
+            });
+        }
+        async function taper(cle) {
+            if (fini || occupe) return;
+            if (cle === "RETOUR") { if (saisie.length > 1) saisie = saisie.slice(0, -1); }
+            else if (cle === "ENTREE") { await proposer(); return; }
+            else if (saisie.length === 1 && cle === q.premiere) { /* la 1re lettre est déjà donnée : on peut taper le mot en entier */ }
+            else if (/^[A-Z]$/.test(cle) && saisie.length < q.longueur) saisie += cle;
+            message.textContent = "";
+            afficherLigne();
+        }
+        async function proposer() {
+            if (saisie.length !== q.longueur) { message.textContent = `Il faut un mot de ${q.longueur} lettres`; return; }
+            occupe = true;
+            const rep = await demander(q, saisie);
+            occupe = false;
+            const rangee = rangees[essais.length];
+            if (rep && rep.inconnu) {
+                message.textContent = `« ${saisie} » n'est pas dans le dictionnaire`;
+                rangee.classList.remove("tremble"); void rangee.offsetWidth; rangee.classList.add("tremble");
+                return;
+            }
+            if (!rep) { message.textContent = "Oups, réessaie"; return; }
+            const mot = saisie;
+            essais.push(mot);
+            [...rangee.children].forEach((caseL, i) => {
+                setTimeout(() => {
+                    caseL.textContent = mot[i]; caseL.style.opacity = 1; caseL.className = "lettre-m " + rep.couleurs[i];
+                    jouerNote(rep.couleurs[i] === "bien" ? 660 : rep.couleurs[i] === "mal" ? 520 : 330, 0, 0.1, "triangle", 0.15);
+                    const t = touches[mot[i]], c = rep.couleurs[i];
+                    const avant = ["absente", "mal", "bien"].find(k => t.classList.contains(k));
+                    if (!avant || rang[c] > rang[avant]) { t.classList.remove("absente", "mal", "bien"); t.classList.add(c); }
+                }, i * 150);
+                if (rep.couleurs[i] === "bien") connues[i] = mot[i];
+            });
+            saisie = q.premiere;
+            const gagne = rep.couleurs.every(c => c === "bien");
+            if (gagne) { fini = true; setTimeout(() => { message.textContent = "🎉 Bravo !"; celebrer(zone); }, q.longueur * 150); }
+            else if (essais.length >= q.essais_max) { fini = true; message.textContent = "Perdu… la réponse sera dans la correction"; }
+            else setTimeout(afficherLigne, q.longueur * 150);
+            repondre(q, essais);
+        }
+        // Clavier de l'ordinateur, seulement quand cette question est à l'écran
+        document.addEventListener("keydown", ev => {
+            if (!zone.closest(".question").classList.contains("active") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+            if (ev.key === "Enter") { ev.preventDefault(); taper("ENTREE"); }
+            else if (ev.key === "Backspace") { ev.preventDefault(); taper("RETOUR"); }
+            else {
+                const ch = ev.key.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+                if (/^[A-Z]$/.test(ch)) taper(ch);
+            }
+        });
+        zone.append(grille, message, clavier,
+                    el("p", {class: "aide", style: "text-align:center", texte: "🟥 bien placée · 🟡 dans le mot mais ailleurs · 🟦 absente. Tape au clavier ou clique sur les lettres. Seuls les vrais mots sont acceptés."}));
+        afficherLigne();
+    },
+
+    silhouette(q, zone) {
+        const svg = document.createElementNS(SVGNS, "svg");
+        svg.setAttribute("viewBox", q.viewbox);
+        const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", q.chemin); svg.appendChild(p);
+        zone.appendChild(el("div", {class: "silhouette"}, [svg]));
+        WIDGETS.saisie(q, zone);
+    },
+
+    horloge(q, zone) {
+        let h = 0, m = 0, touche = false, mode = "h";
+        const svg = document.createElementNS(SVGNS, "svg");
+        svg.setAttribute("viewBox", "-110 -110 220 220");
+        const ajout = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+        ajout("circle", {r: 104, fill: "#f8fafc", stroke: "#facc15", "stroke-width": 6});
+        for (let i = 0; i < 60; i++) {
+            const a = i * Math.PI / 30, long = i % 5 === 0 ? 10 : 4;
+            ajout("line", {x1: 96 * Math.sin(a), y1: -96 * Math.cos(a), x2: (96 - long) * Math.sin(a), y2: -(96 - long) * Math.cos(a), stroke: "#333", "stroke-width": i % 5 ? 1 : 2.5});
+        }
+        for (let i = 1; i <= 12; i++) {
+            const a = i * Math.PI / 6, t = ajout("text", {x: 72 * Math.sin(a), y: -72 * Math.cos(a) + 6, "text-anchor": "middle", "font-size": 17, "font-weight": "bold", fill: "#111"});
+            t.textContent = i;
+        }
+        const aigH = ajout("line", {x1: 0, y1: 0, x2: 0, y2: -50, stroke: "#111", "stroke-width": 8, "stroke-linecap": "round"});
+        const aigM = ajout("line", {x1: 0, y1: 0, x2: 0, y2: -82, stroke: "#a855f7", "stroke-width": 5, "stroke-linecap": "round"});
+        ajout("circle", {r: 6, fill: "#111"});
+        const texte = el("div", {class: "heure-texte", texte: "Touche l'horloge pour régler l'heure"});
+        function dessiner() {
+            const aH = (h + m / 60) * 30, aM = m * 6;
+            aigH.setAttribute("transform", `rotate(${aH})`); aigM.setAttribute("transform", `rotate(${aM})`);
+            if (touche) {
+                texte.textContent = `${h === 0 ? 12 : h} h ${String(m).padStart(2, "0")}  (ou ${h + 12 === 24 ? 0 : h + 12} h ${String(m).padStart(2, "0")})`;
+                repondre(q, {h, m});
+            }
+        }
+        function viser(ev) {
+            const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+            const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+            let a = Math.atan2(p.x, -p.y) * 180 / Math.PI; if (a < 0) a += 360;
+            if (mode === "h") h = Math.round(a / 30) % 12; else m = (Math.round(a / 6 / 5) * 5) % 60;
+            touche = true; dessiner();
+        }
+        let appui = false;
+        svg.addEventListener("pointerdown", ev => { appui = true; svg.setPointerCapture(ev.pointerId); viser(ev); });
+        svg.addEventListener("pointermove", ev => { if (appui) viser(ev); });
+        svg.addEventListener("pointerup", () => appui = false);
+        const bH = el("button", {type: "button", class: "tuile cochee", texte: "Aiguille des heures"});
+        const bM = el("button", {type: "button", class: "tuile", texte: "Aiguille des minutes", style: "border-color:#a855f7"});
+        bH.addEventListener("click", () => { mode = "h"; bH.classList.add("cochee"); bM.classList.remove("cochee"); });
+        bM.addEventListener("click", () => { mode = "m"; bM.classList.add("cochee"); bH.classList.remove("cochee"); });
+        zone.append(el("div", {class: "centre", style: "display:flex;gap:10px;justify-content:center;margin-bottom:12px"}, [bH, bM]),
+                    el("div", {class: "horloge"}, [svg]), texte,
+                    el("p", {class: "aide", style: "text-align:center", texte: "Choisis une aiguille puis clique (ou glisse) sur le cadran. Les minutes vont de 5 en 5."}));
+        dessiner();
+    },
+
+    vraifaux(q, zone) {
+        const reponses = Array(q.affirmations.length).fill(null);
+        let i = 0, fin = null, minuterie = null;
+        const minuteur = el("div", {class: "minuteur"});
+        const carte = el("div", {class: "carte-vf", texte: `${q.affirmations.length} affirmations, ${q.duree_s} secondes. Prêt ?`});
+        const boutons = el("div", {class: "boutons-vf", style: "display:none"}, [
+            el("button", {type: "button", class: "vrai", texte: "VRAI", onclick: () => choisir(true)}),
+            el("button", {type: "button", class: "faux", texte: "FAUX", onclick: () => choisir(false)}),
+        ]);
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "C'est parti !", onclick: () => {
+            go.style.display = "none"; boutons.style.display = ""; fin = performance.now() + q.duree_s * 1000;
+            afficher(); minuterie = setInterval(tic, 100); tic();
+        }});
+        function tic() {
+            const reste = Math.max(0, (fin - performance.now()) / 1000);
+            minuteur.textContent = `⏱ ${reste.toFixed(1).replace(".", ",")} s`;
+            if (reste <= 0) terminer();
+        }
+        function afficher() { carte.textContent = `${i + 1}/${q.affirmations.length} · ${q.affirmations[i]}`; }
+        function choisir(v) { reponses[i] = v; i++; if (i >= q.affirmations.length) terminer(); else afficher(); }
+        function terminer() {
+            clearInterval(minuterie); boutons.style.display = "none";
+            const nb = reponses.filter(r => r !== null).length;
+            carte.textContent = `Terminé : ${nb} réponse${nb > 1 ? "s" : ""} sur ${q.affirmations.length}. La correction t'attend à la fin !`;
+            repondre(q, reponses);
+        }
+        zone.append(minuteur, carte, boutons, el("div", {class: "centre"}, [go]),
+                    el("p", {class: "aide", style: "text-align:center", texte: "Une erreur coûte une demi-bonne réponse : dans le doute, réponds quand même !"}));
+    },
+
+    indices(q, zone) {
+        let montres = 1;
+        const liste = el("div");
+        const champ = el("input", {type: "text", class: "saisie", placeholder: "Ta réponse…", autocomplete: "off", maxlength: 100});
+        const plus = el("button", {type: "button", class: "btn secondaire", style: "margin-top:10px"});
+        function maj() {
+            liste.innerHTML = "";
+            q.indices.slice(0, montres).forEach((t, k) => liste.appendChild(el("div", {class: "indice", texte: `Indice ${k + 1} : ${t}`})));
+            const restants = q.indices.length - montres;
+            const valeur = Math.round(100 * (1 - montres / q.indices.length));
+            plus.textContent = `💡 Un indice de plus (la réponse ne vaudra plus que ${valeur} pts)`;
+            plus.style.display = restants > 0 ? "" : "none";
+            repondre(q, champ.value.trim() ? {indices: montres, reponse: champ.value} : null);
+        }
+        plus.addEventListener("click", () => { montres++; maj(); });
+        champ.addEventListener("input", maj);
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); if (champ.value.trim()) document.getElementById("valider_" + q.id).click(); } });
+        zone.append(liste, champ, plus);
+        maj();
+    },
+
+    repartition(q, zone) {
+        const COULEURS = ["#22d3ee", "#a855f7", "#f97316", "#22c55e", "#ec4899", "#facc15"];
+        const valeurs = q.categories.map(() => 0);
+        const barre = el("div", {class: "barre-totale"});
+        const total = el("div", {class: "total"});
+        const lignes = q.categories.map((c, i) => {
+            const v = el("span", {class: "valeur", texte: "0 %"});
+            const r = el("input", {type: "range", min: 0, max: 100, step: 1, value: 0, style: `accent-color:${COULEURS[i]}`});
+            r.addEventListener("input", () => { valeurs[i] = Number(r.value); v.textContent = r.value + " %"; maj(); });
+            return el("div", {class: "ligne"}, [el("span", {texte: c, style: `color:${COULEURS[i]};font-weight:bold`}), r, v]);
+        });
+        function maj() {
+            const somme = valeurs.reduce((a, b) => a + b, 0);
+            barre.innerHTML = "";
+            valeurs.forEach((v, i) => barre.appendChild(el("div", {style: `width:${Math.min(v, 100)}%;background:${COULEURS[i]}`})));
+            total.textContent = somme === 100 ? "Total : 100 % ✔" : `Total : ${somme} % (il faut tomber pile sur 100 %)`;
+            total.className = "total " + (somme === 100 ? "ok" : "ko");
+            repondre(q, somme === 100 ? [...valeurs] : null);
+        }
+        zone.append(el("div", {class: "repartition"}, lignes), barre, total);
+        maj();
+    },
+
+    justeprix(q, zone) {
+        const essais = [];
+        let fini = false, minuterie = null;
+        const champ = el("input", {type: "number", class: "saisie-courte", min: q.min, max: q.max, placeholder: "?", style: "letter-spacing:1px;width:200px"});
+        const bouton = el("button", {type: "button", class: "btn valider", texte: "Proposer", style: "margin-left:10px"});
+        const message = el("div", {class: "message"});
+        const historique = el("div", {class: "historique"});
+        async function proposer() {
+            if (fini || champ.value === "") return;
+            const v = Number(champ.value);
+            if (!(v >= q.min && v <= q.max)) { message.textContent = `Entre ${q.min} et ${q.max} !`; return; }
+            bouton.disabled = true;
+            const rep = await demander(q, v);
+            bouton.disabled = false;
+            if (!rep) { message.textContent = "Oups, réessaie"; return; }
+            essais.push(v);
+            const texte = {plus: "C'est plus ⬆️", moins: "C'est moins ⬇️", trouve: "🎯 Trouvé !"}[rep.verdict];
+            historique.prepend(el("div", {texte: `${essais.length}. ${v.toLocaleString("fr-FR")} ${q.unite} → ${texte}`}));
+            const reste = q.essais_max - essais.length;
+            if (rep.verdict === "trouve") { fini = true; message.textContent = `Bravo, en ${essais.length} essai${essais.length > 1 ? "s" : ""} !`; celebrer(zone); }
+            else if (reste <= 0) { fini = true; message.textContent = "Plus d'essais…"; }
+            else message.textContent = `${reste} essai${reste > 1 ? "s" : ""} restant${reste > 1 ? "s" : ""}`;
+            if (fini) { champ.disabled = true; bouton.disabled = true; clearInterval(minuterie); }
+            champ.value = ""; champ.focus();
+            repondre(q, essais);
+        }
+        bouton.addEventListener("click", proposer);
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); proposer(); } });
+        if (q.duree_s) {
+            // Version contre la montre : le chrono démarre quand le joueur est prêt
+            const barre = el("div"), compte = el("div", {class: "minuteur", texte: `⏱️ ${q.duree_s} s`});
+            const ligne = el("div", {class: "centre", style: "display:none"}, [champ, bouton]);
+            const go = el("button", {type: "button", class: "gros-bouton", texte: "▶️ Lancer le chrono", onclick: () => {
+                go.remove(); ligne.style.display = ""; champ.focus();
+                let reste = q.duree_s;
+                minuterie = setInterval(() => {
+                    reste--; compte.textContent = `⏱️ ${reste} s`; barre.style.width = (100 * reste / q.duree_s) + "%";
+                    if (reste <= 10) compte.style.color = "#ef4444";
+                    if (reste <= 0) { clearInterval(minuterie); if (!fini) { fini = true; champ.disabled = bouton.disabled = true; message.textContent = "⏰ Temps écoulé !"; } }
+                }, 1000);
+            }});
+            zone.append(compte, el("div", {class: "chrono-barre"}, [barre]), el("div", {class: "centre"}, [go]), ligne, message, historique);
+            return;
+        }
+        zone.append(el("div", {class: "centre"}, [champ, bouton]), message, historique,
+                    el("p", {class: "aide", style: "text-align:center", texte: `${q.essais_max} essais maximum. Trouvé en 3 essais ou moins = 100 points.`}));
+    },
+
+    date(q, zone) {
+        // Date exacte : l'année, puis le mois, puis le jour, avec « plus » ou « moins » à chaque essai
+        const essais = [], noms = ["Année", "Mois", "Jour"], cles = ["annee", "mois", "jour"];
+        const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+        let etape = 0, fini = false;
+        const trouves = [null, null, null];
+        const cases = noms.map(n => el("div", {class: "etape-date"}, [document.createTextNode(n), el("b", {texte: "?"})]));
+        const champ = el("input", {type: "number", class: "saisie-courte", style: "letter-spacing:1px;width:220px;text-transform:none;font-size:20px"});
+        const bouton = el("button", {type: "button", class: "btn valider", texte: "Proposer", style: "margin-left:10px"});
+        const message = el("div", {class: "message"});
+        const historique = el("div", {class: "historique"});
+        function maj() {
+            cases.forEach((c, i) => {
+                c.className = "etape-date" + (trouves[i] !== null ? " ok" : i === etape && !fini ? " encours" : "");
+                c.lastChild.textContent = trouves[i] === null ? "?" : i === 1 ? MOIS[trouves[i] - 1] : trouves[i];
+            });
+            const bornes = [[q.annee_min, q.annee_max], [1, 12], [1, 31]][Math.min(etape, 2)];
+            champ.min = bornes[0]; champ.max = bornes[1];
+            champ.placeholder = ["l'année", "le mois (1-12)", "le jour (1-31)"][Math.min(etape, 2)];
+            const reste = q.essais_max - essais.length;
+            if (!fini) message.textContent = `${noms[etape]} à trouver · ${reste} essai${reste > 1 ? "s" : ""} restant${reste > 1 ? "s" : ""}`;
+        }
+        async function proposer() {
+            if (fini || champ.value === "") return;
+            const v = Number(champ.value);
+            bouton.disabled = true;
+            const rep = await demander(q, {etape: cles[etape], valeur: v});
+            bouton.disabled = false;
+            if (!rep) { message.textContent = `Valeur impossible pour ${noms[etape].toLowerCase()}`; return; }
+            essais.push({etape: cles[etape], valeur: v});
+            const affiche = etape === 1 && v >= 1 && v <= 12 ? MOIS[v - 1] : v;
+            const texte = {plus: "c'est plus ⬆️", moins: "c'est moins ⬇️", trouve: "🎯 trouvé !"}[rep.verdict];
+            historique.prepend(el("div", {texte: `${essais.length}. ${noms[etape]} ${affiche} → ${texte}`}));
+            if (rep.verdict === "trouve") {
+                trouves[etape] = v; etape++;
+                jouerNote(659, 0, 0.12); jouerNote(880, 0.12, 0.2);
+                if (etape === 3) { fini = true; message.textContent = `🎉 Date trouvée en ${essais.length} essais !`; celebrer(zone); }
+            }
+            if (!fini && essais.length >= q.essais_max) { fini = true; message.textContent = "Plus d'essais…"; }
+            if (fini) champ.disabled = bouton.disabled = true;
+            champ.value = ""; champ.focus();
+            repondre(q, essais);
+            maj();
+        }
+        bouton.addEventListener("click", proposer);
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); proposer(); } });
+        zone.append(el("div", {class: "etapes-date"}, cases), el("div", {class: "centre"}, [champ, bouton]), message, historique,
+                    el("p", {class: "aide", style: "text-align:center", texte: `Date complète en ${12} essais ou moins = 100 points. Chaque étape trouvée rapporte des points.`}));
+        maj();
+    },
+
+    reflexe(q, zone) {
+        const temps = [];
+        let etat = "pret", top = 0, minuterie = null;
+        const zoneR = el("div", {class: "zone-reflexe", texte: `Clique ici pour lancer l'essai 1/${q.essais}`});
+        zoneR.addEventListener("pointerdown", () => {
+            if (etat === "pret") {
+                etat = "attente"; zoneR.className = "zone-reflexe attente"; zoneR.textContent = "Attends le vert…";
+                minuterie = setTimeout(() => { etat = "go"; zoneR.className = "zone-reflexe go"; zoneR.textContent = "CLIQUE !"; top = performance.now(); }, 1500 + Math.random() * 2500);
+            } else if (etat === "attente") {
+                clearTimeout(minuterie); temps.push(1000); suite("Faux départ ! (compté 1000 ms)");
+            } else if (etat === "go") {
+                const t = Math.round(performance.now() - top); temps.push(t); suite(`${t} ms`);
+            }
+        });
+        function suite(texte) {
+            zoneR.className = "zone-reflexe";
+            if (temps.length >= q.essais) {
+                etat = "fini";
+                const moy = Math.round(temps.reduce((a, b) => a + b, 0) / temps.length);
+                zoneR.textContent = `${texte}\nMoyenne : ${moy} ms`;
+                repondre(q, temps);
+            } else {
+                etat = "pret"; zoneR.textContent = `${texte} · Clique pour l'essai ${temps.length + 1}/${q.essais}`;
+            }
+        }
+        zone.append(zoneR);
+    },
+
+    kim(q, zone) {
+        const choix = new Set();
+        const grille = el("div", {class: "kim"});
+        const minuteur = el("div", {class: "minuteur"});
+        const consigne = el("p", {class: "aide", style: "text-align:center"});
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "Montre-moi les objets", onclick: () => {
+            go.style.display = "none";
+            q.montres.forEach(o => grille.appendChild(el("div", {class: "objet", texte: o})));
+            let reste = q.duree_s;
+            minuteur.textContent = `👀 ${reste} s`;
+            const m = setInterval(() => {
+                reste--; minuteur.textContent = `👀 ${reste} s`;
+                if (reste <= 0) { clearInterval(m); quiz(); }
+            }, 1000);
+        }});
+        function quiz() {
+            minuteur.textContent = "Lesquels étaient là ?";
+            grille.innerHTML = "";
+            consigne.textContent = "Sélectionne tous les objets que tu as vus. Attention aux sosies : chaque erreur annule une bonne réponse.";
+            q.choix.forEach(o => {
+                const t = el("div", {class: "objet", texte: o, onclick: () => { choix.has(o) ? choix.delete(o) : choix.add(o); t.classList.toggle("cochee"); repondre(q, [...choix]); }});
+                grille.appendChild(t);
+            });
+            repondre(q, []);
+        }
+        zone.append(minuteur, grille, el("div", {class: "centre"}, [go]), consigne);
+    },
+
+    etiquettes(q, zone) {
+        const infos = CARTES.monde;
+        const affectations = Array(q.points.length).fill(null);
+        let active = null;
+        const svg = document.createElementNS(SVGNS, "svg");
+        svg.setAttribute("viewBox", q.viewbox);
+        for (const d of infos.chemins) { const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", d); svg.appendChild(p); }
+        const largeur = Number(q.viewbox.split(" ")[2]), r = largeur / 40;
+        const textes = q.points.map(([x, y], i) => {
+            const g = document.createElementNS(SVGNS, "g"); g.setAttribute("class", "num-pays");
+            const c = document.createElementNS(SVGNS, "circle");
+            Object.entries({cx: x, cy: y, r, fill: "#a855f7", stroke: "white", "stroke-width": 2, "vector-effect": "non-scaling-stroke"}).forEach(([k, v]) => c.setAttribute(k, v));
+            const n = document.createElementNS(SVGNS, "text");
+            Object.entries({x, y: y + r * 0.4, "text-anchor": "middle", "font-size": r * 1.1, fill: "white", "font-weight": "bold"}).forEach(([k, v]) => n.setAttribute(k, v));
+            n.textContent = i + 1;
+            const etiquette = document.createElementNS(SVGNS, "text");
+            Object.entries({x, y: y - r * 1.4, "text-anchor": "middle", "font-size": r * 1.1, fill: "#111", "font-weight": "bold", stroke: "white", "stroke-width": r / 4, "paint-order": "stroke"}).forEach(([k, v]) => etiquette.setAttribute(k, v));
+            g.append(c, n, etiquette);
+            g.addEventListener("click", () => {
+                if (active === null) { affectations[i] = null; dessiner(); return; }  // clic sans nom choisi = retirer l'étiquette
+                poser(active, i);
+            });
+            svg.appendChild(g);
+            return etiquette;
+        });
+        const noms = el("div", {class: "etiquettes-noms"});
+        // Point de la carte le plus proche de l'endroit où on lâche le nom (dans un rayon raisonnable)
+        function pointSous(x, y) {
+            const m = svg.getScreenCTM();
+            if (!m) return -1;
+            const pt = new DOMPoint(x, y).matrixTransform(m.inverse());
+            let meilleur = -1, dmin = r * 4;
+            q.points.forEach(([px, py], i) => { const d = Math.hypot(px - pt.x, py - pt.y); if (d < dmin) { dmin = d; meilleur = i; } });
+            return meilleur;
+        }
+        function poser(nom, i) {
+            const deja = affectations.indexOf(nom); if (deja >= 0) affectations[deja] = null;
+            affectations[i] = nom; active = null; dessiner(); jouerNote(587, 0, 0.1);
+        }
+        const tuiles = q.noms.map(nom => {
+            const t = el("button", {type: "button", class: "tuile", texte: nom});
+            // Glisser-déposer à la souris ou au doigt ; un simple clic sélectionne le nom (puis clic sur le numéro)
+            t.addEventListener("pointerdown", ev => {
+                ev.preventDefault();
+                const x0 = ev.clientX, y0 = ev.clientY;
+                let volante = null, survol = -1;
+                const bouger = e => {
+                    if (!volante && Math.hypot(e.clientX - x0, e.clientY - y0) > 6) { volante = el("div", {class: "tuile-volante", texte: nom}); document.body.appendChild(volante); }
+                    if (!volante) return;
+                    volante.style.left = e.clientX + "px"; volante.style.top = e.clientY + "px";
+                    const i = pointSous(e.clientX, e.clientY);
+                    if (i !== survol) { textes.forEach((tx, k) => tx.parentNode.classList.toggle("survol", k === i)); survol = i; }
+                };
+                const lacher = e => {
+                    document.removeEventListener("pointermove", bouger); document.removeEventListener("pointerup", lacher);
+                    textes.forEach(tx => tx.parentNode.classList.remove("survol"));
+                    if (volante) { volante.remove(); const i = pointSous(e.clientX, e.clientY); if (i >= 0) poser(nom, i); }
+                    else { active = active === nom ? null : nom; dessiner(); }
+                };
+                document.addEventListener("pointermove", bouger); document.addEventListener("pointerup", lacher);
+            });
+            noms.appendChild(t); return t;
+        });
+        function dessiner() {
+            textes.forEach((t, i) => t.textContent = affectations[i] || "");
+            tuiles.forEach(t => { t.classList.toggle("active", active === t.textContent); t.classList.toggle("posee", affectations.includes(t.textContent)); });
+            repondre(q, affectations.some(a => a) ? [...affectations] : null);
+        }
+        zone.append(el("p", {class: "aide", style: "margin-top:0", texte: "👇 Fais glisser chaque nom sur le bon numéro de la carte (ou clique sur un nom, puis sur le numéro). Clique sur un numéro pour retirer son étiquette."}),
+                    noms, el("div", {class: "carte-zone monde"}, [svg]));
+        dessiner();
+    },
+
+    oreille(q, zone) {
+        let audio = null;
+        // Départ au hasard, à au moins un tiers de ton de la bonne note
+        let depart;
+        do { depart = q.min + Math.random() * (q.max - q.min); } while (Math.abs(1200 * Math.log2(depart / q.frequence)) < 80);
+        const range = el("input", {type: "range", min: q.min, max: q.max, step: 0.5, value: depart.toFixed(1)});
+        let touche = false;
+        function jouer(f) {
+            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            const t = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
+            osc.type = "sine"; osc.frequency.value = f;
+            gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(0.35, t + 0.03); gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+            osc.connect(gain).connect(audio.destination); osc.start(t); osc.stop(t + 1.3);
+        }
+        range.addEventListener("input", () => { touche = true; repondre(q, Number(range.value)); });
+        range.addEventListener("change", () => jouer(Number(range.value)));
+        zone.append(el("div", {class: "oreille"}, [
+            el("div", {style: "display:flex;gap:10px;flex-wrap:wrap;justify-content:center"}, [
+                el("button", {type: "button", class: "btn secondaire", texte: "🔔 LA de référence", onclick: () => jouer(q.frequence)}),
+                el("button", {type: "button", class: "btn secondaire", texte: "🎵 Ma note", onclick: () => { jouer(Number(range.value)); if (!touche) { touche = true; repondre(q, Number(range.value)); } }}),
+            ]),
+            el("div", {style: "display:flex;width:100%;gap:10px;align-items:center"}, [el("span", {texte: "Grave"}), range, el("span", {texte: "Aigu"})]),
+        ]), el("p", {class: "aide", style: "text-align:center", texte: "Fais glisser le curseur : ta note est rejouée à chaque fois que tu le lâches."}));
+    },
+
+    cercle(q, zone) {
+        const toile = el("canvas", {class: "toile", width: 420, height: 420});
+        const ctx = toile.getContext("2d");
+        let points = [], dessine = false;
+        function position(ev) {
+            const r = toile.getBoundingClientRect();
+            return [Math.round((ev.clientX - r.left) * toile.width / r.width), Math.round((ev.clientY - r.top) * toile.height / r.height)];
+        }
+        function fond() {
+            ctx.clearRect(0, 0, toile.width, toile.height);
+            ctx.fillStyle = "#cbd5e1"; ctx.beginPath(); ctx.arc(210, 210, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        toile.addEventListener("pointerdown", ev => { dessine = true; toile.setPointerCapture(ev.pointerId); points = [position(ev)]; fond(); });
+        toile.addEventListener("pointermove", ev => {
+            if (!dessine) return;
+            const p = position(ev), d = points[points.length - 1];
+            if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 2) return;
+            ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 5; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+            if (points.length < 2900) points.push(p);
+        });
+        toile.addEventListener("pointerup", () => {
+            dessine = false;
+            const pas = Math.ceil(points.length / 600);  // 600 points suffisent pour juger le cercle
+            const garde = points.filter((_, i) => i % pas === 0 || i === points.length - 1);
+            repondre(q, garde.length >= 20 ? garde : null);
+        });
+        fond();
+        zone.append(toile, el("p", {class: "aide", style: "text-align:center", texte: "Dessine autour du point central, d'un seul geste. Tu peux recommencer autant que tu veux : seul le dernier compte."}));
+    },
+
+    calcul(q, zone) {
+        const valeurs = Array(q.operations.length).fill(null);
+        const minuteur = el("div", {class: "minuteur"});
+        const grille = el("div", {class: "calculs", style: "display:none"});
+        const champs = q.operations.map((o, i) => {
+            const c = el("input", {type: "number", inputmode: "numeric"});
+            c.addEventListener("input", () => { valeurs[i] = c.value === "" ? null : Number(c.value); });
+            c.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); (champs[i + 1] || c).focus(); } });
+            grille.appendChild(el("label", {}, [el("span", {texte: o + " ="}), c]));
+            return c;
+        });
+        let minuterie = null;
+        const fin_ = el("button", {type: "button", class: "btn secondaire", texte: "J'ai fini !", style: "display:none;margin-top:12px", onclick: () => terminer()});
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "Top départ !", onclick: () => {
+            go.style.display = "none"; grille.style.display = ""; fin_.style.display = "";
+            const fin = performance.now() + q.duree_s * 1000; champs[0].focus();
+            minuterie = setInterval(() => {
+                const reste = Math.max(0, (fin - performance.now()) / 1000);
+                minuteur.textContent = `⏱ ${Math.ceil(reste)} s`;
+                if (reste <= 0) terminer();
+            }, 200);
+        }});
+        function terminer() {
+            clearInterval(minuterie); champs.forEach(c => c.disabled = true); fin_.style.display = "none";
+            minuteur.textContent = "Temps écoulé, crayons posés ✏️";
+            repondre(q, [...valeurs]);
+        }
+        zone.append(minuteur, grille, el("div", {class: "centre"}, [go, fin_]));
+    },
+
+    // ===================== Série 4 : énigmes =====================
+
+    scene(q, zone) {
+        const e = enigme(q);
+        const scene = el("div", {class: "scene " + q.decor});
+        let cible = null, effet = null, tube = null;
+        if (q.decor === "tuyau") {
+            tube = el("div", {class: "tube"}, [el("div", {class: "eau"}), el("div", {class: "balle", texte: q.cible})]);
+            cible = tube; scene.appendChild(tube);
+        } else if (q.cible) {
+            effet = el("span", {class: "effet", texte: q.effet});
+            cible = el("div", {class: "cible"}, [el("span", {texte: q.cible}), effet]);
+            scene.appendChild(cible);
+        }
+        const objets = el("div", {class: "objets"});
+        const zoneObjets = q.cible ? objets : scene;  // sans cible (la cabane), on clique les objets dans la scène
+        async function utiliser(o) {
+            if (e.resolu) return;
+            const rep = await e.essayer(o.id);
+            if (!rep) return;
+            if (rep.ok) {
+                if (effet) effet.textContent = rep.apres;
+                if (tube) tube.classList.add("sauve");
+            } else if (effet && (o.id === "eau" || o.id === "farine")) {
+                effet.textContent = "💥"; effet.style.fontSize = "150px";
+                setTimeout(() => { effet.textContent = q.effet; effet.style.fontSize = ""; }, 1200);
+            }
+        }
+        for (const o of q.objets) {
+            const tuile = el("div", {class: "objet-scene"}, [el("span", {class: "em", texte: o.emoji}), el("span", {texte: o.nom})]);
+            // Glisser l'objet sur la cible, ou simplement cliquer dessus
+            tuile.addEventListener("pointerdown", ev => {
+                if (e.resolu) return;
+                const x0 = ev.clientX, y0 = ev.clientY;
+                let fantome = null;
+                const bouger = m => {
+                    if (!fantome && Math.hypot(m.clientX - x0, m.clientY - y0) > 8) {
+                        fantome = tuile.cloneNode(true); fantome.classList.add("fantome"); document.body.appendChild(fantome);
+                    }
+                    if (fantome) {
+                        fantome.style.left = (m.clientX - 50) + "px"; fantome.style.top = (m.clientY - 40) + "px";
+                        if (cible) { const r = cible.getBoundingClientRect(); cible.classList.toggle("survol", m.clientX > r.left && m.clientX < r.right && m.clientY > r.top && m.clientY < r.bottom); }
+                    }
+                };
+                const lacher = u => {
+                    document.removeEventListener("pointermove", bouger);
+                    if (!fantome) { utiliser(o); return; }
+                    fantome.remove();
+                    if (cible) {
+                        cible.classList.remove("survol");
+                        const r = cible.getBoundingClientRect();
+                        if (u.clientX > r.left - 30 && u.clientX < r.right + 30 && u.clientY > r.top - 60 && u.clientY < r.bottom + 30) utiliser(o);
+                    }
+                };
+                document.addEventListener("pointermove", bouger);
+                document.addEventListener("pointerup", lacher, {once: true});
+            });
+            zoneObjets.appendChild(tuile);
+        }
+        zone.append(scene);
+        if (q.cible) zone.append(objets);
+        zone.append(e.retour);
+    },
+
+    suite(q, zone) {
+        const e = enigme(q);
+        const champ = el("input", {type: "number", class: "saisie-courte", style: "letter-spacing:1px;width:200px", placeholder: "?"});
+        const essayer = () => { if (champ.value !== "") e.essayer(Number(champ.value)); };
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); essayer(); } });
+        zone.append(el("div", {class: "termes"}, [...q.termes.map(t => el("div", {class: "terme", texte: t})), el("div", {class: "terme trou", texte: "?"})]),
+                    el("div", {class: "ligne-essai"}, [champ, el("button", {type: "button", class: "btn valider", texte: "Essayer", onclick: essayer})]), e.retour);
+        e.verrouiller = [champ];
+    },
+
+    cadenas(q, zone) {
+        const e = enigme(q);
+        const chiffres = [0, 0, 0];
+        const icone = el("span", {class: "cadenas-icone", texte: "🔒"});
+        const molettes = chiffres.map((_, i) => {
+            const aff = el("div", {class: "chiffre", texte: "0"});
+            const tourner = d => () => { chiffres[i] = (chiffres[i] + d + 10) % 10; aff.textContent = chiffres[i]; };
+            return el("div", {class: "molette"}, [el("button", {type: "button", texte: "▲", onclick: tourner(1)}), aff, el("button", {type: "button", texte: "▼", onclick: tourner(-1)})]);
+        });
+        e.succes = () => { icone.textContent = "🔓"; icone.classList.add("bravo"); };
+        zone.append(el("div", {class: "indices-cadenas"}, q.indices.map(i => el("div", {}, [el("span", {class: "chiffres"}, [...i.code].map(c => el("span", {texte: c}))), el("span", {texte: i.texte})]))),
+                    el("div", {class: "molettes"}, [...molettes, icone, el("button", {type: "button", class: "btn valider", texte: "Ouvrir", onclick: () => e.essayer(chiffres.join(""))})]), e.retour);
+    },
+
+    riviere(q, zone) {
+        const e = enigme(q);
+        const EMOJI = {fermier: "👨‍🌾", loup: "🐺", chevre: "🐐", chou: "🥬"};
+        let cote, barque, coups, echecs = 0;
+        const riveG = el("div", {class: "rive"}), riveD = el("div", {class: "rive"});
+        const bateau = el("div", {class: "barque"});
+        const eau = el("div", {class: "eau-riviere"}, [bateau]);
+        function reset() { cote = {loup: 0, chevre: 0, chou: 0}; barque = {rive: 0, passager: null}; coups = []; dessiner(); }
+        function dessiner() {
+            riveG.innerHTML = ""; riveD.innerHTML = "";
+            for (const k of ["loup", "chevre", "chou"]) {
+                if (barque.passager === k) continue;
+                const b = el("button", {type: "button", class: "perso", texte: EMOJI[k], title: "Monter dans la barque", onclick: () => {
+                    if (e.resolu || cote[k] !== barque.rive || barque.passager) return;
+                    barque.passager = k; dessiner();
+                }});
+                (cote[k] ? riveD : riveG).appendChild(b);
+            }
+            bateau.innerHTML = "";
+            bateau.appendChild(el("span", {texte: EMOJI.fermier}));
+            if (barque.passager) bateau.appendChild(el("button", {type: "button", class: "perso", style: "font-size:30px", texte: EMOJI[barque.passager], title: "Descendre", onclick: () => { if (!e.resolu) { barque.passager = null; dessiner(); } }}));
+            bateau.style.left = barque.rive ? "calc(100% - 110px)" : "10px";
+        }
+        async function traverser() {
+            if (e.resolu) return;
+            coups.push(barque.passager);
+            barque.rive ^= 1;
+            if (barque.passager) cote[barque.passager] ^= 1;
+            const passager = barque.passager;
+            dessiner();
+            const seuls = ["loup", "chevre", "chou"].filter(k => cote[k] !== barque.rive);
+            let drame = null;
+            if (seuls.includes("loup") && seuls.includes("chevre")) drame = "🐺 Le loup a dévoré la chèvre !";
+            else if (seuls.includes("chevre") && seuls.includes("chou")) drame = "🐐 La chèvre a mangé le chou !";
+            if (drame) {
+                echecs++; e.dire(drame + " On recommence…", false);
+                setTimeout(reset, 1400);
+                repondre(q, {coups: [], echecs});
+                return;
+            }
+            barque.passager = passager;
+            if (["loup", "chevre", "chou"].every(k => cote[k] === 1)) {
+                barque.passager = null; dessiner();
+                const rep = await demander(q, coups);
+                if (rep && rep.ok) { e.reussir(`🎉 Tout le monde a traversé en ${coups.length} voyages !`); repondre(q, {coups, echecs}); }
+            } else e.dire(`${coups.length} voyage${coups.length > 1 ? "s" : ""}`, null);
+        }
+        zone.append(el("div", {class: "riviere"}, [riveG, eau, riveD]),
+                    el("div", {class: "centre", style: "margin-top:12px"}, [
+                        el("button", {type: "button", class: "btn valider", texte: "🛶 Traverser", onclick: traverser}),
+                        el("button", {type: "button", class: "btn secondaire", texte: "Recommencer", style: "margin-left:10px", onclick: () => { if (!e.resolu) reset(); }})]),
+                    el("p", {class: "aide", style: "text-align:center", texte: "Clique sur un animal (ou le chou) pour le faire monter ou descendre de la barque."}), e.retour);
+        reset();
+    },
+
+    couleurs(q, zone) {
+        const e = enigme(q);
+        const noms = Object.keys(q.palette);
+        const choix = Array(3).fill(null);
+        const trous = choix.map((_, i) => el("div", {class: "terme trou", style: "width:56px;height:56px;cursor:pointer;border-radius:50%", onclick: () => {
+            choix[i] = noms[(noms.indexOf(choix[i]) + 1) % noms.length]; trous[i].style.background = q.palette[choix[i]];
+        }}));
+        zone.append(el("div", {class: "termes"}, [...q.termes.map(c => el("div", {class: "terme", style: `width:56px;height:56px;border-radius:50%;background:${q.palette[c]}`})), ...trous]),
+                    el("p", {class: "aide", style: "text-align:center", texte: "Clique sur les ronds vides pour changer leur couleur."}),
+                    el("div", {class: "centre"}, [el("button", {type: "button", class: "btn valider", texte: "Essayer", onclick: () => { if (!choix.includes(null)) e.essayer([...choix]); else e.dire("Colorie les 3 ronds !", false); }})]), e.retour);
+    },
+
+    lumieres(q, zone) {
+        const e = enigme(q);
+        const depart = q.depart.join("").split("").map(Number);
+        let g, coups;
+        const grille = el("div", {class: "lampes"});
+        const compteur = el("div", {class: "compteur-coups"});
+        const boutons = depart.map((_, i) => el("button", {type: "button", class: "lampe", texte: "💡", onclick: async () => {
+            if (e.resolu) return;
+            const r = Math.floor(i / 3), c = i % 3;
+            [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+                if (r + dr >= 0 && r + dr < 3 && c + dc >= 0 && c + dc < 3) g[(r + dr) * 3 + c + dc] ^= 1;
+            });
+            coups.push(i); dessiner();
+            if (!g.some(x => x)) {
+                const rep = await demander(q, coups);
+                if (rep && rep.ok) { e.reussir(`🌙 Tout est éteint, en ${coups.length} clics !`); repondre(q, {coups, echecs: 0}); }
+            }
+        }}));
+        boutons.forEach(b => grille.appendChild(b));
+        function dessiner() { boutons.forEach((b, i) => b.classList.toggle("allumee", !!g[i])); compteur.textContent = `${coups.length} clic${coups.length > 1 ? "s" : ""}`; }
+        function reset() { g = [...depart]; coups = []; dessiner(); }
+        zone.append(grille, compteur, el("div", {class: "centre"}, [el("button", {type: "button", class: "btn secondaire", texte: "Recommencer", onclick: () => { if (!e.resolu) reset(); }})]), e.retour);
+        reset();
+    },
+
+    sons(q, zone) {
+        const e = enigme(q);
+        const ordre = [...q.animaux];
+        const rangee = el("div", {class: "animaux"});
+        function dessiner() {
+            rangee.innerHTML = "";
+            ordre.forEach((a, i) => rangee.appendChild(el("div", {class: "animal"}, [
+                el("span", {class: "em", texte: a.emoji, title: "Écouter", onclick: () => jouerNote(a.frequence, 0, 0.7, "sine")}),
+                el("div", {class: "fl"}, [
+                    el("button", {type: "button", texte: "◀", onclick: () => { if (i > 0) { [ordre[i - 1], ordre[i]] = [ordre[i], ordre[i - 1]]; dessiner(); } }}),
+                    el("button", {type: "button", texte: "▶", onclick: () => { if (i < ordre.length - 1) { [ordre[i + 1], ordre[i]] = [ordre[i], ordre[i + 1]]; dessiner(); } }}),
+                ]),
+            ])));
+        }
+        dessiner();
+        zone.append(el("div", {class: "termes", style: "justify-content:space-between;color:#aaa"}, [el("span", {texte: "⬅ le plus grave"}), el("span", {texte: "le plus aigu ➡"})]), rangee,
+                    el("p", {class: "aide", style: "text-align:center", texte: "Clique sur un animal pour l'écouter, range-les avec les flèches."}),
+                    el("div", {class: "centre"}, [
+                        el("button", {type: "button", class: "btn secondaire", texte: "🔊 Écouter dans cet ordre", style: "margin-right:10px", onclick: () => ordre.forEach((a, i) => jouerNote(a.frequence, i * 0.6, 0.5, "sine"))}),
+                        el("button", {type: "button", class: "btn valider", texte: "🔐 Ouvrir le coffre", onclick: () => e.essayer(ordre.map(a => a.emoji))})]), e.retour);
+    },
+
+    escape(q, zone) {
+        const e = enigme(q);
+        let code = "";
+        const carnet = el("div", {class: "carnet", texte: "📒 Ton carnet : (vide)"});
+        const vus = [];
+        const porte = el("span", {class: "porte", texte: "🚪"});
+        const piece = el("div", {class: "piece"}, [porte, ...q.objets.map(o => el("button", {type: "button", title: o.nom, texte: o.emoji, onclick: () => {
+            if (!vus.includes(o)) vus.push(o);
+            carnet.innerHTML = "";
+            carnet.appendChild(el("div", {texte: "📒 Ton carnet :"}));
+            vus.forEach(v => carnet.appendChild(el("div", {texte: `${v.emoji} ${v.nom} : ${v.indice}`})));
+        }}))]);
+        const ecran = el("div", {class: "ecran-code"});
+        const touches = [..."123456789", "⌫", "0", "OK"].map(t => el("button", {type: "button", texte: t, onclick: () => {
+            if (e.resolu) return;
+            if (t === "⌫") code = code.slice(0, -1);
+            else if (t === "OK") { if (code) e.essayer(code); }
+            else if (code.length < 6) code += t;
+            ecran.textContent = code;
+        }}));
+        e.succes = () => { porte.textContent = "🏃"; porte.classList.add("bravo"); };
+        zone.append(piece, carnet, ecran, el("div", {class: "clavier-code"}, touches), e.retour);
+    },
+
+    hanoi(q, zone) {
+        const e = enigme(q);
+        const COULEURS = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7"];
+        let piquets, coups, choisi = null;
+        const conteneur = el("div", {class: "hanoi"});
+        const compteur = el("div", {class: "compteur-coups"});
+        const divs = [0, 1, 2].map(i => el("div", {class: "piquet", onclick: () => cliquer(i)}));
+        divs.forEach(d => conteneur.appendChild(d));
+        function reset() { piquets = [[...Array(q.disques).keys()].map(k => q.disques - k), [], []]; coups = []; choisi = null; dessiner(); }
+        function dessiner() {
+            divs.forEach((d, i) => {
+                d.innerHTML = ""; d.classList.toggle("choisi", choisi === i);
+                piquets[i].forEach((t, k) => d.appendChild(el("div", {class: "disque" + (choisi === i && k === piquets[i].length - 1 ? " leve" : ""),
+                    style: `width:${30 + t * 25}%;background:${COULEURS[t - 1]}`})));
+            });
+            compteur.textContent = `${coups.length} coup${coups.length > 1 ? "s" : ""}`;
+        }
+        async function cliquer(i) {
+            if (e.resolu) return;
+            if (choisi === null) { if (piquets[i].length) choisi = i; dessiner(); return; }
+            if (i !== choisi) {
+                const haut = piquets[i][piquets[i].length - 1], disque = piquets[choisi][piquets[choisi].length - 1];
+                if (haut !== undefined && haut < disque) { e.dire("Interdit : pas de gros disque sur un petit !", false); choisi = null; dessiner(); return; }
+                piquets[i].push(piquets[choisi].pop()); coups.push([choisi, i]); e.dire("", null);
+            }
+            choisi = null; dessiner();
+            if (piquets[2].length === q.disques) {
+                const rep = await demander(q, coups);
+                if (rep && rep.ok) { e.reussir(`🗼 Tour déplacée en ${coups.length} coups !`); repondre(q, {coups, echecs: 0}); }
+            }
+        }
+        zone.append(conteneur, compteur, el("div", {class: "centre"}, [el("button", {type: "button", class: "btn secondaire", texte: "Recommencer", onclick: () => { if (!e.resolu) reset(); }})]),
+                    el("p", {class: "aide", style: "text-align:center", texte: "Clique sur un piquet pour prendre son disque du haut, puis sur un autre piquet pour le poser."}), e.retour);
+        reset();
+    },
+
+    bips(q, zone) {
+        const e = enigme(q);
+        let ecoutes = 0;
+        const champ = el("input", {type: "number", class: "saisie-courte", style: "letter-spacing:1px;width:160px", placeholder: "?"});
+        const ecouter = el("button", {type: "button", class: "gros-bouton", texte: "🔊 Écouter (2 écoutes)", onclick: () => {
+            let t = 0;
+            for (const s of q.sequence) { jouerNote(s === "A" ? 1046.5 : 261.6, t, 0.13, "square", 0.12); t += 0.18 + Math.random() * 0.22; }
+            ecoutes++;
+            ecouter.textContent = ecoutes >= 2 ? "Plus d'écoute" : "🔊 Réécouter (1 restante)";
+            if (ecoutes >= 2) ecouter.disabled = true;
+        }});
+        const essayer = () => { if (champ.value !== "") e.essayer(Number(champ.value)); };
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); essayer(); } });
+        zone.append(el("div", {class: "centre"}, [ecouter]), el("div", {class: "ligne-essai", style: "margin-top:15px"}, [champ, el("button", {type: "button", class: "btn valider", texte: "Essayer", onclick: essayer})]), e.retour);
+    },
+
+    allumettes(q, zone) {
+        const e = enigme(q);
+        const SVG = (tag, attrs) => { const x = document.createElementNS(SVGNS, tag); for (const k in attrs) x.setAttribute(k, attrs[k]); return x; };
+        // Coordonnées des emplacements : 3 chiffres (7 segments), l'opérateur et le signe égal
+        const X = {0: 30, 1: 150, 2: 240, 4: 450};
+        const seg = (x, s) => ({a: [x + 6, 10, x + 54, 10], b: [x + 60, 16, x + 60, 64], c: [x + 60, 86, x + 60, 134], d: [x + 6, 140, x + 54, 140],
+                                e: [x, 86, x, 134], f: [x, 16, x, 64], g: [x + 6, 75, x + 54, 75]})[s];
+        const coords = {};
+        for (const p of ["0", "2", "4"]) for (const s of "abcdefg") coords[p + s] = seg(X[p], s);
+        coords["1h"] = [X[1] - 4, 75, X[1] + 44, 75]; coords["1v"] = [X[1] + 20, 51, X[1] + 20, 99];
+        // Zone cliquable plus large que l'allumette, pour ne pas devoir viser au pixel près
+        const zoneClic = (x1, y1, x2, y2) => SVG("rect", {x: Math.min(x1, x2) - 9, y: Math.min(y1, y2) - 9, width: Math.abs(x2 - x1) + 18, height: Math.abs(y2 - y1) + 18, fill: "transparent"});
+        let places, enMain, bouge;
+        const svg = SVG("svg", {viewBox: "0 0 540 150"});
+        function reset() { places = new Set(q.places); enMain = null; bouge = false; dessiner(); }
+        function dessiner() {
+            svg.innerHTML = "";
+            svg.appendChild(SVG("line", {x1: 350, y1: 62, x2: 400, y2: 62, stroke: "#fbbf24", "stroke-width": 8, "stroke-linecap": "round"}));
+            svg.appendChild(SVG("line", {x1: 350, y1: 88, x2: 400, y2: 88, stroke: "#fbbf24", "stroke-width": 8, "stroke-linecap": "round"}));
+            for (const [id, [x1, y1, x2, y2]] of Object.entries(coords)) {
+                if (places.has(id)) {
+                    const g = SVG("g", {class: "baton"});
+                    g.append(zoneClic(x1, y1, x2, y2), SVG("line", {x1, y1, x2, y2, stroke: "#fbbf24", "stroke-width": 8, "stroke-linecap": "round"}), SVG("circle", {cx: x2, cy: y2, r: 6, fill: "#dc2626"}));
+                    g.addEventListener("click", () => { if (e.resolu || enMain || bouge) return; places.delete(id); enMain = id; dessiner(); });
+                    svg.appendChild(g);
+                } else if (enMain) {
+                    const l = SVG("g", {class: "emplacement"});
+                    l.append(zoneClic(x1, y1, x2, y2), SVG("line", {x1, y1, x2, y2, stroke: "#57534e", "stroke-width": 8, "stroke-dasharray": "4 6", "stroke-linecap": "round"}));
+                    l.addEventListener("click", () => { places.add(id); enMain = null; bouge = true; dessiner(); });
+                    svg.appendChild(l);
+                }
+            }
+            aide.textContent = enMain ? "Allumette en main : clique sur un emplacement en pointillés pour la poser." : bouge ? "Allumette déplacée : vérifie, ou annule pour recommencer." : "Clique sur une allumette pour la prendre.";
+        }
+        const aide = el("p", {class: "aide", style: "text-align:center"});
+        zone.append(el("div", {class: "allumettes"}, [svg]), aide,
+                    el("div", {class: "centre"}, [
+                        el("button", {type: "button", class: "btn secondaire", texte: "Annuler", style: "margin-right:10px", onclick: () => { if (!e.resolu) reset(); }}),
+                        el("button", {type: "button", class: "btn valider", texte: "Vérifier", onclick: async () => {
+                            if (!bouge) { e.dire("Déplace d'abord une allumette !", false); return; }
+                            const rep = await e.essayer([...places]);
+                            if (rep && !rep.ok) setTimeout(() => { if (!e.resolu) reset(); }, 1500);
+                        }})]), e.retour);
+        reset();
+    },
+
+    transvasement(q, zone) {
+        const e = enigme(q);
+        let petit = 0, grand = 0, coups = [];
+        const H = 30;  // pixels par litre
+        const bidon = (cap, nom) => {
+            const niveau = el("div", {class: "niveau"}), litres = el("div", {class: "litres"});
+            return {niveau, litres, div: el("div", {class: "bidon"}, [el("div", {class: "cuve", style: `height:${cap * H}px`}, [niveau]), litres, el("div", {class: "aide", texte: `${nom} (${cap} L)`})])};
+        };
+        const P = bidon(q.petit, "Petit bidon"), G = bidon(q.grand, "Grand bidon");
+        function dessiner() {
+            P.niveau.style.height = petit * H + "px"; G.niveau.style.height = grand * H + "px";
+            P.litres.textContent = petit + " L"; G.litres.textContent = grand + " L";
+        }
+        async function agir(action) {
+            if (e.resolu) return;
+            if (action === "remplir_petit") petit = q.petit;
+            if (action === "remplir_grand") grand = q.grand;
+            if (action === "vider_petit") petit = 0;
+            if (action === "vider_grand") grand = 0;
+            if (action === "petit_vers_grand") { const v = Math.min(petit, q.grand - grand); petit -= v; grand += v; }
+            if (action === "grand_vers_petit") { const v = Math.min(grand, q.petit - petit); grand -= v; petit += v; }
+            coups.push(action); dessiner();
+            e.dire(`${coups.length} action${coups.length > 1 ? "s" : ""}`, null);
+            if (grand === q.but) {
+                const rep = await demander(q, coups);
+                if (rep && rep.ok) { e.reussir(`💧 Pile ${q.but} L, en ${coups.length} actions !`); repondre(q, {coups, echecs: 0}); }
+            }
+        }
+        const b = (t, a) => el("button", {type: "button", texte: t, onclick: () => agir(a)});
+        zone.append(el("div", {class: "bidons"}, [P.div, G.div]),
+                    el("div", {class: "actions-bidons"}, [b("🚰 Remplir le petit", "remplir_petit"), b("Petit ➡ grand", "petit_vers_grand"), b("🚰 Remplir le grand", "remplir_grand"),
+                                                          b("🕳️ Vider le petit", "vider_petit"), b("Grand ➡ petit", "grand_vers_petit"), b("🕳️ Vider le grand", "vider_grand")]),
+                    el("div", {class: "centre", style: "margin-top:10px"}, [el("button", {type: "button", class: "btn secondaire", texte: "Recommencer", onclick: () => { if (!e.resolu) { petit = grand = 0; coups = []; dessiner(); e.dire("", null); } }})]), e.retour);
+        dessiner();
+    },
+
+    labyrinthe(q, zone) {
+        const e = enigme(q);
+        const plan = q.plan.map(l => l.split(""));
+        const larg = plan[0].length;
+        let pos, coups, traces;
+        const grille = el("div", {class: "labyrinthe", style: `grid-template-columns:repeat(${larg}, 36px)`});
+        const cases = [];
+        plan.forEach((ligne, r) => ligne.forEach((ch, c) => {
+            const d = el("div", {class: ch === "#" ? "mur" : "sol", onclick: () => {
+                const dr = r - pos[0], dc = c - pos[1];
+                const d = Object.entries({h: [-1, 0], b: [1, 0], g: [0, -1], d: [0, 1]}).find(([, v]) => v[0] === dr && v[1] === dc);
+                if (d) bouger(d[0]);
+            }});
+            cases.push(d); grille.appendChild(d);
+        }));
+        const depart = (() => { for (let r = 0; r < plan.length; r++) { const c = plan[r].indexOf("S"); if (c >= 0) return [r, c]; } })();
+        function reset() { pos = [...depart]; coups = []; traces = new Set([depart.join()]); dessiner(); }
+        function dessiner() {
+            plan.forEach((ligne, r) => ligne.forEach((ch, c) => {
+                const d = cases[r * larg + c];
+                d.textContent = r === pos[0] && c === pos[1] ? "🐭" : ch === "F" ? "🧀" : "";
+                if (ch !== "#") d.className = traces.has(r + "," + c) ? "sol trace" : "sol";
+            }));
+        }
+        async function bouger(dir) {
+            if (e.resolu) return;
+            const [dr, dc] = {h: [-1, 0], b: [1, 0], g: [0, -1], d: [0, 1]}[dir];
+            const r = pos[0] + dr, c = pos[1] + dc;
+            if (!plan[r] || plan[r][c] === undefined || plan[r][c] === "#") return;
+            pos = [r, c]; coups.push(dir); traces.add(r + "," + c); dessiner();
+            if (plan[r][c] === "F") {
+                const rep = await demander(q, coups);
+                if (rep && rep.ok) { e.reussir(`🧀 Miam ! Arrivée en ${coups.length} pas.`); repondre(q, {coups, echecs: 0}); }
+            }
+        }
+        document.addEventListener("keydown", ev => {
+            if (QUESTIONS[courante] !== q) return;  // seulement quand le labyrinthe est affiché
+            const dir = {ArrowUp: "h", ArrowDown: "b", ArrowLeft: "g", ArrowRight: "d"}[ev.key];
+            if (dir) { ev.preventDefault(); bouger(dir); }
+        });
+        const f = (t, d) => el("button", {type: "button", texte: t, onclick: () => bouger(d)});
+        zone.append(grille, el("div", {class: "fleches-laby"}, [el("span"), f("⬆", "h"), el("span"), f("⬅", "g"), f("⬇", "b"), f("➡", "d")]),
+                    el("div", {class: "centre", style: "margin-top:8px"}, [el("button", {type: "button", class: "btn secondaire", texte: "Recommencer", onclick: () => { if (!e.resolu) reset(); }})]), e.retour);
+        reset();
+    },
+
+    taquin(q, zone) {
+        const e = enigme(q);
+        let etat, coups;
+        const grille = el("div", {class: "taquin"});
+        const compteur = el("div", {class: "compteur-coups"});
+        const tuiles = [...Array(9).keys()].map(i => el("button", {type: "button", onclick: () => glisser(i)}));
+        tuiles.forEach(t => grille.appendChild(t));
+        function reset() { etat = [...q.depart]; coups = []; dessiner(); }
+        function dessiner() {
+            tuiles.forEach((t, i) => { t.textContent = etat[i] || ""; t.className = etat[i] ? "" : "vide"; });
+            compteur.textContent = `${coups.length} coup${coups.length > 1 ? "s" : ""}`;
+        }
+        async function glisser(i) {
+            if (e.resolu) return;
+            const v = etat.indexOf(0);
+            if (Math.abs(Math.floor(i / 3) - Math.floor(v / 3)) + Math.abs(i % 3 - v % 3) !== 1) return;
+            etat[v] = etat[i]; etat[i] = 0; coups.push(i); dessiner();
+            if (etat.join() === "1,2,3,4,5,6,7,8,0") {
+                const rep = await demander(q, coups);
+                if (rep && rep.ok) { e.reussir(`🧩 Rangé en ${coups.length} coups !`); repondre(q, {coups, echecs: 0}); }
+            }
+        }
+        zone.append(grille, compteur, el("div", {class: "centre"}, [el("button", {type: "button", class: "btn secondaire", texte: "Recommencer", onclick: () => { if (!e.resolu) reset(); }})]), e.retour);
+        reset();
+    },
+
+    matrice(q, zone) {
+        const e = enigme(q);
+        const choix = {forme: null, couleur: null, nombre: null};
+        const grille = el("div", {class: "matrice"});
+        let manquante = null;
+        q.grille.forEach(ligne => ligne.forEach(c => {
+            if (c) grille.appendChild(el("div", {style: `color:${q.couleurs[c[1]]}`, texte: c[0].repeat(c[2])}));
+            else { manquante = el("div", {class: "manquante", texte: "?"}); grille.appendChild(manquante); }
+        }));
+        function maj() {
+            if (choix.forme && choix.couleur && choix.nombre) { manquante.textContent = choix.forme.repeat(choix.nombre); manquante.style.color = q.couleurs[choix.couleur]; }
+        }
+        const rangee = (valeurs, cle, rendu) => {
+            const r = el("div", {class: "choix-matrice"});
+            valeurs.forEach(v => { const b = rendu(v); b.addEventListener("click", () => { choix[cle] = v; r.querySelectorAll("button").forEach(x => x.classList.remove("cochee")); b.classList.add("cochee"); maj(); }); r.appendChild(b); });
+            return r;
+        };
+        zone.append(grille,
+                    rangee(q.formes, "forme", f => el("button", {type: "button", texte: f})),
+                    rangee(Object.keys(q.couleurs), "couleur", c => el("button", {type: "button", style: `background:${q.couleurs[c]}`, title: c})),
+                    rangee([1, 2, 3], "nombre", n => el("button", {type: "button", texte: n})),
+                    el("div", {class: "centre", style: "margin-top:10px"}, [el("button", {type: "button", class: "btn valider", texte: "Essayer", onclick: () => {
+                        if (choix.forme && choix.couleur && choix.nombre) e.essayer([choix.forme, choix.couleur, choix.nombre]); else e.dire("Choisis une forme, une couleur et un nombre", false);
+                    }})]), e.retour);
+    },
+
+    morse(q, zone) {
+        const e = enigme(q);
+        const champ = el("input", {type: "text", class: "saisie-courte", maxlength: 12, placeholder: "MOT"});
+        const ecouter = el("button", {type: "button", class: "gros-bouton", texte: "🔊 Écouter le message", onclick: () => {
+            let t = 0;
+            for (const ch of q.code) {
+                if (ch === ".") { jouerNote(660, t, 0.12, "sine", 0.3); t += 0.25; }
+                else if (ch === "-") { jouerNote(660, t, 0.4, "sine", 0.3); t += 0.53; }
+                else t += 0.6;  // espace entre deux lettres
+            }
+        }});
+        const table = el("div", {class: "table-morse"}, Object.entries(q.table).map(([l, c]) => el("span", {}, [el("b", {texte: l}), document.createTextNode(c.replace(/\./g, "•").replace(/-/g, "—"))])));
+        const essayer = () => { if (champ.value.trim()) e.essayer(champ.value); };
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); essayer(); } });
+        zone.append(el("div", {class: "centre"}, [ecouter]), table, el("div", {class: "ligne-essai"}, [champ, el("button", {type: "button", class: "btn valider", texte: "Essayer", onclick: essayer})]), e.retour);
+    },
+
+    billes(q, zone) {
+        const e = enigme(q);
+        const place = {};  // bille -> "g", "d" ou rien
+        const pesees = [];
+        let mode = "peser";
+        const reserve = el("div", {class: "reserve"});
+        const platG = el("div", {class: "plateau g"}), platD = el("div", {class: "plateau d"});
+        const fleau = el("div", {class: "fleau"}, [platG, platD]);
+        const journal = el("div", {class: "journal"});
+        const consigne = el("p", {class: "aide", style: "text-align:center", texte: "Clique sur une bille pour la poser à gauche, puis à droite, puis la reprendre."});
+        function bille(n) {
+            return el("button", {type: "button", class: "bille", texte: n, onclick: async () => {
+                if (e.resolu) return;
+                if (mode === "designer") {
+                    const rep = await demander(q, {choix: n});
+                    if (!rep) return;
+                    repondre(q, {pesees, choix: n});
+                    if (rep.ok) e.reussir(`🎯 C'est bien la bille n° ${n} !`);
+                    else { e.dire(`❌ La bille n° ${n} est normale… Un seul essai, désolé !`, false); e.resolu = true; }
+                    return;
+                }
+                place[n] = place[n] === undefined ? "g" : place[n] === "g" ? "d" : undefined;
+                dessiner();
+            }});
+        }
+        function dessiner() {
+            reserve.innerHTML = ""; platG.innerHTML = ""; platD.innerHTML = "";
+            for (let n = 1; n <= q.nombre; n++) (place[n] === "g" ? platG : place[n] === "d" ? platD : reserve).appendChild(bille(n));
+        }
+        const peser = el("button", {type: "button", class: "btn valider", texte: "⚖️ Peser", onclick: async () => {
+            if (e.resolu || mode !== "peser") return;
+            const gauche = Object.keys(place).filter(k => place[k] === "g").map(Number), droite = Object.keys(place).filter(k => place[k] === "d").map(Number);
+            if (!gauche.length || !droite.length) { e.dire("Mets des billes des deux côtés !", false); return; }
+            const rep = await demander(q, {gauche, droite});
+            if (!rep) return;
+            pesees.push({gauche, droite});
+            fleau.style.transform = rep.resultat === "gauche" ? "rotate(-8deg)" : rep.resultat === "droite" ? "rotate(8deg)" : "rotate(0)";
+            const texte = {gauche: "la gauche est plus lourde", droite: "la droite est plus lourde", equilibre: "équilibre parfait"}[rep.resultat];
+            journal.appendChild(el("div", {texte: `Pesée ${pesees.length} : ${gauche.join(", ")} contre ${droite.join(", ")} → ${texte}`}));
+            e.dire(pesees.length >= 2 ? "Tu as fait tes 2 pesées : d'autres te coûteront des points." : "", null);
+        }});
+        const designer = el("button", {type: "button", class: "btn secondaire", texte: "👉 Je sais laquelle c'est !", style: "margin-left:10px", onclick: () => {
+            if (e.resolu) return;
+            mode = "designer"; Object.keys(place).forEach(k => delete place[k]); dessiner(); fleau.style.transform = "";
+            consigne.textContent = "Clique sur la bille lourde (un seul essai !)"; peser.disabled = true; designer.disabled = true;
+        }});
+        zone.append(el("div", {class: "balance"}, [el("div", {class: "pied"}), fleau]), reserve, consigne,
+                    el("div", {class: "centre"}, [peser, designer]), journal, e.retour);
+        dessiner();
+    },
+
+    // ===================== Séries 5 à 8 : Cash, Carré ou Duo =====================
+    // Tout passe par le serveur : il garde l'état de la question, vérifie l'orthographe et donne les propositions.
+
+    cash(q, zone) {
+        if (q.emoji) zone.appendChild(el("div", {class: "gros-emoji", texte: q.emoji}));
+        if (q.carre_direct) return WIDGETS.carreDirect(q, zone);
+        const nombre = q.type === "nombre";
+        const champ = el("input", {type: "text", class: "saisie", autocomplete: "off", maxlength: 80, inputmode: nombre ? "decimal" : "text",
+                                   placeholder: nombre ? "Ton nombre…" + (q.unite ? " (en " + q.unite + ")" : "") : "Écris ta réponse…"});
+        const envoyer = el("button", {type: "button", class: "btn valider", texte: "Cash !"});
+        const carre = el("button", {type: "button", class: "aide-btn"}, [document.createTextNode("🟨 Carré"), el("small", {texte: "4 propositions · 50 pts"})]);
+        const duo = el("button", {type: "button", class: "aide-btn"}, [document.createTextNode("✌️ Duo"), el("small", {texte: "2 propositions · 25 pts"})]);
+        const props = el("div", {class: "propositions"});
+        const verdict = el("div", {class: "verdict"});
+        const zoneCash = el("div", {class: "cash-zone"}, [
+            el("div", {class: "cash-titre"}, [el("span", {texte: "💰 Cash : tu écris, sans propositions"}), el("span", {texte: "100 pts"})]),
+            el("div", {class: "cash-ligne"}, [champ, envoyer]),
+            el("p", {class: "aide", texte: nombre ? "Un nombre, sans unité." : "Les fautes d'orthographe et les accents oubliés sont pardonnés."}),
+        ]);
+        zone.append(zoneCash, el("div", {class: "aides"}, [carre, duo]), props, verdict);
+
+        const dire = (texte, classe, petit) => {
+            verdict.className = "verdict " + (classe || "");
+            verdict.replaceChildren(document.createTextNode(texte));
+            if (petit) verdict.appendChild(el("small", {texte: petit}));
+        };
+        const finir = rep => {
+            champ.disabled = envoyer.disabled = carre.disabled = duo.disabled = true;
+            props.querySelectorAll("button").forEach(b => {
+                b.disabled = true;
+                if (b.textContent === rep.option) b.classList.add("bonne");
+            });
+            if (rep.verdict === "juste") {
+                dire(`✅ Bravo ! +${rep.points} pts`, "ok", rep.orthographe ? "On l'écrit : " + rep.bonne : (rep.bonne.includes(" — ") ? rep.bonne : ""));
+                if (!rep.deja) { if (rep.points >= 100) celebrer(zone); else jouerNote(523, 0, 0.12), jouerNote(784, 0.12, 0.25); }
+            } else {
+                dire("❌ Raté !", "ko", "C'était : " + rep.bonne);
+                jouerNote(220, 0, 0.3, "sawtooth", 0.15);
+            }
+            ajouterScore(rep.points || 0);
+            repondre(q, {fini: true});
+        };
+        const montrer = options => {
+            props.replaceChildren(...options.map(o => el("button", {type: "button", class: "proposition", texte: o, onclick: async ev => {
+                const b = ev.currentTarget;
+                props.querySelectorAll("button").forEach(x => x.disabled = true);
+                const rep = await demander(q, {choix: o});
+                if (!rep) { props.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+                if (rep.verdict !== "juste") b.classList.add("mauvaise");
+                finir(rep);
+            }})));
+        };
+        async function cash() {
+            const texte = champ.value.trim();
+            if (!texte) return;
+            envoyer.disabled = true;
+            const rep = await demander(q, {cash: texte});
+            envoyer.disabled = false;
+            if (!rep) { dire("Hmm, réessaie…", "ko"); return; }
+            carre.disabled = duo.disabled = true;
+            zoneCash.style.opacity = 1;
+            if (rep.verdict === "presque") {
+                dire("🤏 Presque ! Vérifie l'orthographe : il te reste un essai.", "presque");
+                champ.select();
+                return;
+            }
+            finir(rep);
+        }
+        async function aide(combien) {
+            const rep = await demander(q, {aide: combien});
+            if (!rep) return;
+            champ.disabled = envoyer.disabled = true; zoneCash.style.opacity = .4;
+            carre.disabled = duo.disabled = true;
+            (combien === 4 ? carre : duo).classList.add("choisie");
+            montrer(rep.options);
+            dire(combien === 4 ? "Carré : la bonne réponse vaut 50 pts" : "Duo : la bonne réponse vaut 25 pts", "");
+        }
+        envoyer.addEventListener("click", cash);
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); cash(); } });
+        carre.addEventListener("click", () => aide(4));
+        duo.addEventListener("click", () => aide(2));
+
+        // Question déjà commencée (page rechargée) : on remet l'écran dans l'état gardé par le serveur
+        const d = q.deja;
+        if (d) {
+            if (d.mode === "carre" || d.mode === "duo") { montrer(d.options || []); champ.disabled = envoyer.disabled = true; zoneCash.style.opacity = .4; carre.disabled = duo.disabled = true; }
+            if (d.mode === "cash") { carre.disabled = duo.disabled = true; champ.value = d.essais[d.essais.length - 1] || ""; }
+            if (d.fini) finir({deja: true, verdict: d.points > 0 ? "juste" : "faux", points: d.points, bonne: d.bonne, option: d.option, orthographe: d.mode === "cash" && d.points > 0});
+            else if (d.mode === "cash") dire("🤏 Presque ! Vérifie l'orthographe : il te reste un essai.", "presque");
+        }
+    },
+
+    nombre(q, zone) { WIDGETS.cash(q, zone); },
+
+    // Question à 4 propositions d'office (ex. « Que signifie pléthore ? ») : on clique directement
+    carreDirect(q, zone) {
+        const props = el("div", {class: "propositions"});
+        const verdict = el("div", {class: "verdict"});
+        zone.append(el("p", {class: "carre-direct-info", texte: "🟨 Carré d'office : 4 propositions, la bonne vaut 50 pts"}), props, verdict);
+        const finir = (rep, choisi) => {
+            props.querySelectorAll("button").forEach(b => {
+                b.disabled = true;
+                if (b.textContent === rep.option) b.classList.add("bonne");
+                else if (b.textContent === choisi) b.classList.add("mauvaise");
+            });
+            verdict.className = "verdict " + (rep.verdict === "juste" ? "ok" : "ko");
+            verdict.textContent = rep.verdict === "juste" ? `✅ Bravo ! +${rep.points} pts` : "❌ Raté !";
+            if (!rep.deja) { if (rep.verdict === "juste") jouerNote(523, 0, 0.12), jouerNote(784, 0.12, 0.25); else jouerNote(220, 0, 0.3, "sawtooth", 0.15); }
+            ajouterScore(rep.points || 0);
+            repondre(q, {fini: true});
+        };
+        props.replaceChildren(...q.options.map(o => el("button", {type: "button", class: "proposition", texte: o, onclick: async () => {
+            props.querySelectorAll("button").forEach(x => x.disabled = true);
+            const rep = await demander(q, {choix: o});
+            if (!rep) { props.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+            finir(rep, o);
+        }})));
+        const d = q.deja;
+        if (d && d.fini) finir({deja: true, verdict: d.points > 0 ? "juste" : "faux", points: d.points, option: d.option}, null);
+    },
+
+    // ===================== Série 9 : mémoire =====================
+
+    simon(q, zone) {
+        const couleurs = ["rouge", "vert", "bleu", "jaune"], notes = {rouge: 330, vert: 392, bleu: 494, jaune: 587};
+        const pads = {};
+        const plateau = el("div", {class: "simon"}, couleurs.map(c => pads[c] = el("button", {type: "button", class: c})));
+        const info = el("div", {class: "message", texte: "Prêt ?"});
+        let tour = 0, saisie = [], aMoi = false, meilleure = [];
+        const allumer = (c, ms = 350) => { pads[c].classList.add("allume"); jouerNote(notes[c], 0, ms / 1000, "sine", 0.3); setTimeout(() => pads[c].classList.remove("allume"), ms); };
+        function jouerTour() {
+            aMoi = false; saisie = []; tour++;
+            info.textContent = `Tour ${tour} : regarde bien…`;
+            q.suite.slice(0, tour).forEach((c, i) => setTimeout(() => allumer(c), 600 + i * 600));
+            setTimeout(() => { aMoi = true; info.textContent = `À toi ! (${tour} couleur${tour > 1 ? "s" : ""})`; }, 600 + tour * 600);
+        }
+        couleurs.forEach(c => pads[c].addEventListener("click", () => {
+            if (!aMoi) return;
+            allumer(c, 200); saisie.push(c);
+            const i = saisie.length - 1;
+            if (c !== q.suite[i]) {
+                aMoi = false; jouerNote(150, 0, 0.5, "sawtooth", 0.2);
+                info.textContent = `❌ Raté ! Tu as tenu ${tour - 1} tour${tour > 2 ? "s" : ""}.`;
+                repondre(q, meilleure.length ? meilleure : [c]);
+                return;
+            }
+            if (saisie.length === tour) {
+                meilleure = [...saisie]; repondre(q, meilleure); aMoi = false;
+                if (tour >= q.suite.length) { info.textContent = "🏆 Suite complète !"; celebrer(zone); return; }
+                if (tour === q.objectif) celebrer(zone);
+                info.textContent = "✅ Bien joué !"; setTimeout(jouerTour, 900);
+            }
+        }));
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "▶️ Commencer", onclick: () => { go.remove(); jouerTour(); }});
+        zone.append(plateau, info, el("div", {class: "centre"}, [go]), el("p", {class: "aide", style: "text-align:center", texte: `${q.objectif} couleurs d'affilée = 100 points.`}));
+    },
+
+    paires(q, zone) {
+        const grille = el("div", {class: "memo-grille", style: "grid-template-columns: repeat(4, 76px)"});
+        const coups = [], trouvees = new Set();
+        let retournees = [], bloque = false;
+        const info = el("div", {class: "message", texte: "0 coup"});
+        const cases = q.cartes.map((emoji, i) => {
+            const c = el("div", {class: "memo-case cachee", texte: emoji});
+            c.addEventListener("click", () => {
+                if (bloque || trouvees.has(i) || retournees.includes(i)) return;
+                c.classList.remove("cachee"); retournees.push(i); jouerNote(440, 0, 0.06);
+                if (retournees.length === 2) {
+                    const [a, b] = retournees; coups.push([a, b]); repondre(q, coups);
+                    info.textContent = `${coups.length} coup${coups.length > 1 ? "s" : ""}`;
+                    if (q.cartes[a] === q.cartes[b]) {
+                        trouvees.add(a); trouvees.add(b); cases[a].classList.add("trouvee"); cases[b].classList.add("trouvee"); retournees = [];
+                        jouerNote(660, 0, 0.1); jouerNote(880, 0.1, 0.15);
+                        if (trouvees.size === q.cartes.length) { info.textContent = `🎉 Toutes les paires en ${coups.length} coups !`; celebrer(zone); }
+                    } else {
+                        bloque = true;
+                        setTimeout(() => { cases[a].classList.add("cachee"); cases[b].classList.add("cachee"); retournees = []; bloque = false; }, 800);
+                    }
+                }
+            });
+            grille.appendChild(c); return c;
+        });
+        zone.append(grille, info, el("p", {class: "aide", style: "text-align:center", texte: `${q.coups_parfaits} coups ou moins = 100 points.`}));
+    },
+
+    differences(q, zone) {
+        const grille = el("div", {class: "memo-grille", style: "grid-template-columns: repeat(5, 76px)"});
+        const minuteur = el("div", {class: "minuteur"}), info = el("div", {class: "message"});
+        const clics = [];
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "👀 Montre-moi la pièce", onclick: () => {
+            go.remove();
+            q.avant.forEach(e => grille.appendChild(el("div", {class: "memo-case", texte: e})));
+            let reste = q.duree_s; minuteur.textContent = `👀 ${reste} s`;
+            const m = setInterval(() => {
+                reste--; minuteur.textContent = `👀 ${reste} s`;
+                if (reste > 0) return;
+                clearInterval(m); minuteur.textContent = "🙈 Noir…"; grille.style.visibility = "hidden";
+                setTimeout(() => {
+                    grille.style.visibility = ""; grille.replaceChildren(); minuteur.textContent = `Trouve les ${q.nombre} objets qui ont changé`;
+                    q.apres.forEach((e, i) => {
+                        const c = el("div", {class: "memo-case", texte: e});
+                        c.addEventListener("click", () => {
+                            const k = clics.indexOf(i);
+                            if (k >= 0) clics.splice(k, 1); else if (clics.length < q.nombre) clics.push(i);
+                            c.classList.toggle("choisie", clics.includes(i));
+                            info.textContent = `${clics.length} / ${q.nombre} sélectionné${clics.length > 1 ? "s" : ""}`;
+                            repondre(q, [...clics]);
+                        });
+                        grille.appendChild(c);
+                    });
+                }, 1200);
+            }, 1000);
+        }});
+        zone.append(minuteur, grille, el("div", {class: "centre"}, [go]), info);
+    },
+
+    chiffres(q, zone) {
+        const affiche = el("div", {class: "grand-nombre"}), info = el("div", {class: "message"});
+        const champ = el("input", {type: "text", class: "saisie-courte", inputmode: "numeric", autocomplete: "off", style: "display:none;width:300px"});
+        const ok = el("button", {type: "button", class: "btn valider", texte: "Valider", style: "display:none;margin-left:10px"});
+        const reponses = [];
+        let niveau = 0;
+        function montrer() {
+            champ.style.display = ok.style.display = "none";
+            affiche.textContent = q.nombres[niveau];
+            info.textContent = `Niveau ${niveau + 1} : ${q.nombres[niveau].length} chiffres`;
+            setTimeout(() => { affiche.textContent = "• • •"; champ.value = ""; champ.style.display = ok.style.display = ""; champ.focus(); }, q.duree_s * 1000);
+        }
+        function verifier() {
+            const v = champ.value.replace(/\s/g, "");
+            if (!v) return;
+            reponses.push(v); repondre(q, reponses);
+            if (v === q.nombres[niveau]) {
+                niveau++; jouerNote(660, 0, 0.1); jouerNote(880, 0.1, 0.15);
+                if (niveau >= q.nombres.length) { affiche.textContent = "🏆"; info.textContent = "Tous les niveaux, quelle mémoire !"; champ.style.display = ok.style.display = "none"; celebrer(zone); return; }
+                info.textContent = "✅ Exact !"; setTimeout(montrer, 800);
+            } else {
+                affiche.textContent = q.nombres[niveau]; info.textContent = `❌ C'était ${q.nombres[niveau]}. Tu as tenu ${niveau} niveau${niveau > 1 ? "x" : ""}.`;
+                champ.style.display = ok.style.display = "none"; jouerNote(150, 0, 0.5, "sawtooth", 0.2);
+            }
+        }
+        ok.addEventListener("click", verifier);
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); verifier(); } });
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "▶️ Commencer", onclick: () => { go.remove(); montrer(); }});
+        zone.append(affiche, el("div", {class: "centre"}, [go, champ, ok]), info);
+    },
+
+    ou(q, zone) {
+        const grille = el("div", {class: "memo-grille", style: "grid-template-columns: repeat(3, 90px)"});
+        const minuteur = el("div", {class: "minuteur"}), consigne = el("div", {class: "message"});
+        const choix = [];
+        const cases = q.grille.map(e => { const c = el("div", {class: "memo-case", texte: e, style: "width:90px;height:90px"}); grille.appendChild(c); return c; });
+        grille.style.visibility = "hidden";
+        function demanderSuivant() {
+            if (choix.length >= q.questions.length) { minuteur.textContent = "C'est noté !"; consigne.textContent = ""; return; }
+            minuteur.textContent = `Où était ${q.questions[choix.length]} ?`;
+        }
+        cases.forEach((c, i) => c.addEventListener("click", () => {
+            if (!c.classList.contains("cachee") || choix.length >= q.questions.length) return;
+            choix.push(i); c.classList.add("choisie"); setTimeout(() => c.classList.remove("choisie"), 300);
+            if (choix.length === q.questions.length) repondre(q, choix);
+            demanderSuivant();
+        }));
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "👀 Montre-moi la grille", onclick: () => {
+            go.remove(); grille.style.visibility = "";
+            let reste = q.duree_s; minuteur.textContent = `👀 ${reste} s`;
+            const m = setInterval(() => {
+                reste--; minuteur.textContent = `👀 ${reste} s`;
+                if (reste <= 0) { clearInterval(m); cases.forEach(c => c.classList.add("cachee")); consigne.textContent = "Clique sur la bonne case"; demanderSuivant(); }
+            }, 1000);
+        }});
+        zone.append(minuteur, grille, el("div", {class: "centre"}, [go]), consigne);
+    },
+
+    // ===================== Série 9 : dessin =====================
+
+    relier(q, zone) {
+        const t = toile9(), ctx = t.ctx;
+        const clics = [], info = el("div", {class: "message"});
+        let aMoi = false;
+        function point(x, y, couleur, texte) {
+            ctx.fillStyle = couleur; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill();
+            if (texte) { ctx.fillStyle = "white"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText(texte, x, y + 5); }
+        }
+        function dessinerClics() {
+            t.effacer();
+            ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 4; ctx.beginPath();
+            clics.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+            clics.forEach(([x, y], i) => point(x, y, "#7c3aed", i + 1));
+        }
+        t.toile.addEventListener("pointerdown", ev => {
+            if (!aMoi) return;
+            clics.push(t.position(ev)); dessinerClics(); jouerNote(523 + clics.length * 40, 0, 0.08);
+            if (clics.length === q.points.length) {
+                aMoi = false; repondre(q, clics);
+                ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath();
+                q.points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
+                q.points.forEach(([x, y]) => { ctx.strokeStyle = "#22c55e"; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); });
+                info.textContent = "En vert, les vrais points : alors, ressemblant ?";
+            } else info.textContent = `Point ${clics.length + 1} / ${q.points.length}`;
+        });
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "▶️ Montre les points", onclick: () => {
+            go.remove(); info.textContent = "Retiens bien l'ordre…";
+            q.points.forEach(([x, y], i) => {
+                setTimeout(() => { t.effacer(); point(x, y, "#ef4444", i + 1); jouerNote(440, 0, 0.08); }, i * q.duree_point_ms);
+            });
+            setTimeout(() => { t.effacer(); aMoi = true; info.textContent = `À toi : clique à la place du point 1 / ${q.points.length}`; }, q.points.length * q.duree_point_ms);
+        }});
+        zone.append(t.toile, el("div", {class: "centre"}, [go]), info);
+    },
+
+    recopier(q, zone) {
+        const t = toile9({libre: true, onTrace: pts => repondre(q, pts.length >= 15 ? pts : null)}), info = el("div", {class: "message"});
+        t.actif = false;
+        const go = el("button", {type: "button", class: "gros-bouton", texte: "👀 Montre la forme", onclick: () => {
+            go.remove();
+            t.ctx.strokeStyle = "#0f172a"; t.ctx.lineWidth = 5; t.ctx.beginPath();
+            q.forme.forEach(([x, y], i) => i ? t.ctx.lineTo(x, y) : t.ctx.moveTo(x, y)); t.ctx.closePath(); t.ctx.stroke();
+            let reste = q.duree_s; info.textContent = `👀 ${reste} s`;
+            const m = setInterval(() => {
+                reste--; info.textContent = `👀 ${reste} s`;
+                if (reste <= 0) { clearInterval(m); t.effacer(); t.actif = true; info.textContent = "À toi : redessine-la ! (plusieurs traits possibles)"; }
+            }, 1000);
+        }});
+        zone.append(t.toile, el("div", {class: "centre"}, [go, t.boutonEffacer]), info);
+    },
+
+    formes(q, zone) {
+        const valeur = {};
+        const envoyer = () => repondre(q, valeur.ligne || valeur.carre ? {...valeur} : null);
+        const ligne = toile9({onTrace: pts => { valeur.ligne = pts; envoyer(); }});
+        const carre = toile9({onTrace: pts => { valeur.carre = pts; envoyer(); }});
+        zone.append(el("div", {class: "toiles-cote"}, [
+            el("div", {}, [el("strong", {texte: "📏 Une ligne bien droite"}), ligne.toile]),
+            el("div", {}, [el("strong", {texte: "⬛ Un carré parfait"}), carre.toile]),
+        ]), el("p", {class: "aide", style: "text-align:center", texte: "Un seul trait par dessin. Tu peux recommencer : seul le dernier trait compte."}));
+    },
+
+    chemin(q, zone) {
+        let trace = [], debut = 0, enCours = false;
+        const info = el("div", {class: "message", texte: "Pose le doigt (ou la souris) sur le départ 🟢"});
+        const t = toile9({fond: fondRoute});
+        function fondRoute(ctx) {
+            ctx.lineCap = ctx.lineJoin = "round";
+            ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = q.largeur; ctx.beginPath();
+            q.route.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+            ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.stroke(); ctx.setLineDash([]);
+            const [xa, ya] = q.route[0], [xb, yb] = q.route[q.route.length - 1];
+            ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(xa, ya, 12, 0, 7); ctx.fill();
+            ctx.font = "26px Arial"; ctx.textAlign = "center"; ctx.fillText("🏁", xb, yb + 9);
+        }
+        t.effacer();
+        t.toile.addEventListener("pointerdown", ev => {
+            const p = t.position(ev);
+            if (Math.hypot(p[0] - q.route[0][0], p[1] - q.route[0][1]) > q.largeur) { info.textContent = "Commence sur le départ 🟢 !"; return; }
+            t.toile.setPointerCapture(ev.pointerId); enCours = true; trace = [p]; debut = performance.now(); t.effacer();
+        });
+        t.toile.addEventListener("pointermove", ev => {
+            if (!enCours) return;
+            const p = t.position(ev), d = trace[trace.length - 1];
+            if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 3) return;
+            t.ctx.strokeStyle = "#7c3aed"; t.ctx.lineWidth = 4; t.ctx.beginPath(); t.ctx.moveTo(d[0], d[1]); t.ctx.lineTo(p[0], p[1]); t.ctx.stroke();
+            if (trace.length < 2900) trace.push(p);
+            info.textContent = `⏱️ ${((performance.now() - debut) / 1000).toFixed(1)} s`;
+        });
+        t.toile.addEventListener("pointerup", () => {
+            if (!enCours) return;
+            enCours = false;
+            const temps = Math.round(performance.now() - debut), fin = q.route[q.route.length - 1], d = trace[trace.length - 1];
+            const arrive = Math.hypot(d[0] - fin[0], d[1] - fin[1]) <= q.largeur;
+            info.textContent = arrive ? `🏁 Arrivé en ${(temps / 1000).toFixed(1)} s ! Tu peux réessayer, seul le dernier essai compte.` : "Pas arrivé jusqu'au drapeau… réessaie !";
+            if (arrive) celebrer(zone);
+            const pas = Math.ceil(trace.length / 600);
+            repondre(q, {trace: trace.filter((_, i) => i % pas === 0 || i === trace.length - 1), temps_ms: temps});
+        });
+        zone.append(t.toile, info);
+    },
+
+    france(q, zone) {
+        const t = toile9({libre: true, onTrace: pts => repondre(q, pts.length >= 15 ? pts : null)}), info = el("div", {class: "message"});
+        const voir = el("button", {type: "button", class: "btn valider", texte: "J'ai fini : montre la vraie France", style: "margin-left:10px", onclick: () => {
+            const pts = t.points();
+            if (pts.length < 15) { info.textContent = "Dessine d'abord la France !"; return; }
+            t.actif = false; voir.disabled = t.boutonEffacer.disabled = true;
+            // La vraie France, recadrée sur ton dessin pour comparer les formes
+            const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), cx2 = q.contour.map(p => p[0]), cy2 = q.contour.map(p => p[1]);
+            const cote = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+            const cote2 = Math.max(Math.max(...cx2) - Math.min(...cx2), Math.max(...cy2) - Math.min(...cy2));
+            const k = cote / cote2, mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
+            const mx2 = (Math.max(...cx2) + Math.min(...cx2)) / 2, my2 = (Math.max(...cy2) + Math.min(...cy2)) / 2;
+            t.ctx.strokeStyle = "#22c55e"; t.ctx.lineWidth = 3; t.ctx.beginPath();
+            q.contour.forEach(([x, y], i) => { const X = mx + (x - mx2) * k, Y = my + (y - my2) * k; i ? t.ctx.lineTo(X, Y) : t.ctx.moveTo(X, Y); });
+            t.ctx.closePath(); t.ctx.stroke();
+            info.textContent = "En vert, la vraie France. Ta note sera dans la correction !";
+        }});
+        zone.append(t.toile, el("div", {class: "centre"}, [t.boutonEffacer, voir]), info);
+    },
+
+
+    liste(q, zone) {
+        if (q.emoji) zone.appendChild(el("div", {class: "gros-emoji", texte: q.emoji}));
+        const champ = el("input", {type: "text", class: "saisie", autocomplete: "off", maxlength: 80, placeholder: "Un nom à la fois…"});
+        const ajouter = el("button", {type: "button", class: "btn valider", texte: "Ajouter"});
+        const compteur = el("div", {class: "cash-titre"});
+        const trouves = el("div", {class: "trouves"});
+        const verdict = el("div", {class: "verdict"});
+        let essais = 0, nbTrouves = 0, fini = false;
+        const maj = () => compteur.replaceChildren(el("span", {texte: `📝 ${nbTrouves} / ${q.attendus} trouvé${nbTrouves > 1 ? "s" : ""}`}),
+                                                    el("span", {texte: `${q.essais_max - essais} essai${q.essais_max - essais > 1 ? "s" : ""} restant${q.essais_max - essais > 1 ? "s" : ""}`}));
+        const terminer = rep => {
+            fini = true; champ.disabled = ajouter.disabled = true;
+            verdict.className = "verdict " + (rep.points >= 100 ? "ok" : rep.points > 0 ? "presque" : "ko");
+            verdict.replaceChildren(document.createTextNode(rep.points >= 100 ? `🎉 Tout trouvé ! +${rep.points} pts` : `+${rep.points} pts`),
+                                    el("small", {texte: "La liste : " + rep.bonne}));
+            ajouterScore(rep.points || 0);
+            if (rep.points >= 100 && !rep.deja) celebrer(zone);
+        };
+        async function proposer() {
+            const texte = champ.value.trim();
+            if (!texte || fini) return;
+            ajouter.disabled = true;
+            const rep = await demander(q, {element: texte});
+            ajouter.disabled = false;
+            if (!rep) return;
+            essais++; champ.value = ""; champ.focus();
+            if (rep.verdict === "juste") { nbTrouves = rep.trouves; trouves.appendChild(el("span", {class: "pastille", texte: "✅ " + rep.nom})); verdict.className = "verdict"; verdict.textContent = ""; jouerNote(659, 0, 0.12); }
+            else if (rep.verdict === "deja") { verdict.className = "verdict presque"; verdict.textContent = `Déjà trouvé : ${rep.nom}`; }
+            else { verdict.className = "verdict ko"; verdict.textContent = `❌ « ${texte} » n'en fait pas partie`; }
+            repondre(q, {essais});
+            maj();
+            if (rep.fini) terminer(rep);
+        }
+        ajouter.addEventListener("click", proposer);
+        champ.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); proposer(); } });
+        zone.append(el("div", {class: "cash-zone"}, [compteur, el("div", {class: "cash-ligne"}, [champ, ajouter]), trouves,
+                    el("p", {class: "aide", texte: "Pas de propositions ici : chaque élément trouvé rapporte des points. L'orthographe approximative passe."})]), verdict);
+        const d = q.deja;
+        if (d) {
+            essais = d.essais.length; nbTrouves = d.trouves.length;
+            d.trouves.forEach(nom => trouves.appendChild(el("span", {class: "pastille", texte: "✅ " + nom})));
+            if (essais) repondre(q, {essais});
+            if (d.fini) terminer({...d, deja: true});
+        }
+        maj();
+    },
+
+};
+
+// Toile de dessin 400 × 400 de la série 9 : un trait (ou plusieurs avec « libre »), coordonnées ramenées sur 400 × 400
+function toile9({libre = false, onTrace = null, fond = null} = {}) {
+    const toile = el("canvas", {class: "toile9", width: 400, height: 400});
+    const ctx = toile.getContext("2d");
+    const t = {toile, ctx, actif: true, traits: []};
+    t.position = ev => { const r = toile.getBoundingClientRect(); return [Math.round((ev.clientX - r.left) * 400 / r.width), Math.round((ev.clientY - r.top) * 400 / r.height)]; };
+    t.effacer = () => { ctx.clearRect(0, 0, 400, 400); if (fond) fond(ctx); };
+    t.points = () => t.traits.flat();
+    const envoyer = () => { if (!onTrace) return; const pts = t.points(), pas = Math.ceil(pts.length / 600); onTrace(pts.filter((_, i) => i % pas === 0 || i === pts.length - 1)); };
+    t.boutonEffacer = el("button", {type: "button", class: "btn secondaire", texte: "🧽 Effacer", onclick: () => { if (!t.actif) return; t.traits = []; t.effacer(); envoyer(); }});
+    if (onTrace) {
+        let encours = null;
+        toile.addEventListener("pointerdown", ev => {
+            if (!t.actif) return;
+            toile.setPointerCapture(ev.pointerId);
+            if (!libre) { t.traits = []; t.effacer(); }
+            encours = [t.position(ev)]; t.traits.push(encours);
+        });
+        toile.addEventListener("pointermove", ev => {
+            if (!encours) return;
+            const p = t.position(ev), d = encours[encours.length - 1];
+            if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 2) return;
+            ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 5; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+            if (t.points().length < 2900) encours.push(p);
+        });
+        toile.addEventListener("pointerup", () => { if (encours) { encours = null; envoyer(); } });
+    }
+    t.effacer();
+    return t;
+}
+
+// Score en direct pour les séries Cash, Carré ou Duo
+let SCORE = 0;
+function ajouterScore(points) {
+    SCORE += points;
+    const s = document.getElementById("score-cash");
+    if (s) s.textContent = `💰 ${SCORE} pts`;
+}
+
+// ---------- Construction des blocs ----------
+const conteneur = document.getElementById("questions");
+QUESTIONS.forEach((q, i) => {
+    const zone = el("div", {class: "zone"});
+    const bloc = el("div", {class: "question q-" + q.type, id: "bloc_" + q.id}, [
+        el("span", {class: "theme", texte: q.theme}),
+        el("h2", {texte: `${i + 1}. ${q.texte}`}),
+        zone,
+        el("input", {type: "hidden", name: "rep_" + q.id, id: "rep_" + q.id}),
+        el("input", {type: "hidden", name: "temps_" + q.id, id: "temps_" + q.id}),
+        el("div", {class: "actions"}, [
+            el("div", {}, i > 0 ? [el("button", {type: "button", class: "btn secondaire", texte: "← Retour", onclick: () => aller(i - 1)})] : []),
+            el("div", {}, [
+                el("button", {type: "button", class: "btn secondaire", texte: "Passer", style: "margin-right:10px",
+                              onclick: () => aller(i + 1)}),
+                el("button", {type: "button", class: "btn valider", id: "valider_" + q.id, texte: "Valider ✔", disabled: "", onclick: () => aller(i + 1)}),
+            ]),
+        ]),
+    ]);
+    conteneur.appendChild(bloc);
+    WIDGETS[q.type](q, zone);
+});
+// Le classement : l'ordre de départ est une réponse valable, le bouton est donc actif d'emblée
+QUESTIONS.filter(q => q.type === "classement").forEach(q => repondre(q, q.elements));
+document.getElementById("quiz-form").addEventListener("submit", () => ajouterTemps(courante));
+// Page rechargée en pleine partie (séries Cash) : on reprend à la première question pas encore terminée
+const reprise = QUESTIONS.findIndex(q => !(q.deja && q.deja.fini));
+aller(QUESTIONS.some(q => q.deja) ? (reprise < 0 ? QUESTIONS.length : reprise) : 0);
+</script>
+</body>
+</html>

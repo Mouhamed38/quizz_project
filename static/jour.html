@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défi du jour</title>
+<meta name="claude:search" content="Quiz quotidien en français : 20 épreuves courtes, les mêmes pour tout le monde, renouvelées chaque jour à minuit. Des jeux de perception (compter des points, deviner où tombe une balle, ouvrir un angle, couper en deux) alternent avec des questions de cinéma, géographie et culture générale, des cartes où trouver un pays et un Motus final. Score sur 2000 à copier et à comparer entre amis, dans l'esprit de Sutom et Cémantix.">
+<style>
+:root { color-scheme: dark; --fond: #121212; --doux: #b8b8b8; --jaune: #facc15; --gris: #2a2a2a; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--fond); color: #fff; font: 17px/1.45 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(40px, 10vw, 64px); line-height: 1; }
+h2 { font-size: clamp(24px, 5.5vw, 34px); }
+h3 { font-size: 22px; margin: 34px 0 12px; }
+p { margin: 0; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; border: 0; min-height: 44px; color: inherit; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
+.doux { color: var(--doux); }
+[hidden] { display: none !important; }
+
+/* Accueil et bilan */
+#menu { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 14px; padding: 0 16px; border-radius: 10px; background: var(--gris); color: #fff; font-weight: 700; text-decoration: none; }
+.intro { display: grid; gap: 10px; }
+.grille { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 24px 0; }
+.grille i { aspect-ratio: 1; border-radius: 7px; background: var(--c); color: #121212; display: grid; place-items: center; font: 800 clamp(11px, 3vw, 18px)/1 "Trebuchet MS", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.grille svg { width: 72%; display: block; }
+.depart { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.depart label { flex: 1 1 200px; display: grid; gap: 6px; font-weight: 700; }
+.depart input, .recu textarea { width: 100%; min-height: 56px; border: 2px solid #555; border-radius: 14px; background: #1e1e1e; color: #fff; padding: 10px 14px; font-size: 19px; }
+.boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+.bouton { border-radius: 14px; padding: 12px 20px; font-weight: 800; background: var(--gris); }
+.oui { background: var(--jaune); color: #121212; }
+.depart .bouton { min-height: 56px; font-size: 20px; flex: 1 1 200px; }
+.total { font-size: clamp(76px, 22vw, 140px); font-weight: 800; line-height: .95; color: var(--jaune); font-variant-numeric: tabular-nums; }
+.total small { font-size: .26em; color: var(--doux); white-space: nowrap; }
+.rang { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; border-top: 1px solid #333; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rang.moi { color: var(--jaune); }
+.rang span:nth-child(2) { overflow-wrap: anywhere; }
+.recu { display: grid; gap: 10px; margin-top: 14px; }
+.recu textarea { font-size: 16px; min-height: 84px; }
+.fiche { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #333; }
+.fiche b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.fiche p { overflow-wrap: anywhere; }
+.erreur { color: #fca5a5; }
+
+/* Partie */
+#partie { min-height: 100%; background: var(--c, #222); color: #121212; }
+#partie main { padding-top: 12px; }
+#partie :focus-visible { outline-color: #121212; }
+.haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
+.haut button { background: rgba(0, 0, 0, .14); border-radius: 10px; padding: 0 14px; font-weight: 700; }
+.avance { display: flex; gap: 3px; margin: 10px 0 18px; }
+.avance i { flex: 1; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .16); }
+.avance .fait { background: #121212; }
+.avance .ici { background: #fff; }
+#consigne { margin: 8px 0 14px; font-size: 18px; }
+#consigne:empty { margin: 0 0 18px; }
+canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; aspect-ratio: 10 / 9; background: #fff; border-radius: 18px; touch-action: none; cursor: crosshair; }
+#commandes { max-width: 560px; margin: 14px auto 0; display: grid; gap: 12px; }
+.noir { background: #121212; color: #fff; border-radius: 14px; font-weight: 800; font-size: 19px; padding: 14px 22px; width: 100%; }
+.noir:disabled { opacity: .4; }
+.pale { background: rgba(255, 255, 255, .6); color: #121212; border-radius: 14px; font-weight: 800; padding: 12px; width: 100%; }
+.nombre { display: flex; gap: 10px; }
+.nombre input { flex: 1; font-size: 24px; font-weight: 800; text-align: center; border: 3px solid #121212; border-radius: 14px; background: #fff; color: #121212; padding: 8px; }
+.nombre .noir { width: auto; }
+.cote { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.option { background: #fff; color: #121212; border-radius: 14px; font-weight: 700; font-size: 18px; padding: 14px 16px; text-align: left; width: 100%; }
+.option.bonne { background: #14532d; color: #fff; }
+.option.ratee { background: #7f1d1d; color: #fff; }
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.verdict b { font-size: 60px; line-height: 1; font-variant-numeric: tabular-nums; }
+.verdict p { font-weight: 700; }
+.releve { font-size: clamp(44px, 13vw, 72px); font-weight: 800; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
+.releve small { font-size: .4em; }
+input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
+.pas { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 10px; align-items: center; }
+.pas button { background: #121212; color: #fff; border-radius: 12px; font-size: 26px; font-weight: 800; min-height: 52px; }
+.carte { display: block; width: 100%; background: #dbeafe; border-radius: 18px; cursor: crosshair; touch-action: pan-y; }
+.carte.proche { touch-action: none; }
+.carte.glisse { cursor: grabbing; }
+.carte path { fill: #57534e; stroke: #dbeafe; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.carte .choisi { fill: #facc15; }
+@media (hover: hover) { .carte.pays:not(.finie, .glisse) path:hover { fill: #facc15; stroke: #fff; stroke-width: 2; animation: briller .45s ease-in-out infinite alternate; } }
+@keyframes briller { to { fill: #fffbeb; } }
+@media (prefers-reduced-motion: reduce) { .carte.pays path:hover { animation: none !important; } }
+.carte .cible { fill: #16a34a; }
+.carte line { stroke: #dc2626; stroke-width: 3; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+.motus { display: grid; gap: 5px; margin: 0 auto; width: 100%; max-width: 320px; }
+.motus div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+.motus i { aspect-ratio: 1; max-height: 54px; width: 100%; border-radius: 8px; background: #1d4ed8; color: #fff; display: grid; place-items: center; font: 800 26px/1 "Trebuchet MS", system-ui, sans-serif; }
+.motus .bien, .clavier .bien { background: #dc2626; color: #fff; }
+.motus .mal, .clavier .mal { background: #fde047; color: #121212; }
+.motus .mal { border-radius: 50%; }
+.clavier { display: grid; gap: 6px; }
+.clavier div { display: flex; gap: 4px; }
+.clavier button { flex: 1; background: #fff; color: #121212; border-radius: 8px; font-weight: 800; padding: 0; min-height: 48px; }
+.clavier .absente { background: rgba(0, 0, 0, .3); color: #fff; }
+.clavier .large { flex: 1.8; background: #121212; color: #fff; }
+#confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
+</style>
+</head>
+<body>
+<section id="accueil"><main>
+    <a id="menu" href="/" hidden>← Menu principal</a>
+    <div class="intro">
+        <h1>Défi du jour</h1>
+        <p id="date" style="font-weight:700"></p>
+        <p class="doux">20 épreuves courtes, les mêmes pour tout le monde. Une seule tentative par jour, et un score sur 2000 à comparer avec tes potes.</p>
+    </div>
+    <div class="grille" id="grille-accueil" aria-hidden="true"></div>
+    <form class="depart" id="depart">
+        <label for="pseudo">Ton prénom ou pseudo<input id="pseudo" maxlength="20" autocomplete="nickname" required></label>
+        <button class="bouton oui" id="commencer">Commencer</button>
+    </form>
+    <p id="alerte" class="erreur" role="alert" style="margin-top:12px"></p>
+    <div id="classement-accueil"></div>
+</main></section>
+
+<section id="partie" hidden><main>
+    <div class="haut"><span id="avancee"></span><button type="button" id="quitter">Pause</button></div>
+    <div class="avance" id="avance" aria-hidden="true"></div>
+    <h2 id="titre"></h2>
+    <p id="consigne" aria-live="polite"></p>
+    <canvas class="scene" id="scene" tabindex="0" aria-label="Zone de jeu"></canvas>
+    <div id="zone"></div>
+    <div id="commandes"></div>
+</main></section>
+
+<section id="bilan" hidden><main>
+    <h2 id="bilan-titre"></h2>
+    <div class="total" id="total"></div>
+    <p id="bilan-phrase" style="font-size:20px"></p>
+    <div class="grille" id="grille-bilan" aria-hidden="true"></div>
+    <div class="boutons">
+        <button type="button" class="bouton oui" id="copier">Copier mon résultat</button>
+        <button type="button" class="bouton" id="autre">Un autre joueur</button>
+        <button type="button" class="bouton" id="entrainement">M'entraîner</button>
+    </div>
+    <p class="doux" id="prochain" style="margin-top:14px"></p>
+    <div id="classement-bilan"></div>
+    <form class="recu" id="recu">
+        <label for="texte-recu">Un pote t'a envoyé son résultat ? Colle-le ici pour l'ajouter au classement.</label>
+        <textarea id="texte-recu"></textarea>
+        <div class="boutons" style="align-items:center"><button class="bouton">Ajouter</button><span id="retour-recu" role="status"></span></div>
+    </form>
+    <h3>Tes réponses</h3>
+    <div id="fiches"></div>
+</main></section>
+
+<script src="jeux.js"></script>
+<script>
+// Le défi du jour. Le numéro du jour sert de graine : tout le monde reçoit les mêmes épreuves, sans serveur.
+// Ajouter une question : static/jour-questions.json. Ajouter un type d'épreuve : une fonction dans EPREUVES et une ligne dans PROGRAMME.
+"use strict";
+const PREMIER_JOUR = Date.UTC(2026, 11, 24), EPREUVES_PAR_JOUR = 20, MAXI = 100 * EPREUVES_PAR_JOUR;
+// Où renvoyer les potes quand la page n'est pas servie par le site du quiz
+const LIEN_HORS_SITE = "https://claude.ai/artifact/GBRLcL9kxD49fcsoy78CtJ";
+// Le menu du jour : [rubrique de jour-questions.json, nombre]. Avec 10 jeux de perception et le Motus final, cela fait 20.
+// Une liste de rubriques veut dire « chacune son tour », un jour sur trois ici.
+const PROGRAMME = [["cinema", 2], ["geo", 1], ["lieux", 1], ["monde", 1], ["sciences", 1], ["histoire", 1], ["estimation", 1], [["sport", "arts", "quisuisje"], 1]];
+const PERCEPTION = ["trajectoire", "compte", "moitie", "angle", "partage"];
+const COULEURS = {"Cinéma": "#fda4af", "Géographie": "#5eead4", "Sciences": "#93c5fd", "Histoire": "#fdba74",
+    "Sport": "#d8b4fe", "Musique, livres et jeux": "#f9a8d4", "Qui suis-je ?": "#fde68a", "À vue de nez": "#a5b4fc", "Motus": "#7dd3fc"};
+let BANQUE, CARTES, MOTS;
+
+// ---------- Tirage ----------
+function generateur(texte) {  // mulberry32, avec une graine calculée à partir d'un texte
+    let h = 1779033703;
+    for (const c of texte) { h = Math.imul(h ^ c.codePointAt(0), 3432918353); h = h << 13 | h >>> 19; }
+    return () => {
+        h = h + 0x6D2B79F5 | 0;
+        let t = Math.imul(h ^ h >>> 15, 1 | h);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+}
+function melanger(liste, rnd) {
+    const l = [...liste];
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    return l;
+}
+// On avance dans chaque rubrique jour après jour : une question ne revient que lorsque toute sa rubrique est passée
+function piocher(rubrique, jour, combien) {
+    if (Array.isArray(rubrique)) { const n = rubrique.length, k = ((jour - 1) % n + n) % n; return piocher(rubrique[k], Math.floor((jour - 1) / n) + 1, combien); }
+    const ordre = melanger(BANQUE[rubrique], generateur("ordre " + rubrique)), n = ordre.length;
+    return Array.from({length: combien}, (_, k) => ordre[(((jour - 1) * combien + k) % n + n) % n]);
+}
+function tirage(jour) {
+    const rnd = generateur("jour " + jour);
+    let questions, essais = 0;
+    do questions = melanger(PROGRAMME.flatMap(([r, n]) => piocher(r, jour, n)), rnd);
+    while (++essais < 500 && questions.some((q, i) => i && q.theme === questions[i - 1].theme));
+    const jeux = [...melanger(PERCEPTION, rnd).map(jeu => ({type: "jeu", jeu, corse: false})), ...melanger(PERCEPTION, rnd).map(jeu => ({type: "jeu", jeu, corse: true}))];
+    // Un jeu, une question, un jeu, une question… et le Motus pour finir
+    const liste = [];
+    for (let i = 0; i < EPREUVES_PAR_JOUR - 1; i++) liste.push(i % 2 ? questions.shift() : jeux.shift());
+    return [...liste, piocher("motus", jour, 1)[0]];
+}
+const cleDe = e => e.type === "jeu" ? e.jeu + (e.corse ? "+" : "") : e.id;
+const couleurDe = e => e.type === "jeu" ? JEUX[e.jeu].couleur : COULEURS[e.theme] || "#d4d4d4";
+const nomDe = e => e.type === "jeu" ? JEUX[e.jeu].nom : e.theme;
+
+function numeroDuJour() {  // la date à Paris, pour que tout le monde change de défi au même moment
+    const [a, m, j] = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date()).split("-").map(Number);
+    return Math.round((Date.UTC(a, m - 1, j) - PREMIER_JOUR) / 864e5) + 1;
+}
+
+// ---------- Sauvegarde dans le navigateur ----------
+const secours = new Map();
+const stock = {
+    lire(cle) { try { const v = localStorage.getItem(cle); return JSON.parse(v ?? secours.get(cle) ?? "null"); } catch (e) { return JSON.parse(secours.get(cle) ?? "null"); } },
+    ecrire(cle, v) { secours.set(cle, JSON.stringify(v)); try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) { /* stockage indisponible : on garde en mémoire */ } },
+    cles() { const c = new Set(secours.keys()); try { for (let i = 0; i < localStorage.length; i++) c.add(localStorage.key(i)); } catch (e) { /* idem */ } return [...c]; },
+};
+// « defi20 » : les parties de l'ancien format à 30 épreuves ne se mélangent pas à celles-ci
+const cleJour = jour => `defi20-${jour}`, cleJoueur = (jour, nom) => `${cleJour(jour)}-joueur-${nom.toLowerCase()}`;
+const finie = p => p.res.length === EPREUVES_PAR_JOUR;
+const pointsDe = p => p.res.reduce((s, r) => s + r.p, 0);
+
+// ---------- Réponses écrites : mêmes règles que serie_cash.py ----------
+const BLABLA = /^((c est|cest|ce serait|je (pense|crois|dirais|dis)( que)?( c est)?|il s agit d[eu]?|la reponse est|reponse) )+/;
+const ARTICLES = new Set("le la les l un une des du de d the el los las".split(" "));
+function cle(t) {
+    t = String(t).replace(/[œŒ]/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[^\x00-\x7f]/g, "").toLowerCase();
+    t = t.replace(/[^a-z0-9]+/g, " ").trim().replace(BLABLA, "");
+    const mots = t.split(" ").filter(Boolean);
+    while (mots.length > 1 && ARTICLES.has(mots[0])) mots.shift();
+    return mots.join("");
+}
+const REMPLACEMENTS = [["ph", "f"], ["ch", "§"], ["sh", "§"], ["th", "t"], ["qu", "k"], ["ck", "k"], ["cc", "k"], ["eau", "o"], ["au", "o"], ["ai", "e"], ["ei", "e"], ["er", "e"], ["ez", "e"], ["et", "e"],
+    ["em", "an"], ["en", "an"], ["am", "an"], ["y", "i"], ["w", "v"], ["z", "s"], ["h", ""]];
+function phonetique(t) {
+    t = cle(t).replace(/c(?=[aou])/g, "k").replace(/c(?=[eiy])/g, "s").replace(/g(?=[ei])/g, "j");
+    for (const [a, b] of REMPLACEMENTS) t = t.replaceAll(a, b);
+    return t.replace(/(.)\1+/g, "$1").replace(/(?<=.)[estxd]+$/, "");
+}
+function distance(a, b) {
+    const d = Array.from({length: a.length + 1}, (_, i) => Array.from({length: b.length + 1}, (_, j) => i ? (j ? 0 : i) : j));
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] !== b[j - 1]));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+}
+const fautes = n => n <= 4 ? 0 : n <= 7 ? 1 : n <= 12 ? 2 : 3;
+function comparer(saisie, attendu) {
+    const a = cle(saisie), b = cle(attendu), pa = phonetique(saisie), pb = phonetique(attendu);
+    if (!a || !b) return "faux";
+    if (a === b || pa === pb) return "juste";
+    const e = distance(a, b), ep = distance(pa, pb), proche = Math.min(e, ep);
+    if (e <= fautes(b.length) || ep <= fautes(pb.length) - 1) return "juste";
+    return b.length >= 5 && proche <= fautes(b.length) + 1 && proche <= Math.floor(b.length / 3) ? "presque" : "faux";
+}
+function juger(q, saisie) {
+    if (q.type === "nombre") {
+        const t = String(saisie).replace(/\s/g, "").replace(",", ".");
+        if (!/^[-+]?\d+(\.\d+)?$/.test(t)) return "faux";
+        const e = Math.abs(Number(t) - q.reponse), tol = q.tolerance || 0;
+        return e <= tol ? "juste" : tol && e <= 2 * tol ? "presque" : "faux";
+    }
+    if ((q.refus || []).some(r => cle(r) === cle(saisie))) return "faux";
+    const v = [q.reponse, ...(q.variantes || [])].map(r => comparer(saisie, r));
+    return v.includes("juste") ? "juste" : v.includes("presque") ? "presque" : "faux";
+}
+const montrer = (v, q) => typeof v !== "number" ? String(v) : (q.unite ? v.toLocaleString("fr-FR") + " " + q.unite : String(v));
+const avecInfo = q => montrer(q.reponse, q) + (q.info ? ` (${q.info.replace(/^\(|\)$/g, "")})` : "");
+
+// ---------- Cartes ----------
+const SVG = "http://www.w3.org/2000/svg", rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function svg(tag, attrs) { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
+const projeter = (c, lat, lon) => {
+    const [x, y] = c.projection === "mercator" ? [rad(lon), -Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2))] : [rad(lon) * Math.cos(c.lat0), -rad(lat)];
+    return [(x - c.x0) * c.echelle + c.marge, (y - c.y_haut) * c.echelle + c.marge];
+};
+const inverser = (c, x, y) => {
+    const bx = (x - c.marge) / c.echelle + c.x0, by = (y - c.marge) / c.echelle + c.y_haut;
+    return c.projection === "mercator" ? [deg(2 * Math.atan(Math.exp(-by)) - Math.PI / 2), deg(bx)] : [deg(-by), deg(bx / Math.cos(c.lat0))];
+};
+function km([la1, lo1], [la2, lo2]) {
+    const a = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+// Distance entre le point touché et la cible, et le point de la cible le plus proche (en coordonnées du dessin)
+function mesurer(c, cible, p) {
+    const ici = inverser(c, ...p);
+    if (!cible.pays) return {d: km(ici, [cible.lat, cible.lon]), but: projeter(c, cible.lat, cible.lon)};
+    const anneaux = c.traces[cible.pays].split("Z").filter(Boolean).map(a => a.slice(1).split("L").map(s => s.split(",").map(Number)));
+    let dedans = false, d = Infinity, but = p;
+    for (const a of anneaux) a.forEach((s, i) => {
+        const t = a[(i + 1) % a.length], e = km(ici, inverser(c, ...s));
+        if ((s[1] > p[1]) !== (t[1] > p[1]) && p[0] < (t[0] - s[0]) * (p[1] - s[1]) / (t[1] - s[1]) + s[0]) dedans = !dedans;
+        if (e < d) { d = e; but = s; }
+    });
+    return dedans ? {d: 0, but: p} : {d, but};
+}
+
+// ---------- Les épreuves ----------
+// Chaque fonction affiche l'épreuve, puis appelle fin(points sur 100, ta réponse, bonne réponse, petite phrase).
+// « cours » est gardé en cas de rechargement de la page : il empêche de rejouer un essai déjà vu.
+const bouton = (texte, onclick, cl = "noir") => el("button", {type: "button", class: cl, onclick}, texte);
+const EPREUVES = {
+    jeu(m, e, cours, fin) {
+        const jeu = JEUX[e.jeu];
+        $("titre").textContent = jeu.nom; dire(jeu.aide(e.corse)); $("scene").hidden = false; effacer();
+        const lancer = () => {
+            commandes(); effacer();
+            // Page rechargée en plein jeu : nouveau tirage, pour ne pas rejouer ce qu'on a déjà vu
+            alea = generateur(`${partie.jour} ${cleDe(e)} ${cours.vus || 0}`);
+            if (memoire) { cours.vus = (cours.vus || 0) + 1; garder(); }
+            jeu.jouer(m, e.corse, (erreur, tolerance, phrase) => { m.finie = true; dire(phrase); const n = note(erreur, tolerance); fin(n, phrase, "", mention(n)); });
+            alea = Math.random;
+        };
+        const memoire = ["compte", "trajectoire"].includes(e.jeu);  // ceux qui montrent quelque chose une seule fois
+        if (memoire) { texte("Prêt ?", L / 2, H / 2, 32); commandes(bouton("C'est parti", lancer)); } else lancer();
+    },
+
+    cash(m, q, cours, fin) {
+        const points = q.carre_direct ? 100 : cours.mode === "duo" ? 25 : 50, rnd = generateur(partie.jour + " choix " + q.id);
+        const terminer = (juste, mienne, gain, phrase) => { m.finie = true; fin(juste ? gain : 0, mienne, avecInfo(q), phrase); };
+        if (q.carre_direct || cours.mode) {
+            const ordre = melanger([q.reponse, ...q.pieges], rnd).filter(o => cours.mode !== "duo" || o === q.reponse || o === q.pieges[0]);
+            $("zone").replaceChildren();
+            commandes(...ordre.map(o => bouton(montrer(o, q), ev => {
+                if (m.finie) return;
+                for (const b of ev.currentTarget.parentNode.querySelectorAll(".option")) { if (b.textContent === montrer(q.reponse, q)) b.classList.add("bonne"); b.disabled = true; }
+                if (o !== q.reponse) ev.currentTarget.classList.add("ratee");
+                $("zone").replaceChildren(...$("commandes").querySelectorAll(".option")); $("zone").className = "choix";
+                terminer(o === q.reponse, montrer(o, q), points, o === q.reponse ? "Bien vu !" : "Raté.");
+            }, "option")), ...(cours.mode === "carre" ? [bouton("Enlever deux réponses (25 pts)", () => { cours.mode = "duo"; garder(); EPREUVES.cash(m, q, cours, fin); }, "pale")] : []));
+            return;
+        }
+        const champ = el("input", {id: "reponse", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Ta réponse", placeholder: "Ta réponse", ...(q.type === "nombre" ? {inputmode: "decimal"} : {})});
+        const valider = ev => {
+            ev.preventDefault();
+            const s = champ.value.trim();
+            if (!s || m.finie) return;
+            const v = juger(q, s);
+            if (v === "presque" && !cours.presque) { cours.presque = true; garder(); dire("Presque ! Tu as droit à un deuxième essai."); champ.select(); return; }
+            const correcte = q.type === "cash" && v === "juste" && ![q.reponse, ...(q.variantes || [])].some(r => cle(r) === cle(s));
+            terminer(v === "juste", s, 100, v !== "juste" ? "Raté." : correcte ? "Juste ! Regarde quand même l'orthographe." : "Juste, sans aide !");
+        };
+        const aide = mode => () => { cours.mode = mode; garder(); dire(""); EPREUVES.cash(m, q, cours, fin); };
+        if (cours.presque) dire("Presque ! Tu as droit à un deuxième essai.");
+        commandes(el("form", {class: "nombre", onsubmit: valider}, champ, el("button", {class: "noir"}, "OK")),
+            el("div", {class: "cote"}, bouton("4 choix (50 pts)", aide("carre"), "pale"), bouton("2 choix (25 pts)", aide("duo"), "pale")),
+            bouton("Je passe", () => { if (!m.finie) terminer(false, "Pas de réponse", 0, "Passé."); }, "pale"));
+        champ.focus({preventScroll: true});
+    },
+
+    curseur(m, q, cours, fin) {
+        const c = el("input", {type: "range", id: "curseur", min: q.min, max: q.max, step: q.pas, "aria-label": "Ta réponse"}), releve = el("div", {class: "releve"});
+        c.value = Math.round((q.min + q.max) / 2 / q.pas) * q.pas;
+        const maj = () => releve.replaceChildren(q.unite ? Number(c.value).toLocaleString("fr-FR") : c.value, ...(q.unite ? [el("small", {}, " " + q.unite)] : []));
+        const pas = s => bouton(s > 0 ? "+" : "−", () => { c.value = Number(c.value) + s * q.pas; maj(); }, "");
+        c.addEventListener("input", maj); maj();
+        const moins = pas(-1), plus = pas(1); moins.setAttribute("aria-label", "Moins"); plus.setAttribute("aria-label", "Plus");
+        $("zone").replaceChildren(releve);
+        commandes(el("div", {class: "pas"}, moins, c, plus), bouton("Valider", () => {
+            if (m.finie) return;
+            m.finie = true;
+            const v = Number(c.value), e = Math.abs(v - q.reponse), n = note(e, q.tolerance);
+            fin(n, montrer(v, q), avecInfo(q), e === 0 ? "Pile dessus !" : n >= 80 ? "Tout près !" : n >= 40 ? "Pas loin." : "Loin du compte.");
+        }));
+    },
+
+    carte(m, q, cours, fin) {
+        const c = CARTES[q.carte], pays = q.cible.pays, dessin = svg("svg", {class: "carte" + (pays ? " pays" : ""), role: "img", "aria-label": "Carte du monde"});
+        const traces = Object.entries(c.traces).map(([code, d]) => { const p = svg("path", {d}); if (code === pays) p.cible = true; dessin.append(p); return p; });
+        const dessus = svg("g", {"pointer-events": "none"}), zoomMax = 14; dessin.append(dessus);
+        let vue = [0, 0, c.largeur, c.hauteur], point = null;
+        const rayon = () => 7 * vue[2] / (dessin.clientWidth || 400);
+        const poser = () => dessus.replaceChildren(...(point ? [svg("circle", {cx: point[0], cy: point[1], r: rayon(), fill: "#dc2626", stroke: "#fff", "stroke-width": rayon() / 4})] : []));
+        // Montre la zone de largeur l dont le coin est (x, y), sans sortir de la carte
+        const cadrer = (x, y, l) => {
+            l = borner(l, c.largeur / zoomMax, c.largeur);
+            const h = l * c.hauteur / c.largeur;
+            vue = [borner(x, 0, c.largeur - l), borner(y, 0, c.hauteur - h), l, h];
+            dessin.setAttribute("viewBox", vue.join(" ")); dessin.classList.toggle("proche", l < c.largeur * 0.999); poser();
+        };
+        const surCarte = (x, y) => { const r = dessin.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; };
+        // Amène le point p de la carte sous la position (fx, fy) de l'écran, avec une largeur visible l
+        const amener = (p, [fx, fy], l) => { l = borner(l, c.largeur / zoomMax, c.largeur); cadrer(p[0] - fx * l, p[1] - fy * l * c.hauteur / c.largeur, l); };
+        const lire = ([fx, fy]) => [vue[0] + fx * vue[2], vue[1] + fy * vue[3]];
+
+        dessin.addEventListener("wheel", ev => {
+            if (m.finie || ev.deltaY > 0 && vue[2] >= c.largeur) return;  // déjà dézoomé à fond : la page défile
+            ev.preventDefault();
+            const f = surCarte(ev.clientX, ev.clientY), cran = ev.deltaY * (ev.deltaMode === 1 ? 33 : 1);
+            amener(lire(f), f, vue[2] * Math.exp(borner(cran, -150, 150) * 0.0022));
+        }, {passive: false});
+
+        // Un doigt ou la souris déplace la carte, deux doigts zooment ; un simple appui place le point
+        const doigts = new Map();
+        let prise = null, bouge = false;
+        const geste = () => { const l = [...doigts.values()], a = l[0], b = l[1] || a; return {centre: surCarte((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ecart: Math.hypot(a[0] - b[0], a[1] - b[1])}; };
+        const saisir = () => { const g = geste(); prise = {point: lire(g.centre), ecart: g.ecart, largeur: vue[2], depart: [...doigts.values()][0]}; };
+        dessin.addEventListener("pointerdown", ev => { if (!doigts.size) bouge = false; doigts.set(ev.pointerId, [ev.clientX, ev.clientY]); saisir(); });
+        m.ecouter("pointermove", ev => {
+            if (!doigts.has(ev.pointerId) || m.finie) return;
+            doigts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+            const g = geste();
+            if (doigts.size === 1 && !bouge && Math.hypot(ev.clientX - prise.depart[0], ev.clientY - prise.depart[1]) < 6) return;
+            bouge = true; dessin.classList.add("glisse");
+            amener(prise.point, g.centre, doigts.size > 1 && prise.ecart ? prise.largeur * prise.ecart / g.ecart : vue[2]);
+        }, window);
+        const lever = ev => { if (doigts.delete(ev.pointerId)) { if (doigts.size) saisir(); else dessin.classList.remove("glisse"); } };
+        m.ecouter("pointerup", lever, window); m.ecouter("pointercancel", lever, window);
+        dessin.addEventListener("click", ev => {
+            if (m.finie || bouge) return;
+            point = lire(surCarte(ev.clientX, ev.clientY)); valider.disabled = false; poser();
+            if (pays) traces.forEach(t => t.classList.toggle("choisi", t === ev.target));
+        });
+
+        const valider = bouton("Valider", () => {
+            if (!point || m.finie) return;
+            m.finie = true; dessin.classList.add("finie");
+            // 100 points dans le pays, ou à moins de « rayon_km » du lieu ; ensuite la note baisse avec la distance
+            const {d, but} = mesurer(c, q.cible, point), trop = Math.max(0, d - (q.rayon_km || 0)), n = Math.round(100 * Math.exp(-trop / q.echelle_km));
+            dire("En rouge, ton point. En vert, la réponse.");
+            traces.forEach(t => { t.classList.remove("choisi"); if (t.cible) t.classList.add("cible"); });
+            const ecart = Math.max(Math.abs(but[0] - point[0]) / c.largeur, Math.abs(but[1] - point[1]) / c.hauteur, 0.05), l = c.largeur / borner(0.5 / ecart, 1, 3);
+            amener([(but[0] + point[0]) / 2, (but[1] + point[1]) / 2], [0.5, 0.5], l);
+            if (d > 0) dessus.prepend(svg("line", {x1: point[0], y1: point[1], x2: but[0], y2: but[1]}));
+            if (!pays) dessus.append(svg("circle", {cx: but[0], cy: but[1], r: rayon(), fill: "#16a34a", stroke: "#fff", "stroke-width": rayon() / 4}));
+            const loin = `${Math.round(d).toLocaleString("fr-FR")} km`;
+            fin(n, d === 0 ? "En plein dedans" : `À ${loin}`, q.cible.nom, d === 0 ? "En plein dedans !" : trop ? `Tu es à ${loin}.` : `Bien placé, à ${loin} près !`);
+        });
+        valider.disabled = true;
+        $("zone").replaceChildren(dessin); cadrer(0, 0, c.largeur);
+        dire(matchMedia("(hover: hover)").matches ? "Clique sur la carte. Molette pour zoomer, glisse pour te déplacer." : "Touche la carte. Écarte deux doigts pour zoomer, glisse pour te déplacer.");
+        commandes(valider);
+    },
+
+    motus(m, q, cours, fin) {
+        const mot = q.reponse, n = mot.length, essais = cours.essais = cours.essais || [];
+        let saisie = mot[0];
+        $("titre").textContent = "Le Motus du jour"; dire(`Un mot de ${n} lettres, en 6 essais. Rouge : bien placée. Jaune : mal placée.`);
+        const grille = el("div", {class: "motus"}), touches = {}, etat = {};
+        const taper = t => {
+            if (m.finie) return;
+            if (t === "OK") return valider();
+            if (t === "EFF") saisie = saisie.length > 1 ? saisie.slice(0, -1) : saisie;
+            // Retaper la première lettre, déjà donnée, ne compte pas
+            else if (saisie.length < n && !(saisie.length === 1 && t === mot[0] && !confirme)) saisie += t;
+            else if (saisie.length === 1) confirme = true;
+            dessiner();
+        };
+        let confirme = false;
+        const dessiner = () => {
+            grille.replaceChildren(...Array.from({length: 6}, (_, i) => {
+                const s = essais[i], c = s && couleursMotus(s, mot), ligne = s || (i === essais.length && !m.finie ? saisie : "");
+                return el("div", {}, ...Array.from({length: n}, (_, k) => el("i", c ? {class: c[k]} : {}, ligne[k] || "")));
+            }));
+            for (const s of essais) couleursMotus(s, mot).forEach((c, k) => { const r = {absente: 1, mal: 2, bien: 3}; if ((r[etat[s[k]]] || 0) < r[c]) etat[s[k]] = c; });
+            for (const [l, t] of Object.entries(touches)) t.className = etat[l] || "";
+        };
+        const terminer = () => {
+            const trouve = essais.at(-1) === mot; m.finie = true; dessiner(); dire("");
+            fin(trouve ? [100, 100, 90, 75, 60, 45][essais.length - 1] : 0, trouve ? `Trouvé en ${essais.length}` : "Pas trouvé", mot, trouve ? "Motus !" : "Ce sera pour demain.");
+        };
+        const valider = () => {
+            if (saisie.length < n) return dire(`Il faut ${n} lettres.`);
+            if (!MOTS.has(saisie) && saisie !== mot) return dire(`${saisie} n'est pas dans le dictionnaire. Essaie un autre mot.`);
+            essais.push(saisie); saisie = mot[0]; confirme = false; garder(); dire(`Essai ${Math.min(6, essais.length + 1)} sur 6.`);
+            if (essais.at(-1) === mot || essais.length === 6) terminer(); else dessiner();
+        };
+        const clavier = el("div", {class: "clavier"}, ...["AZERTYUIOP", "QSDFGHJKLM"].map(l => el("div", {}, ...[...l].map(t => touches[t] = bouton(t, () => taper(t), "")))),
+            el("div", {}, Object.assign(bouton("⌫", () => taper("EFF"), "large"), {ariaLabel: "Effacer"}), ...[..."WXCVBN"].map(t => touches[t] = bouton(t, () => taper(t), "")), bouton("OK", () => taper("OK"), "large")));
+        m.ecouter("keydown", ev => {
+            if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+            if (ev.key === "Enter") { ev.preventDefault(); if (!ev.repeat) taper("OK"); } else if (ev.key === "Backspace") taper("EFF"); else if (/^[a-z]$/i.test(ev.key)) taper(ev.key.toUpperCase());
+        }, document);
+        $("zone").replaceChildren(grille); commandes(clavier); dessiner();
+        if (essais.length && (essais.at(-1) === mot || essais.length === 6)) terminer();
+    },
+};
+EPREUVES.nombre = EPREUVES.cash;
+function couleursMotus(essai, mot) {
+    const c = [...essai].map((l, i) => l === mot[i] ? "bien" : "absente"), reste = [...mot].filter((l, i) => essai[i] !== l);
+    [...essai].forEach((l, i) => { const k = reste.indexOf(l); if (c[i] !== "bien" && k >= 0) { c[i] = "mal"; reste.splice(k, 1); } });
+    return c;
+}
+
+// ---------- Déroulé ----------
+let partie = null, epreuves = [];
+const garder = () => { if (!partie.libre) stock.ecrire(cleJoueur(partie.jour, partie.nom), partie); };
+function afficher(ecran) { for (const e of ["accueil", "partie", "bilan"]) $(e).hidden = e !== ecran; window.scrollTo(0, 0); }
+
+function ouvrir(jour, nom, libre = false) {
+    epreuves = tirage(jour);
+    const cles = epreuves.map(cleDe), gardee = libre ? null : stock.lire(cleJoueur(jour, nom));
+    // Une partie finie reste acquise ; une partie en cours dont le tirage a changé (questions ajoutées) recommence
+    if (gardee && (finie(gardee) || String(gardee.cles) === String(cles))) partie = gardee;
+    else partie = {jour, nom, libre, cles, res: [], cours: {}};
+    reveillerSon();
+    if (finie(partie)) bilan(); else preparer();
+}
+
+function preparer() {
+    const i = partie.res.length, e = epreuves[i], m = nouvelleManche(), debut = performance.now(), derniere = i === EPREUVES_PAR_JOUR - 1;
+    document.querySelector("#confettis")?.remove();  // ils cacheraient la question suivante
+    $("partie").style.setProperty("--c", couleurDe(e));
+    $("avancee").textContent = `${i + 1} / ${EPREUVES_PAR_JOUR}, ${nomDe(e)}`;
+    $("avance").replaceChildren(...epreuves.map((_, k) => el("i", {class: k < i ? "fait" : k === i ? "ici" : ""})));
+    $("titre").textContent = e.texte || ""; dire(""); $("scene").hidden = true; $("zone").replaceChildren(); $("zone").className = ""; commandes();
+    afficher("partie");
+    EPREUVES[e.type](m, e, partie.cours, (points, mienne, bonne, phrase) => {
+        // Au-delà de 3 minutes, le joueur est sans doute parti faire autre chose
+        partie.res.push({p: points, r: mienne, b: bonne, t: Math.min(180, Math.round((performance.now() - debut) / 1000))}); partie.cours = {}; garder();
+        const gros = el("b", {}, "0"), suite = bouton(derniere ? "Voir mon score" : "Suivant", () => derniere ? bilan() : preparer());
+        suite.id = "suite";
+        commandes(el("div", {class: "verdict"}, gros, el("div", {}, el("p", {}, phrase), ...(bonne && points < 100 || e.info ? [el("p", {style: "font-weight:400"}, "Réponse : " + bonne)] : []))), suite);
+        if (calme) gros.textContent = points; else m.animer(t => { gros.textContent = Math.round(points * Math.min(1, t / 0.5)); return t < 0.5; });
+        if (points >= 90 && (e.type === "jeu" || e.type === "motus")) { [523, 659, 784, 1047].forEach((f, k) => bip(f, k * 0.1, 0.18)); confettis(); } else bip(points >= 50 ? 523 : 196, 0, 0.25);
+        m.plusTard(() => suite.focus({preventScroll: true}), 150);  // sinon la touche Entrée qui vient de valider passerait aussitôt à la suite
+        suite.scrollIntoView({block: "nearest"});
+    });
+}
+
+// ---------- Bilan et comparaison ----------
+const carre = p => p >= 80 ? "🟩" : p >= 50 ? "🟨" : p > 0 ? "🟧" : "⬛";
+const duree = p => { const s = p.res.reduce((t, r) => t + r.t, 0); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`; };
+function lien() {
+    if (location.pathname !== "/jour") return LIEN_HORS_SITE;
+    return /^(localhost|127\.|\[::1\])/.test(location.hostname) ? "" : location.origin + "/jour";  // une adresse locale ne marche que sur ce PC
+}
+function resume(p) {
+    const c = p.res.map(r => carre(r.p)), motus = p.res.at(-1);
+    return [`Défi du jour n° ${p.jour}`, `${p.nom} : ${pointsDe(p)} / ${MAXI} en ${duree(p)}`, ...[0, 10].map(k => c.slice(k, k + 10).join("")), `Motus : ${motus.r.toLowerCase()}`, lien()].filter(Boolean).join("\n");
+}
+const commentaire = p => p >= 1750 ? "Monstrueux. Personne ne va te croire." : p >= 1400 ? "Énorme score !" : p >= 1050 ? "Très solide." : p >= 750 ? "Pas mal du tout." : p >= 400 ? "Il y a de quoi faire mieux demain." : "On va dire que c'était l'échauffement.";
+
+function classement(jour, moi) {
+    const joueurs = stock.cles().filter(c => c.startsWith(`${cleJour(jour)}-joueur-`)).map(stock.lire).filter(p => p && finie(p)).map(p => ({nom: p.nom, points: pointsDe(p)}));
+    for (const [nom, points] of Object.entries(stock.lire(cleJour(jour) + "-recus") || {})) if (!joueurs.some(j => j.nom.toLowerCase() === nom.toLowerCase())) joueurs.push({nom, points});
+    joueurs.sort((a, b) => b.points - a.points);
+    if (!joueurs.length) return [];
+    return [el("h3", {}, "Classement du jour"), ...joueurs.map(j => el("div", {class: "rang" + (j.nom === moi ? " moi" : "")},
+        el("span", {}, String(1 + joueurs.filter(k => k.points > j.points).length)), el("span", {}, j.nom), el("span", {}, String(j.points))))];
+}
+const grille = notes => epreuves.map((e, i) => {
+    const c = el("i", {style: `--c:${couleurDe(e)}`});
+    if (notes) c.textContent = notes[i].p; else if (e.type === "jeu") c.innerHTML = `<svg viewBox="0 0 100 100">${JEUX[e.jeu].icone}</svg>`;
+    return c;
+});
+
+function bilan() {
+    const p = partie, points = pointsDe(p);
+    if (manche) manche.arret.abort();
+    $("bilan-titre").textContent = p.libre ? "Entraînement terminé" : `Défi du jour n° ${p.jour}, ${p.nom}`;
+    $("total").replaceChildren(String(points), el("small", {}, ` / ${MAXI}`));
+    $("bilan-phrase").textContent = `${commentaire(points)} Terminé en ${duree(p)}.`;
+    $("copier").textContent = "Copier mon résultat"; $("copier").hidden = $("recu").hidden = !!p.libre;
+    $("retour-recu").textContent = "";
+    // Partie d'un tirage remplacé depuis : on garde le score, sans l'associer à d'autres questions
+    const memes = String(p.cles) === String(epreuves.map(cleDe));
+    $("grille-bilan").hidden = !memes;
+    if (memes) $("grille-bilan").replaceChildren(...grille(p.res));
+    $("fiches").replaceChildren(...p.res.map((r, i) => el("div", {class: "fiche"}, el("b", {}, String(r.p)),
+        el("div", {}, ...(memes ? [el("p", {style: "font-weight:700"}, epreuves[i].texte || nomDe(epreuves[i]))] : []), el("p", {class: "doux"}, r.r + (r.b && r.p < 100 ? `. Réponse : ${r.b}` : ""))))));
+    $("classement-bilan").replaceChildren(...(p.libre ? [] : classement(p.jour, p.nom)));
+    $("prochain").textContent = p.libre ? "L'entraînement ne compte pas dans le classement." : attente();
+    afficher("bilan"); if (!p.libre && points >= 1050) confettis();
+}
+function attente() {
+    const [h, m] = new Intl.DateTimeFormat("fr-FR", {timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).format(new Date()).split(":").map(Number), reste = 1440 - h * 60 - m;
+    return `Prochain défi dans ${reste >= 60 ? Math.floor(reste / 60) + " h " : ""}${reste % 60} min, à minuit (heure de Paris).`;
+}
+
+// ---------- Accueil ----------
+function accueil() {
+    if (manche) manche.arret.abort();
+    const jour = numeroDuJour(), nom = stock.lire("jour-pseudo") || "";
+    epreuves = tirage(jour);
+    $("date").textContent = `N° ${jour}, ${new Intl.DateTimeFormat("fr-FR", {timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long"}).format(new Date())}`;
+    $("grille-accueil").replaceChildren(...grille(null));
+    $("pseudo").value = nom; libelle();
+    $("classement-accueil").replaceChildren(...classement(jour, nom));
+    afficher("accueil");
+}
+const nomSaisi = () => $("pseudo").value.replace(/\s+/g, " ").trim();
+function libelle() {
+    const p = nomSaisi() && stock.lire(cleJoueur(numeroDuJour(), nomSaisi()));
+    $("commencer").textContent = !p || !p.res.length ? "Commencer" : finie(p) ? "Voir mon score" : `Reprendre à l'épreuve ${p.res.length + 1}`;
+}
+$("pseudo").addEventListener("input", libelle);
+$("depart").addEventListener("submit", ev => {
+    ev.preventDefault();
+    if (!BANQUE || !nomSaisi()) return;
+    stock.ecrire("jour-pseudo", nomSaisi()); ouvrir(numeroDuJour(), nomSaisi());
+});
+$("quitter").addEventListener("click", accueil);
+$("autre").addEventListener("click", () => { accueil(); $("pseudo").value = ""; libelle(); $("pseudo").focus(); });
+$("entrainement").addEventListener("click", () => ouvrir(1000 + Math.floor(Math.random() * 1e5), "", true));
+$("copier").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(resume(partie)); $("copier").textContent = "Copié, envoie-le !"; }
+    catch (e) { $("texte-recu").value = resume(partie); $("texte-recu").select(); $("retour-recu").textContent = "Copie automatique impossible ici : copie ce texte à la main."; }
+});
+$("recu").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const t = $("texte-recu").value.match(/n°\s*(\d+)\s+(.{1,20}?) : (\d{1,4}) \/ 2000/), dit = m => { $("retour-recu").textContent = m; };
+    if (!t || Number(t[3]) > MAXI) return dit("Je ne reconnais pas ce texte. Colle le résultat en entier.");
+    if (Number(t[1]) !== partie.jour) return dit(`C'est le résultat du défi n° ${t[1]}, pas du n° ${partie.jour}.`);
+    if (stock.lire(cleJoueur(partie.jour, t[2]))) return dit(`${t[2]} joue déjà sur cet appareil.`);
+    stock.ecrire(cleJour(partie.jour) + "-recus", {...stock.lire(cleJour(partie.jour) + "-recus"), [t[2]]: Number(t[3])});
+    $("texte-recu").value = ""; dit(`${t[2]} est dans le classement.`);
+    $("classement-bilan").replaceChildren(...classement(partie.jour, partie.nom));
+});
+$("menu").hidden = location.pathname !== "/jour";
+
+const charger = async (f, forme) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r[forme](); };
+Promise.all([charger("jour-questions.json", "json"), charger("jour-cartes.json", "json"), charger("jour-mots.txt", "text")]).then(([b, c, m]) => {
+    BANQUE = b; CARTES = c; MOTS = new Set(m.split(/\s+/)); accueil();
+}).catch(() => { $("alerte").textContent = "Le défi n'a pas pu se charger. Vérifie ta connexion et recharge la page."; });
+</script>
+</body>
+</html>

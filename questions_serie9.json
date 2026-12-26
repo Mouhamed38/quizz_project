@@ -1,0 +1,253 @@
+[
+ {
+  "id": 801,
+  "type": "simon",
+  "theme": "Mémoire",
+  "texte": "Simon : regarde et écoute la suite de couleurs, puis rejoue-la. Elle s'allonge à chaque tour !",
+  "suite": [
+   "vert",
+   "jaune",
+   "jaune",
+   "vert",
+   "vert",
+   "vert",
+   "rouge",
+   "rouge",
+   "vert",
+   "rouge",
+   "jaune",
+   "rouge",
+   "bleu",
+   "vert"
+  ],
+  "objectif": 10
+ },
+ {
+  "id": 802,
+  "type": "paires",
+  "theme": "Mémoire",
+  "texte": "Paires : retrouve les 8 paires en retournant le moins de cartes possible",
+  "cartes": [
+   "🎸",
+   "🐶",
+   "🍩",
+   "🍕",
+   "🚀",
+   "🦄",
+   "⚽",
+   "🦄",
+   "🌵",
+   "🍕",
+   "🎸",
+   "🚀",
+   "⚽",
+   "🌵",
+   "🐶",
+   "🍩"
+  ],
+  "coups_parfaits": 12
+ },
+ {
+  "id": 803,
+  "type": "differences",
+  "theme": "Mémoire",
+  "texte": "Ce qui a changé : mémorise la pièce pendant 10 secondes, puis clique sur les 3 objets qui ont changé",
+  "avant": [
+   "🪑",
+   "🛏",
+   "🖼",
+   "🪴",
+   "⏰",
+   "📚",
+   "🧸",
+   "🎮",
+   "🍎",
+   "☕",
+   "🕯",
+   "🎩",
+   "💡",
+   "🧦",
+   "🎈",
+   "🔑",
+   "🧃",
+   "🎲",
+   "🪀",
+   "📻"
+  ],
+  "apres": [
+   "🪑",
+   "🛏",
+   "🖼",
+   "🌵",
+   "⏰",
+   "📚",
+   "🧸",
+   "🎮",
+   "🍎",
+   "☕",
+   "🔦",
+   "🎩",
+   "💡",
+   "🧦",
+   "🎈",
+   "🔑",
+   "🧃",
+   "🃏",
+   "🪀",
+   "📻"
+  ],
+  "nombre": 3,
+  "duree_s": 10
+ },
+ {
+  "id": 804,
+  "type": "chiffres",
+  "theme": "Mémoire",
+  "texte": "Suite de chiffres : un nombre s'affiche 3 secondes, réécris-le. Il s'allonge à chaque réussite !",
+  "nombres": [
+   "4729",
+   "61853",
+   "305962",
+   "8417236",
+   "52908173",
+   "736195042",
+   "4081627395"
+  ],
+  "duree_s": 3
+ },
+ {
+  "id": 805,
+  "type": "ou",
+  "theme": "Mémoire",
+  "texte": "Où était-il ? Mémorise la grille pendant 5 secondes, puis retrouve la place de chaque emoji",
+  "grille": [
+   "🍕",
+   "🐸",
+   "🚗",
+   "🎁",
+   "🌙",
+   "🍌",
+   "🐙",
+   "⚡",
+   "🎯"
+  ],
+  "questions": [
+   "🐙",
+   "🍕",
+   "⚡"
+  ],
+  "duree_s": 5
+ },
+ {
+  "id": 806,
+  "type": "relier",
+  "theme": "Dessin",
+  "texte": "Relier les points : des points s'allument un par un puis disparaissent. Clique ensuite à leur place, dans l'ordre",
+  "points": [
+   [
+    110,
+    320
+   ],
+   [
+    110,
+    180
+   ],
+   [
+    200,
+    90
+   ],
+   [
+    290,
+    180
+   ],
+   [
+    290,
+    320
+   ],
+   [
+    200,
+    250
+   ]
+  ],
+  "duree_point_ms": 1000
+ },
+ {
+  "id": 807,
+  "type": "recopier",
+  "theme": "Dessin",
+  "texte": "Recopier : une forme s'affiche 3 secondes. Redessine-la de mémoire, à la même taille et au même endroit",
+  "duree_s": 3,
+  "tolerance": 60
+ },
+ {
+  "id": 808,
+  "type": "formes",
+  "theme": "Dessin",
+  "texte": "À main levée : trace la ligne la plus droite possible, puis le carré le plus parfait possible"
+ },
+ {
+  "id": 809,
+  "type": "chemin",
+  "theme": "Dessin",
+  "texte": "Suivre le chemin : trace du départ 🟢 à l'arrivée 🏁 sans sortir de la route, le plus vite possible",
+  "route": [
+   [
+    30,
+    360
+   ],
+   [
+    30,
+    250
+   ],
+   [
+    130,
+    250
+   ],
+   [
+    130,
+    340
+   ],
+   [
+    250,
+    340
+   ],
+   [
+    250,
+    200
+   ],
+   [
+    90,
+    200
+   ],
+   [
+    90,
+    60
+   ],
+   [
+    220,
+    60
+   ],
+   [
+    220,
+    130
+   ],
+   [
+    370,
+    130
+   ],
+   [
+    370,
+    30
+   ]
+  ],
+  "largeur": 34,
+  "temps_ideal_s": 8
+ },
+ {
+  "id": 810,
+  "type": "france",
+  "theme": "Dessin",
+  "texte": "Dessine la France ! Trace son contour de mémoire, d'un seul trait. Je compare ensuite avec la vraie carte",
+  "tolerance": 60
+ }
+]

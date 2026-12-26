@@ -1,0 +1,159 @@
+[
+  {
+    "id": 1,
+    "type": "image",
+    "media": "image/degol.jpg",
+    "texte": "Quel est ce célèbre personnage historique ?",
+    "options": ["Pétain", "Hitler", "De Gaulle", "Charlie Chaplin"],
+    "reponse": "De Gaulle"
+  },
+  {
+    "id": 2,
+    "type": "image",
+    "media": "image/vangog.jpg",
+    "texte": "Quel est le prénom du peintre qui a peint ce tableau ?",
+    "options": ["Emile", "Rachid", "Leonardo", "Pablo", "Vincent"],
+    "reponse": "Vincent"
+  },
+  {
+    "id": 3,
+    "type": "image",
+    "media": "image/rdu.png",
+    "texte": "À quel pays appartient ce drapeau ?",
+    "options": ["Roumanie", "Pays-Bas", "Lituanie", "Hongrie"],
+    "reponse": "Roumanie"
+  },
+  {
+    "id": 4,
+    "type": "texte",
+    "texte": "Selon l'expression, quelle note de musique donne le ton ?",
+    "options": ["DO", "MI", "FA", "SOL", "LA", "SI"],
+    "reponse": "LA"
+  },
+  {
+    "id": 5,
+    "type": "audio",
+    "media": "audio/onepiece.mp3",
+    "texte": "Quel est cet instrument ?",
+    "options": ["Clarinette", "Flûte traversière", "Trompette", "Saxophone"],
+    "reponse": "Trompette"
+  },
+  {
+    "id": 6,
+    "type": "image",
+    "media": "image/flamby.jpg",
+    "texte": "Quel est le nom de ce duo ?",
+    "options": ["McFly et Carlito", "Le Palmashow", "Eric et Ramzy", "Michou et Inoxtag"],
+    "reponse": "Le Palmashow"
+  },
+  {
+    "id": 7,
+    "type": "image",
+    "media": "image/coren.jpg",
+    "texte": "De quelle langue s'agit-il ?",
+    "options": ["Coréen", "Japonais", "Mandarin", "Hindi"],
+    "reponse": "Coréen"
+  },
+  {
+    "id": 8,
+    "type": "image",
+    "media": "image/film.jpg",
+    "texte": "Quelle image est tirée du film Hunger Games ?",
+    "options": ["1", "2", "3", "4"],
+    "reponse": "4"
+  },
+  {
+    "id": 9,
+    "type": "image",
+    "media": "image/mylen.jpg",
+    "texte": "Qui est-elle ?",
+    "options": ["Eva Luna", "Mylène Farmer", "Céline Dion", "Fifi B."],
+    "reponse": "Mylène Farmer"
+  },
+  {
+    "id": 10,
+    "type": "image",
+    "media": "image/taj-mahal.jpg",
+    "texte": "Où se situe ce bâtiment un peu connu ?",
+    "options": ["Sri Lanka", "République démocratique du Congo", "Kazakhstan", "Inde"],
+    "reponse": "Inde"
+  },
+  {
+    "id": 11,
+    "type": "image",
+    "media": "image/starbuck.jpg",
+    "texte": "De quelle marque s'agit-il ?",
+    "options": ["La sirène enchantée", "Starbucks", "BNP Paribas", "Green Forest"],
+    "reponse": "Starbucks"
+  },
+  {
+    "id": 12,
+    "type": "image",
+    "media": "image/mongolie.jpg",
+    "texte": "Quel est ce pays ?",
+    "options": ["Turkménistan", "Mongolie", "Kazakhstan", "Inde"],
+    "reponse": "Mongolie"
+  },
+  {
+    "id": 13,
+    "type": "image",
+    "media": "image/dams.jpg",
+    "texte": "Qui est-ce ?",
+    "options": ["Fianso", "Niska", "Yannick Noah", "Damso"],
+    "reponse": "Damso"
+  },
+  {
+    "id": 14,
+    "type": "image",
+    "media": "image/deepfake.jpg",
+    "texte": "Quelle image n'a PAS été générée par l'IA ?",
+    "options": ["1", "2", "3", "4"],
+    "reponse": "3"
+  },
+  {
+    "id": 15,
+    "type": "image",
+    "media": "image/tatoo.jpg",
+    "texte": "Quel est cet animal ?",
+    "options": ["Tatou", "Tamanoir", "Sablette", "Tapir"],
+    "reponse": "Tatou"
+  },
+  {
+    "id": 16,
+    "type": "texte",
+    "texte": "Quelle est l'œuvre la plus connue de William Shakespeare ?",
+    "options": ["Les Quatre Saisons", "Les Misérables", "Roméo et Juliette", "Notre-Dame de Paris"],
+    "reponse": "Roméo et Juliette"
+  },
+  {
+    "id": 17,
+    "type": "image",
+    "media": "image/nico.jpg",
+    "texte": "Qui est-ce ?",
+    "options": ["Nicolas Cage", "Jack Nicholson", "Brad Pitt", "Matthew McConaughey"],
+    "reponse": "Nicolas Cage"
+  },
+  {
+    "id": 18,
+    "type": "audio",
+    "media": "audio/letitbe.mp3",
+    "texte": "Qui entendez-vous chanter ?",
+    "options": ["Paul McCartney", "Charles Aznavour", "Freddie Mercury", "John Lennon"],
+    "reponse": "Paul McCartney"
+  },
+  {
+    "id": 19,
+    "type": "texte",
+    "texte": "Bobby a 8 ans et il est deux fois plus âgé que sa sœur Bobette. Quand Bobby aura 20 ans, quel âge aura Bobette ?",
+    "options": ["10 ans", "17 ans", "16 ans", "12 ans"],
+    "reponse": "16 ans"
+  },
+  {
+    "id": 20,
+    "type": "image",
+    "media": "image/eau.png",
+    "texte": "Combien pèse 1 mètre cube d'eau ?",
+    "options": ["100 kg", "500 kg", "1000 kg", "5000 kg"],
+    "reponse": "1000 kg"
+  }
+]

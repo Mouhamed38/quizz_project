@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choisis ta série – Quiz de l’Axoulou</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #121212; color: white; margin: 0; padding: 30px 15px; text-align: center; }
+        h1 { color: #facc15; font-size: 30px; margin-bottom: 5px; }
+        .sous-titre { color: #bbb; font-size: 18px; margin-bottom: 30px; }
+        .series { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; max-width: 1500px; margin: 0 auto; }
+        .serie { background: #1e1e1e; border-radius: 15px; padding: 25px; width: 320px; box-shadow: 0 0 15px rgba(255,255,255,0.15);
+                 text-decoration: none; color: white; transition: transform .2s, box-shadow .2s; display: block; text-align: left; }
+        .serie:hover { transform: translateY(-5px); box-shadow: 0 0 25px rgba(250,204,21,0.5); }
+        .serie h2 { margin-top: 0; font-size: 24px; }
+        .serie .emoji { font-size: 50px; text-align: center; display: block; }
+        .serie ul { padding-left: 20px; color: #ddd; line-height: 1.6; }
+        .bouton { display: block; text-align: center; margin-top: 15px; padding: 12px; border-radius: 8px; font-weight: bold;
+                  font-size: 18px; background: #facc15; color: black; }
+        .serie.deux .bouton { background: linear-gradient(90deg, #22d3ee, #a855f7); color: white; }
+        .serie.trois .bouton { background: linear-gradient(90deg, #f97316, #ec4899); color: white; }
+        .serie.quatre .bouton { background: linear-gradient(90deg, #22c55e, #0ea5e9); color: white; }
+        .serie.cash .bouton { background: linear-gradient(90deg, #facc15, #f97316); color: black; }
+        .serie.cash { width: 300px; border-top: 4px solid #facc15; }
+        .serie.cash.grande { width: 520px; border-top: 4px solid #facc15; box-shadow: 0 0 25px rgba(250,204,21,0.35); }
+        .serie.faite { opacity: .75; }
+        h2.section { color: #facc15; margin: 50px 0 5px; font-size: 26px; }
+        .regle { color: #ddd; max-width: 760px; margin: 0 auto 25px; line-height: 1.6; font-size: 17px; }
+        .regle strong { color: #facc15; }
+        .badge { display: inline-block; background: #333; color: #facc15; padding: 3px 10px; border-radius: 20px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>Choisis ta série 🎯</h1>
+    <p class="sous-titre">Commence par la grande série : toutes les questions à la suite, tous les thèmes mélangés.</p>
+    <p class="regle">À chaque question : <strong>écris la réponse (Cash : 100 pts)</strong>, ou demande <strong>4 propositions (Carré : 50 pts)</strong>
+        ou <strong>2 propositions (Duo : 25 pts)</strong>. Pas besoin d’une orthographe parfaite.</p>
+    <div class="series">
+        <a class="serie cash grande{% if faites[10] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=10, id=id) }}">
+            <span class="emoji">🏆</span>
+            <h2>La grande série</h2>
+            <ul>
+                <li>{{ nb_grande_serie }} questions à la suite, tous thèmes mélangés</li>
+                <li>Géographie, sciences, histoire, mots, personnalités, sport, Harry Potter, One Piece, Disney, cinéma…</li>
+                <li>Cash, Carré ou Duo à chaque question</li>
+            </ul>
+            {% if faites[10] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la grande série</span>
+        </a>
+    </div>
+
+    <h2 class="section">🎯 Les séries séparées</h2>
+    <div class="series">
+        <a class="serie un{% if serie1_faite %} faite{% endif %}" href="{{ url_for('quizz', id=id) }}">
+            <span class="emoji">🧠</span>
+            <h2>Série 1 : le classique</h2>
+            <ul>
+                <li>20 questions à choix multiples</li>
+                <li>Images, sons, personnalités, drapeaux…</li>
+                <li>Notre modèle a déjà prédit ton score 🔮</li>
+            </ul>
+            {% if serie1_faite %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 1</span>
+        </a>
+        <a class="serie deux{% if serie2_faite %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=2, id=id) }}">
+            <span class="emoji">🗺️</span>
+            <h2>Série 2 : l’interactive</h2>
+            <ul>
+                <li>20 défis, aucun QCM</li>
+                <li>Cartes à cliquer, curseurs, classements, drapeau à colorier, mélodie à rejouer…</li>
+                <li>Chaque réponse vaut jusqu’à 100 points selon ta précision</li>
+            </ul>
+            {% if serie2_faite %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 2</span>
+        </a>
+        <a class="serie trois{% if serie3_faite %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=3, id=id) }}">
+            <span class="emoji">🎲</span>
+            <h2>Série 3 : les défis fous</h2>
+            <ul>
+                <li>20 nouveaux défis, encore d’autres mécaniques</li>
+                <li>Motus, juste prix, silhouettes de pays, horloge, rafales vrai/faux, réflexes, cercle parfait…</li>
+                <li>Mémoire, oreille, calcul mental : tout y passe</li>
+            </ul>
+            {% if serie3_faite %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 3</span>
+        </a>
+        <a class="serie quatre{% if serie4_faite %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=4, id=id) }}">
+            <span class="emoji">🧩</span>
+            <h2>Série 4 : les énigmes</h2>
+            <ul>
+                <li>20 énigmes où il faut bouger, cliquer, écouter</li>
+                <li>Éteindre un feu, ouvrir un cadenas, traverser la rivière, déplacer une allumette…</li>
+                <li>Tu peux réessayer, mais le premier essai rapporte le plus</li>
+            </ul>
+            {% if serie4_faite %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 4</span>
+        </a>
+    </div>
+
+    <h2 class="section">💰 Cash, Carré ou Duo ?</h2>
+    <p class="regle">Pour chaque question, tu peux <strong>écrire la réponse directement (Cash : 100 pts)</strong>,
+        ou demander <strong>4 propositions (Carré : 50 pts)</strong> ou <strong>2 propositions (Duo : 25 pts)</strong>.
+        Pas besoin d’une orthographe parfaite : si c’est presque ça, tu as droit à un deuxième essai.</p>
+    <div class="series">
+        <a class="serie cash{% if faites[5] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=5, id=id) }}">
+            <span class="emoji">🌍</span>
+            <h2>Série 5 : culture G sans filet</h2>
+            <ul>
+                <li>20 questions à réponse libre</li>
+                <li>Géographie, sciences, histoire</li>
+                <li>Capitales, planètes, rois et grandes dates</li>
+            </ul>
+            {% if faites[5] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 5</span>
+        </a>
+        <a class="serie cash{% if faites[6] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=6, id=id) }}">
+            <span class="emoji">📚</span>
+            <h2>Série 6 : les mots et les gens</h2>
+            <ul>
+                <li>20 questions à réponse libre</li>
+                <li>Vocabulaire, expressions, latin</li>
+                <li>Des « qui suis-je ? » sur des personnalités</li>
+            </ul>
+            {% if faites[6] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 6</span>
+        </a>
+        <a class="serie cash{% if faites[7] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=7, id=id) }}">
+            <span class="emoji">⚽</span>
+            <h2>Série 7 : sport</h2>
+            <ul>
+                <li>20 questions à réponse libre</li>
+                <li>Foot, rugby et UFC</li>
+                <li>Surnoms, finales et records</li>
+            </ul>
+            {% if faites[7] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 7</span>
+        </a>
+        <a class="serie cash{% if faites[8] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=8, id=id) }}">
+            <span class="emoji">🎬</span>
+            <h2>Série 8 : écrans et mangas</h2>
+            <ul>
+                <li>20 questions à réponse libre</li>
+                <li>Harry Potter, One Piece, L’Attaque des Titans</li>
+                <li>Disney et cinéma</li>
+            </ul>
+            {% if faites[8] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série 8</span>
+        </a>
+    </div>
+
+    <h2 class="section">🧪 Série test</h2>
+    <p class="regle">Dix jeux de mémoire et de dessin à essayer, pour choisir lesquels garder.</p>
+    <div class="series">
+        <a class="serie cash{% if faites[9] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=9, id=id) }}">
+            <span class="emoji">🧪</span>
+            <h2>Série 9 : test mémoire et dessin</h2>
+            <ul>
+                <li>Mémoire : Simon, paires, ce qui a changé, suite de chiffres, où était-il ?</li>
+                <li>Dessin : relier les points, recopier une forme, ligne et carré, suivre un chemin, dessiner la France</li>
+            </ul>
+            {% if faites[9] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
+            <span class="bouton">Jouer la série test</span>
+        </a>
+    </div>
+</body>
+</html>

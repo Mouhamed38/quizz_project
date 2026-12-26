@@ -1,0 +1,294 @@
+[
+ {
+  "id": 501,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Qu'est-ce qu'un pongiste ?",
+  "reponse": "Un joueur de ping-pong",
+  "pieges": [
+   "Un joueur de water-polo",
+   "Un ouvrier qui construit des ponts",
+   "Un pêcheur d'éponges"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 502,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Qu'est-ce qu'un palefrenier ?",
+  "reponse": "Une personne qui s'occupe des chevaux",
+  "pieges": [
+   "Un fabricant de pelles",
+   "Un gardien de phare",
+   "Un ouvrier qui récolte le sel"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 503,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Que signifie « pléthore » ?",
+  "reponse": "Une abondance excessive, une surabondance",
+  "pieges": [
+   "Un manque, une pénurie",
+   "Une très grande fatigue",
+   "Un mélange de couleurs vives"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 504,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Que veut dire « pusillanime » ?",
+  "reponse": "Qui manque d'audace et de courage",
+  "pieges": [
+   "Qui est généreux et pardonne facilement",
+   "Qui aime la bagarre",
+   "Qui est d'accord avec tout le monde"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 505,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Qu'est-ce qu'un philanthrope ?",
+  "reponse": "Une personne qui aide les autres sans rien attendre en retour",
+  "pieges": [
+   "Une personne qui collectionne les timbres",
+   "Une personne qui déteste le genre humain",
+   "Une personne qui étudie les origines de l'homme"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 506,
+  "type": "cash",
+  "theme": "Expressions",
+  "texte": "Complète l'expression : « mettre du beurre dans les… »",
+  "reponse": "Épinards",
+  "pieges": [
+   "Tartines",
+   "Pâtes",
+   "Carottes"
+  ],
+  "emoji": "🧈"
+ },
+ {
+  "id": 507,
+  "type": "cash",
+  "theme": "Expressions",
+  "texte": "Comment dit-on « l'erreur est humaine » en latin ?",
+  "reponse": "Errare humanum est",
+  "pieges": [
+   "Veni vidi vici",
+   "Carpe diem",
+   "Alea jacta est"
+  ],
+  "variantes": [
+   "Errare humanum"
+  ]
+ },
+ {
+  "id": 508,
+  "type": "cash",
+  "theme": "Grammaire",
+  "texte": "« Mais où est donc Ornicar ? » sert à retenir la liste des…",
+  "reponse": "Conjonctions de coordination",
+  "pieges": [
+   "Prépositions",
+   "Pronoms personnels",
+   "Adverbes"
+  ],
+  "variantes": [
+   "conjonctions",
+   "conjonction de coordination",
+   "les conjonctions de coordination"
+  ]
+ },
+ {
+  "id": 509,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Au théâtre, que sont les didascalies ?",
+  "reponse": "Les indications de mise en scène écrites par l'auteur",
+  "pieges": [
+   "Les longues répliques d'un seul personnage",
+   "Les paroles qu'un personnage dit pour lui seul",
+   "Les saluts des acteurs à la fin de la pièce"
+  ],
+  "emoji": "🎭",
+  "carre_direct": true
+ },
+ {
+  "id": 510,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Qu'est-ce qu'un journal hebdomadaire ?",
+  "reponse": "Un journal qui paraît chaque semaine",
+  "pieges": [
+   "Un journal qui paraît chaque jour",
+   "Un journal qui paraît chaque mois",
+   "Un journal qui paraît deux fois par an"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 511,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Qu'est-ce que la cécité ?",
+  "reponse": "La perte totale de la vue",
+  "pieges": [
+   "La perte totale de l'ouïe",
+   "La perte de l'odorat",
+   "L'impossibilité de parler"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 512,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Que veut dire « ovipare » pour un animal ?",
+  "reponse": "Il se reproduit en pondant des œufs",
+  "pieges": [
+   "Ses petits naissent déjà formés",
+   "Il mange de tout",
+   "Il ne vit que la nuit"
+  ],
+  "carre_direct": true
+ },
+ {
+  "id": 513,
+  "type": "liste",
+  "theme": "Littérature",
+  "texte": "Cite les trois mousquetaires d'Alexandre Dumas (d'Artagnan ne compte pas !).",
+  "elements": [
+   [
+    "Athos"
+   ],
+   [
+    "Porthos"
+   ],
+   [
+    "Aramis"
+   ]
+  ],
+  "attendus": 3,
+  "emoji": "⚔️"
+ },
+ {
+  "id": 514,
+  "type": "cash",
+  "theme": "Vocabulaire",
+  "texte": "Qu'est-ce qu'un marcassin ?",
+  "reponse": "Le petit du sanglier",
+  "pieges": [
+   "Le petit du cerf",
+   "Le petit du blaireau",
+   "Le petit du hérisson"
+  ],
+  "info": "sa mère est la laie",
+  "carre_direct": true
+ },
+ {
+  "id": 515,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Peintre italien de la Renaissance, ingénieur et inventeur, j'ai dessiné des machines volantes et peint la Joconde. Je suis mort à Amboise en 1519. Qui suis-je ?",
+  "reponse": "Léonard de Vinci",
+  "pieges": [
+   "Michel-Ange",
+   "Raphaël",
+   "Botticelli"
+  ],
+  "variantes": [
+   "De Vinci",
+   "Leonardo da Vinci",
+   "Léonard",
+   "Da Vinci"
+  ]
+ },
+ {
+  "id": 516,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Humoriste de mon vrai nom Michel Colucci, j'ai fondé les Restos du cœur en 1985. Qui suis-je ?",
+  "reponse": "Coluche",
+  "pieges": [
+   "Bourvil",
+   "Louis de Funès",
+   "Fernand Raynaud"
+  ],
+  "emoji": "🎤"
+ },
+ {
+  "id": 517,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Magistrate, rescapée d'Auschwitz, j'ai fait voter en 1975 la loi sur l'IVG qui porte mon nom. Qui suis-je ?",
+  "reponse": "Simone Veil",
+  "pieges": [
+   "Gisèle Halimi",
+   "Simone de Beauvoir",
+   "Marie Curie"
+  ],
+  "variantes": [
+   "Veil"
+  ]
+ },
+ {
+  "id": 518,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "En 1955, à Montgomery, j'ai refusé de céder ma place à un passager blanc dans un bus. Qui suis-je ?",
+  "reponse": "Rosa Parks",
+  "pieges": [
+   "Harriet Tubman",
+   "Angela Davis",
+   "Michelle Obama"
+  ],
+  "variantes": [
+   "Parks"
+  ],
+  "emoji": "🚌"
+ },
+ {
+  "id": 519,
+  "type": "cash",
+  "theme": "Qui suis-je ?",
+  "texte": "Écrivain, j'ai pris la défense du capitaine Dreyfus dans un article intitulé « J'accuse… ! ». Qui suis-je ?",
+  "reponse": "Émile Zola",
+  "pieges": [
+   "Victor Hugo",
+   "Guy de Maupassant",
+   "Gustave Flaubert"
+  ],
+  "variantes": [
+   "Zola"
+  ],
+  "emoji": "📜"
+ },
+ {
+  "id": 520,
+  "type": "cash",
+  "theme": "Littérature",
+  "texte": "Qui a écrit Le Petit Prince ?",
+  "reponse": "Antoine de Saint-Exupéry",
+  "pieges": [
+   "Jules Verne",
+   "Victor Hugo",
+   "Albert Camus"
+  ],
+  "variantes": [
+   "Saint-Exupéry",
+   "Saint Exupery",
+   "Exupéry"
+  ],
+  "emoji": "🌹"
+ }
+]

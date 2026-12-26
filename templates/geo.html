@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où est-ce ? — petit GeoGuessr</title>
+<style>
+:root { color-scheme: dark; --fond: #0f1720; --panneau: #17222f; --encre: #fff; --doux: #a9b6c4; --jaune: #facc15; --vert: #22c55e; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.5 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { font-weight: 800; line-height: 1.1; margin: 0; }
+p { margin: 0; }
+button { cursor: pointer; border: 0; font: inherit; color: inherit; min-height: 44px; }
+a { color: var(--jaune); }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+[hidden] { display: none !important; }
+
+#menu { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 14px; padding: 0 16px; border-radius: 10px; background: #22303f; color: #fff; font-weight: 700; text-decoration: none; }
+
+/* Accueil */
+#accueil .hero { display: grid; gap: 10px; margin-bottom: 22px; text-align: center; }
+#accueil .hero .globe { font-size: 54px; }
+.choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
+.bascule { display: flex; background: #1c2733; border-radius: 12px; padding: 4px; }
+.bascule button { background: none; border-radius: 9px; padding: 0 16px; font-weight: 700; color: var(--doux); }
+.bascule button[aria-pressed=true] { background: #fff; color: #0f1720; }
+.lancer { display: block; width: 100%; max-width: 420px; margin: 0 auto 20px; background: var(--jaune); color: #121212; font-size: 21px; font-weight: 800; border-radius: 14px; padding: 16px; }
+.lancer:hover { background: #fde047; }
+.credits-note { text-align: center; color: var(--doux); font-size: 14px; max-width: 560px; margin: 0 auto; }
+
+/* Partie */
+.haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; flex-wrap: wrap; gap: 8px; }
+.haut .score { background: #1c2733; border-radius: 10px; padding: 6px 14px; }
+#quitter { background: #1c2733; border-radius: 10px; padding: 0 16px; }
+
+.grille { display: grid; gap: 14px; }
+@media (min-width: 880px) { .grille { grid-template-columns: 1.15fr 1fr; align-items: start; } }
+
+.photo-cadre { background: #000; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.photo-cadre img { display: block; width: 100%; max-height: 62vh; object-fit: contain; background: #000; }
+.photo-bas { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; background: var(--panneau); }
+.photo-bas .question { font-weight: 800; font-size: 18px; }
+.credit { font-size: 12px; color: var(--doux); }
+.credit a { color: var(--doux); text-decoration: underline; }
+
+.carte-cadre { background: var(--panneau); border-radius: 16px; padding: 12px; }
+.carte-zone { position: relative; background: #0b3954; border-radius: 10px; overflow: hidden; touch-action: none; }
+.carte-zone svg { display: block; width: 100%; height: auto; max-height: 46vh; cursor: crosshair; user-select: none; }
+.carte-zone path { fill: #e9e4d8; stroke: #7a7466; stroke-width: .6; vector-effect: non-scaling-stroke; }
+.carte-zone path.cible { fill: #fde68a; stroke: #b45309; stroke-width: 1.5; }
+.carte-zone circle, .carte-zone line { vector-effect: non-scaling-stroke; }
+.repere { fill: #ef4444; stroke: #fff; stroke-width: 2; }
+.repere.j2 { fill: #3b82f6; }
+.repere-cible { fill: var(--vert); stroke: #fff; stroke-width: 2; }
+.ligne-trajet { stroke: #b45309; stroke-width: 2; stroke-dasharray: 6 4; }
+.zoom { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 5px; }
+.zoom button { width: 40px; min-height: 40px; font-size: 18px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; }
+
+.valider { width: 100%; margin-top: 12px; background: var(--jaune); color: #121212; font-size: 19px; font-weight: 800; border-radius: 12px; padding: 14px; }
+.valider:disabled { opacity: .4; cursor: default; }
+.aide { text-align: center; color: var(--doux); font-size: 14px; margin-top: 8px; }
+
+/* Résultat de la manche */
+#revele { padding: 14px 4px 4px; display: none; }
+#revele.visible { display: block; }
+#revele h2 { font-size: 24px; margin-bottom: 4px; }
+#revele .points { font-size: 40px; font-weight: 800; color: var(--jaune); line-height: 1; }
+#revele .distance { color: var(--doux); margin-bottom: 8px; }
+#revele .anecdote { font-size: 15px; color: #dfe6ec; margin-bottom: 10px; }
+.duel-scores { display: flex; gap: 10px; margin-bottom: 10px; }
+.duel-scores .joueur { flex: 1; background: #1c2733; border-radius: 10px; padding: 8px 10px; text-align: center; font-weight: 800; }
+.duel-scores .joueur.gagne { outline: 2px solid var(--vert); }
+
+/* Fin de partie */
+#bilan { text-align: center; }
+#bilan .total { font-size: 58px; font-weight: 800; color: var(--jaune); margin: 10px 0 4px; }
+#bilan .recap { display: grid; gap: 8px; max-width: 480px; margin: 18px auto; text-align: left; }
+#bilan .recap .ligne { background: var(--panneau); border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; gap: 10px; }
+.boutons { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.boutons button { background: #22303f; border-radius: 12px; padding: 12px 20px; font-weight: 700; }
+.boutons .oui { background: var(--jaune); color: #121212; }
+</style>
+</head>
+<body>
+<main>
+    <a id="menu" href="/">← Menu principal</a>
+
+    <section id="accueil">
+        <div class="hero">
+            <div class="globe">🌍</div>
+            <h1>Où est-ce ?</h1>
+            <p class="doux">Une photo d’un lieu connu. Clique sur la carte où tu penses que c’est. Plus tu es proche, plus tu marques de points.</p>
+        </div>
+        <div class="choix">
+            <div class="bascule" role="group" aria-label="Nombre de joueurs">
+                <button type="button" id="seul" aria-pressed="true">Seul</button>
+                <button type="button" id="duo" aria-pressed="false">Duel à deux</button>
+            </div>
+            <div class="bascule" role="group" aria-label="Nombre de photos">
+                <button type="button" data-n="5" aria-pressed="true">5 photos</button>
+                <button type="button" data-n="10" aria-pressed="false">10 photos</button>
+            </div>
+        </div>
+        <button type="button" class="lancer" id="lancer">Jouer</button>
+        <p class="credits-note">Photos : Wikimedia Commons, sous licence libre (CC BY ou CC BY-SA). Le nom de chaque photographe s’affiche après chaque réponse.</p>
+    </section>
+
+    <section id="partie" hidden>
+        <div class="haut">
+            <span id="avancee"></span>
+            <span class="score" id="score-courant"></span>
+            <button type="button" id="quitter">Quitter</button>
+        </div>
+        <div class="grille">
+            <div class="photo-cadre">
+                <img id="photo" alt="Lieu à deviner">
+                <div class="photo-bas">
+                    <span class="question" id="question-texte">Où est-ce ?</span>
+                    <span class="credit" id="credit-avant"></span>
+                </div>
+            </div>
+            <div class="carte-cadre">
+                <div class="carte-zone" id="carte-zone"></div>
+                <button type="button" class="valider" id="valider" disabled>Clique sur la carte pour placer ton repère</button>
+                <p class="aide" id="aide">Zoome avec la molette, deux doigts ou les boutons, et glisse pour te déplacer.</p>
+        <div id="revele">
+            <div id="duel-scores" class="duel-scores" hidden></div>
+            <h2 id="revele-lieu"></h2>
+            <p class="points" id="revele-points"></p>
+            <p class="distance" id="revele-distance"></p>
+            <p class="anecdote" id="revele-anecdote"></p>
+            <button type="button" class="valider" id="suite">Suivant</button>
+        </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="bilan" hidden>
+        <h2 id="bilan-titre">Résultat</h2>
+        <div class="total" id="bilan-total"></div>
+        <div class="recap" id="bilan-recap"></div>
+        <div class="boutons">
+            <button type="button" class="oui" id="rejouer">Rejouer</button>
+            <button type="button" id="accueil-retour">Changer de mode</button>
+        </div>
+    </section>
+</main>
+
+<script>
+const VIEWBOX_MONDE = {{ carte.viewbox|tojson }};
+const CHEMINS_MONDE = {{ carte.chemins|tojson }};
+
+const $ = id => document.getElementById(id);
+const pts = n => `${n} pt${n > 1 ? "s" : ""}`;
+const SVGNS = "http://www.w3.org/2000/svg";
+
+const reglages = { duel: false, n: 5 };
+let partie = null; // { lieux, joueurs, i, joueur, reponses: [[...],[...]], points: [[],[]], vus: [] }
+
+function el(tag, attrs, ...enfants) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+        if (k === "texte") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    }
+    for (const c of enfants) e.appendChild(c);
+    return e;
+}
+
+// ---------- Réglages d'accueil ----------
+$("seul").addEventListener("click", () => regler(false));
+$("duo").addEventListener("click", () => regler(true));
+function regler(duel) {
+    reglages.duel = duel;
+    $("seul").setAttribute("aria-pressed", !duel);
+    $("duo").setAttribute("aria-pressed", duel);
+}
+for (const b of document.querySelectorAll("[data-n]")) b.addEventListener("click", () => {
+    reglages.n = Number(b.dataset.n);
+    document.querySelectorAll("[data-n]").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+
+$("lancer").addEventListener("click", commencer);
+$("quitter").addEventListener("click", () => location.href = "/geo");
+$("rejouer").addEventListener("click", () => { $("bilan").hidden = true; commencer(); });
+$("accueil-retour").addEventListener("click", () => location.href = "/geo");
+
+async function commencer() {
+    $("accueil").hidden = true;
+    let vus = [];
+    try { vus = JSON.parse(localStorage.getItem("geo_vus")) || []; } catch (e) { /* stockage indisponible */ }
+    const r = await fetch(`/geo/partie?n=${reglages.n}&vus=${vus.join(",")}`);
+    const { lieux } = await r.json();
+    // Les 30 dernières photos ne reviennent pas tout de suite
+    try { localStorage.setItem("geo_vus", JSON.stringify([...vus, ...lieux.map(l => l.id)].slice(-30))); } catch (e) { /* idem */ }
+    partie = {
+        lieux, joueurs: reglages.duel ? 2 : 1, i: 0, joueur: 0,
+        points: reglages.duel ? [[], []] : [[]],
+        noms: [],
+    };
+    $("partie").hidden = false;
+    afficherManche();
+}
+
+// ---------- Carte du monde ----------
+let vue, appui;
+function construireCarte(conteneur, onClic) {
+    conteneur.innerHTML = "";
+    const svg = document.createElementNS(SVGNS, "svg");
+    const [, , L, H] = VIEWBOX_MONDE.split(" ").map(Number);
+    svg.setAttribute("viewBox", VIEWBOX_MONDE);
+    for (const d of CHEMINS_MONDE) { const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", d); svg.appendChild(p); }
+    const repere = document.createElementNS(SVGNS, "circle"); repere.setAttribute("class", "repere"); repere.style.display = "none"; svg.appendChild(repere);
+    vue = { x: 0, y: 0, l: L, h: H };
+    function appliquer() {
+        vue.l = Math.min(L, Math.max(L / 14, vue.l)); vue.h = vue.l * H / L;
+        vue.x = Math.min(L - vue.l, Math.max(0, vue.x)); vue.y = Math.min(H - vue.h, Math.max(0, vue.y));
+        svg.setAttribute("viewBox", `${vue.x} ${vue.y} ${vue.l} ${vue.h}`);
+        const rayon = 8 * vue.l / (svg.getBoundingClientRect().width || L);  // 8 pixels à l'écran, quel que soit le zoom
+        svg.querySelectorAll("circle").forEach(c => c.setAttribute("r", rayon));
+    }
+    function pointEvt(ev) {
+        const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function zoomer(f, cx, cy) {
+        const nl = Math.min(L, Math.max(L / 14, vue.l * f));
+        if (cx === undefined) { cx = vue.x + vue.l / 2; cy = vue.y + vue.h / 2; }
+        vue.x = cx - (cx - vue.x) * nl / vue.l; vue.y = cy - (cy - vue.y) * nl / vue.l; vue.l = nl; vue.h = nl * H / L;
+        appliquer();
+    }
+    svg.addEventListener("wheel", ev => { ev.preventDefault(); const p = pointEvt(ev); zoomer(ev.deltaY > 0 ? 1.25 : 0.8, p.x, p.y); }, { passive: false });
+    const doigts = new Map();
+    let pince = null;
+    const ecart = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
+    svg.addEventListener("pointerdown", ev => {
+        doigts.set(ev.pointerId, ev); svg.setPointerCapture(ev.pointerId);
+        if (doigts.size === 2) { pince = ecart(); appui = null; }
+        else if (doigts.size === 1) appui = { x: ev.clientX, y: ev.clientY, vx: vue.x, vy: vue.y, bouge: false };
+    });
+    svg.addEventListener("pointermove", ev => {
+        if (!doigts.has(ev.pointerId)) return;
+        doigts.set(ev.pointerId, ev);
+        if (doigts.size === 2 && pince) {  // deux doigts : zoom autour du milieu
+            const [a, b] = [...doigts.values()], d = Math.max(1, ecart());
+            const c = pointEvt({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 });
+            zoomer(pince / d, c.x, c.y); pince = d;
+            return;
+        }
+        if (!appui) return;
+        const dx = ev.clientX - appui.x, dy = ev.clientY - appui.y;
+        if (Math.hypot(dx, dy) > 6) appui.bouge = true;
+        if (appui.bouge) {
+            const echelle = vue.l / svg.getBoundingClientRect().width;
+            vue.x = appui.vx - dx * echelle; vue.y = appui.vy - dy * echelle; appliquer();
+        }
+    });
+    svg.addEventListener("pointerup", ev => {
+        doigts.delete(ev.pointerId);
+        if (appui && !appui.bouge && !svg.classList.contains("fige")) {
+            const p = pointEvt(ev);
+            repere.setAttribute("cx", p.x); repere.setAttribute("cy", p.y); repere.style.display = "";
+            onClic({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
+        }
+        appui = null; pince = null;
+    });
+    svg.addEventListener("pointercancel", ev => { doigts.delete(ev.pointerId); appui = null; pince = null; });
+    conteneur.appendChild(svg);
+    const zoom = el("div", { class: "zoom" },
+        el("button", { type: "button", texte: "+", onclick: () => zoomer(0.7) }),
+        el("button", { type: "button", texte: "−", onclick: () => zoomer(1.4) }),
+        el("button", { type: "button", texte: "⟲", onclick: () => { vue = { x: 0, y: 0, l: L, h: H }; appliquer(); } }));
+    conteneur.appendChild(zoom);
+    appliquer();
+    return { tracerResultat: (clics, cible, cheminPays) => {
+        svg.classList.add("fige");
+        const ajout = (tag, classe, attrs) => {
+            const e = document.createElementNS(SVGNS, tag); e.setAttribute("class", classe);
+            for (const k in attrs) e.setAttribute(k, attrs[k]);
+            svg.appendChild(e);
+        };
+        repere.remove();
+        const [x, y] = cible;
+        if (cheminPays) ajout("path", "cible", { d: cheminPays });
+        for (const c of clics) ajout("line", "ligne-trajet", { x1: c.x, y1: c.y, x2: x, y2: y });
+        clics.forEach((c, i) => ajout("circle", "repere j" + (i + 1), { cx: c.x, cy: c.y }));
+        ajout("circle", "repere-cible", { cx: x, cy: y });
+        // Recadre pour voir tous les repères à la fois
+        const xs = [x, ...clics.map(c => c.x)], ys = [y, ...clics.map(c => c.y)];
+        const large = Math.max(...xs) - Math.min(...xs), haut = Math.max(...ys) - Math.min(...ys);
+        vue.l = Math.min(L, Math.max(large * 1.5, haut * 1.5 * L / H, L / 6)); vue.h = vue.l * H / L;
+        vue.x = (Math.min(...xs) + Math.max(...xs)) / 2 - vue.l / 2; vue.y = (Math.min(...ys) + Math.max(...ys)) / 2 - vue.h / 2;
+        appliquer();
+    } };
+}
+
+let carteActive;
+function afficherManche() {
+    if (partie.joueur === 0) partie.dernier = {};
+    const lieu = partie.lieux[partie.i];
+    $("avancee").textContent = `Photo ${partie.i + 1} / ${partie.lieux.length}` + (partie.joueurs > 1 ? ` — joueur ${partie.joueur + 1}` : "");
+    const totalJoueur = partie.points[partie.joueur].reduce((a, b) => a + b, 0);
+    $("score-courant").textContent = pts(totalJoueur);
+    $("photo").src = lieu.photo;
+    $("question-texte").textContent = "Où est-ce ?";
+    $("credit-avant").textContent = "";
+    $("revele").classList.remove("visible");
+    $("duel-scores").hidden = true;
+    const v = $("valider"); v.hidden = $("aide").hidden = false; v.disabled = true; v.textContent = "Clique sur la carte pour placer ton repère";
+    let choix = null;
+    carteActive = construireCarte($("carte-zone"), pt => { choix = pt; v.disabled = false; v.textContent = "Valider"; });
+    v.onclick = async () => {
+        v.disabled = true;
+        const r = await fetch(`/geo/corriger/${lieu.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clic: choix }) });
+        const res = await r.json();
+        partie.points[partie.joueur].push(res.points);
+        partie.dernier = partie.dernier || {};
+        partie.dernier[partie.joueur] = { choix, res };
+        if (partie.joueur < partie.joueurs - 1) {
+            partie.joueur++;
+            afficherManche();
+        } else {
+            montrerResultat();
+        }
+    };
+}
+
+const km = d => `${d.toLocaleString("fr-FR")} km`;
+function montrerResultat() {
+    const tours = Object.values(partie.dernier), res = tours[0].res;
+    $("valider").hidden = $("aide").hidden = true;
+    carteActive.tracerResultat(tours.map(t => t.choix), res.cible, res.pays_chemin);
+    if (partie.joueurs > 1) {  // en duel : le plus proche gagne la photo
+        const proche = Math.min(...tours.map(t => t.res.distance_km));
+        $("duel-scores").hidden = false;
+        $("duel-scores").replaceChildren(...tours.map((t, i) => el("div", { class: "joueur" + (t.res.distance_km === proche ? " gagne" : ""),
+            texte: `${i ? "🔵" : "🔴"} Joueur ${i + 1} : ${pts(t.res.points)}, à ${km(t.res.distance_km)}` })));
+    }
+    $("question-texte").textContent = "";
+    const c = res.credit;
+    $("credit-avant").replaceChildren(
+        el("a", { href: c.source, target: "_blank", rel: "noopener", texte: "Photo" }),
+        document.createTextNode(` : ${c.auteur}${c.recadree ? " (recadrée)" : ""}, `),
+        el("a", { href: c.licence_url, target: "_blank", rel: "noopener", texte: c.licence }));
+    partie.noms[partie.i] = res.nom;
+    $("revele-lieu").textContent = `${res.nom[0].toUpperCase()}${res.nom.slice(1)} (${res.pays})`;
+    $("revele-points").textContent = partie.joueurs > 1 ? "" : pts(res.points);
+    $("revele-distance").textContent = partie.joueurs > 1 ? "" : `Ton repère est à ${km(res.distance_km)}`;
+    $("revele-anecdote").textContent = res.anecdote;
+    $("revele").classList.add("visible");
+    $("carte-zone").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const total = partie.points.map(p => p.reduce((a, b) => a + b, 0));
+    $("score-courant").textContent = partie.joueurs > 1 ? `J1 ${pts(total[0])} — J2 ${pts(total[1])}` : pts(total[0]);
+    const suite = $("suite");
+    suite.textContent = partie.i < partie.lieux.length - 1 ? "Photo suivante" : "Voir le résultat final";
+    suite.onclick = () => {
+        partie.i++;
+        if (partie.i < partie.lieux.length) { partie.joueur = 0; afficherManche(); $("revele").classList.remove("visible"); }
+        else finir();
+    };
+}
+
+function finir() {
+    $("partie").hidden = true;
+    $("bilan").hidden = false;
+    const totaux = partie.points.map(p => p.reduce((a, b) => a + b, 0));
+    if (partie.joueurs > 1) {
+        const [a, b] = totaux;
+        $("bilan-titre").textContent = a === b ? "Égalité parfaite !" : `Le joueur ${a > b ? 1 : 2} gagne !`;
+        $("bilan-total").textContent = `${a} — ${b}`;
+    } else {
+        $("bilan-titre").textContent = "Résultat";
+        $("bilan-total").textContent = `${totaux[0]} / ${partie.lieux.length * 100}`;
+    }
+    const recap = $("bilan-recap"); recap.innerHTML = "";
+    partie.lieux.forEach((lieu, idx) => {
+        const recapPts = partie.joueurs > 1 ? `J1 ${pts(partie.points[0][idx])} · J2 ${pts(partie.points[1][idx])}` : pts(partie.points[0][idx]);
+        recap.appendChild(el("div", { class: "ligne" }, el("span", { texte: partie.noms[idx][0].toUpperCase() + partie.noms[idx].slice(1) }), el("strong", { texte: recapPts })));
+    });
+}
+</script>
+</body>
+</html>

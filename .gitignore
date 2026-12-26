@@ -1,0 +1,16 @@
+# Environnement virtuel et cache Python
+env/
+__pycache__/
+*.pyc
+
+# Secrets : ne jamais les committer
+.env
+*.pem
+password database supadb.txt
+
+# Base SQLite locale (Flask-SQLAlchemy la crée dans instance/)
+instance/
+*.db
+
+# Tests
+.pytest_cache/

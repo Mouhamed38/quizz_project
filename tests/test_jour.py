@@ -1,6 +1,7 @@
 """Tests du défi du jour : la page, ses fichiers et la banque de questions."""
 import json
 import os
+import re
 
 import pytest
 
@@ -53,3 +54,14 @@ def test_cartes_a_jour():
 
 def test_mots_du_motus():
     assert all(5 <= len(q["reponse"]) <= 7 and q["reponse"] in serie3.DICTIONNAIRE for q in BANQUE["motus"])
+
+
+def test_programme_de_la_semaine():
+    # Chaque thème de jour.html pose 9 questions, prises dans des rubriques qui existent
+    with open(os.path.join(RACINE, "static", "jour.html"), encoding="utf-8") as f:
+        page = f.read()
+    programmes = re.findall(r'\["\w+ [^"]+", "#\w+", \{([^}]+)\}\]', page)
+    assert len(programmes) == 7
+    for programme in programmes:
+        rubriques = dict(re.findall(r"(\w+): (\d+)", programme))
+        assert set(rubriques) <= set(BANQUE) and sum(map(int, rubriques.values())) == 9

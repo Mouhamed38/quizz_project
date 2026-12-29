@@ -10,6 +10,7 @@
         <p>{{ num }}. {{ q.texte }}</p>
         {% if q.type == "image" %}
         <img src="{{ url_for('media', question_id=q.id) }}" alt="Image de la question" class="question-image">
+        {% if q.credit %}<small style="display:block;opacity:.7">{{ q.credit }}</small>{% endif %}
         {% elif q.type == "audio" %}
         <audio controls>
             <source src="{{ url_for('media', question_id=q.id) }}">

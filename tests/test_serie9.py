@@ -45,7 +45,7 @@ def test_dessins():
 
 def test_parcours(client, nouveau_joueur):
     joueur = nouveau_joueur()
-    assert "/serie9/" in client.get(f"/choix/{joueur}").get_data(as_text=True)
+    assert "/serie9/" not in client.get(f"/choix/{joueur}").get_data(as_text=True)  # série test : jouable, mais pas proposée
     assert client.get(f"/serie9/{joueur}").status_code == 200
     client.post(f"/serie9/{joueur}", data={})
     assert "Série 9 terminée" in client.get("/resultat_serie9").get_data(as_text=True)

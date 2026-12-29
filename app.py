@@ -4,12 +4,14 @@ from dotenv import load_dotenv
 from flask import Flask,render_template,request,session,abort,send_from_directory
 from sqlalchemy.exc import IntegrityError
 from werkzeug.utils import redirect
-import csv,json
+import json
+from functools import wraps
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.wrappers import ResponseStream
+from werkzeug.middleware.proxy_fix import ProxyFix
 from prediction import charger_modele, profil_depuis_user
 from cartes import charger_cartes
 import geoguessr
+import groupes
 import serie2
 import serie3
 import serie4
@@ -20,8 +22,17 @@ app=Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY')  # Définit la clé secrète (jamais en dur dans le code)
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY manquante : ajoute-la dans le fichier .env en local et dans les variables d'environnement de ton hébergeur.")
-app.config['SQLALCHEMY_DATABASE_URI']=os.environ.get('DATABASE_URL', 'sqlite:///local.db')  # SQLite en local si DATABASE_URL n'est pas définie
+# SQLite en local si DATABASE_URL n'est pas définie ; certains hébergeurs écrivent encore postgres://, que SQLAlchemy refuse
+app.config['SQLALCHEMY_DATABASE_URI']=os.environ.get('DATABASE_URL', 'sqlite:///local.db').replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True}  # une base en ligne coupe les connexions inactives
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['MAX_CONTENT_LENGTH'] = 1024 * 1024
+app.config['PERMANENT_SESSION_LIFETIME'] = 60 * 60 * 24 * 180  # le joueur retrouve ses quiz pendant six mois
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+if os.environ.get('RENDER'):
+    # En ligne, le site est derrière le serveur de Render, qui parle en HTTPS au navigateur
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+    app.config['SESSION_COOKIE_SECURE'] = True
 db=SQLAlchemy(app)
 class User(db.Model):
     __tablename__ = 'users'  # Nom de la table dans la base de données
@@ -106,8 +117,10 @@ class ReponseInteractive(db.Model):
     points = db.Column(db.Integer, nullable=False)  # de 0 à 100
     temps_ms = db.Column(db.Integer)
     created_at = db.Column(db.DateTime, server_default=db.func.now())
+groupes.installer(app, db)
 with app.app_context():
     db.create_all()
+    db.engine.dispose()  # gunicorn --preload : chaque processus ouvre ensuite ses propres connexions
 
 # Banque de questions : elles vivent dans questions.json.
 # Le navigateur ne reçoit jamais la bonne réponse ni le nom des fichiers : c'est le serveur qui corrige.
@@ -236,75 +249,51 @@ def enregistrer_prediction(user):
         # La prédiction est un bonus : si elle échoue, le joueur joue quand même
         db.session.rollback()
         app.logger.exception("Prédiction impossible pour le joueur %s", user.id)
+def mes_joueurs():
+    # Les profils créés depuis ce navigateur (le cookie de session est signé : on ne peut pas y ajouter celui d'un autre)
+    return session.get('joueurs', [])
+
+def reserve_au_joueur(vue):
+    # Empêche d'ouvrir ou de jouer la partie d'un autre en changeant le numéro dans l'adresse
+    @wraps(vue)
+    def controle(*args, **kwargs):
+        db.get_or_404(User, kwargs['id'])
+        if kwargs['id'] not in mes_joueurs():
+            return redirect(url_for('user_info'))
+        return vue(*args, **kwargs)
+    return controle
+
 @app.route('/')
-#Fonction d'acceuil
 def home():
-    return """
-    <html>
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>🔥 Quiz de l’Axoulou 🔥</title>
-        <style>
-            body {
-                font-family: 'Arial', sans-serif;
-                text-align: center;
-                background-color: #121212;
-                color: white;
-                margin: 0;
-                padding: 0;
-            }
-            .container {
-                max-width: 600px;
-                margin: 100px auto;
-                background: #1e1e1e;
-                padding: 20px;
-                border-radius: 15px;
-                box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.2);
-            }
-            h1 {
-                font-size: 28px;
-                color: #facc15;
-            }
-            p {
-                font-size: 18px;
-            }
-            .start-btn {
-                display: inline-block;
-                padding: 12px 25px;
-                font-size: 20px;
-                font-weight: bold;
-                color: black;
-                background: #facc15;
-                text-decoration: none;
-                border-radius: 8px;
-                transition: 0.3s;
-            }
-            .start-btn:hover {
-                background: #f59e0b;
-            }
-            .gif {
-                width: 70%;
-                border-radius: 10px;
-                margin-bottom: 15px;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <img src="/static/image/bienvenue.gif" class="gif" alt="Axel en mode giga intello">
-            <h1>Bienvenue dans le Quiz de l’Axoulou !</h1>
-            <p>Prêt à montrer que t’as le cerveau bien affûté ? 🔥</p>
-            <a class="start-btn" href="/form">💡 Commencer le Quiz 💡</a>
-            <p>20 épreuves, les mêmes pour tout le monde, qui changent chaque jour :</p>
-            <a class="start-btn" href="/jour">Défi du jour</a>
-            <p>Ou teste ton œil, ton oreille et ta main, seul ou en duel :</p>
-            <a class="start-btn" href="/defi">Qui peut faire mieux ?</a>
-            <p>Ou devine où a été prise la photo, sur la carte du monde :</p>
-            <a class="start-btn" href="/geo">🌍 Où est-ce ?</a>
-        </div>
-    </body>
-    </html>
-    """
+    return render_template('accueil.html')
+
+@app.route('/quiz')
+def plus_de_quiz():
+    # Le bouton « Plus de quiz » : le formulaire la première fois, puis directement le choix des séries
+    joueurs = mes_joueurs()
+    if joueurs and db.session.get(User, joueurs[-1]) is not None:
+        return redirect(url_for('choix_serie', id=joueurs[-1]))
+    return redirect(url_for('user_info'))
+
+@app.route('/sante')
+def sante():
+    # Appelée par l'hébergeur pour savoir si le site répond
+    return {'ok': True}
+
+@app.route('/donnees')
+def donnees():
+    return render_template('donnees.html', contact=os.environ.get('CONTACT_EMAIL'))
+
+@app.route('/donnees/effacer', methods=['POST'])
+def effacer_mes_donnees():
+    # Efface les profils créés depuis ce navigateur et toutes leurs réponses
+    ids = mes_joueurs()
+    if ids:
+        for table, colonne in ((ReponseQuestion, 'user_id'), (ReponseInteractive, 'user_id'), (Prediction, 'user_id'), (Reponse, 'id'), (User, 'id')):
+            db.session.execute(db.delete(table).where(getattr(table, colonne).in_(ids)))
+        db.session.commit()
+    session.clear()
+    return {'effaces': len(ids)}
 
 
 
@@ -315,10 +304,12 @@ def defi():
 
 @app.route('/jour')
 def defi_du_jour():
-    # 20 épreuves tirées à partir de la date : une page autonome, comme /defi
-    return send_from_directory(app.static_folder, 'jour.html')
+    # 20 épreuves tirées à partir de la date : une page autonome, comme /defi.
+    # Seul l'aperçu du lien (WhatsApp…) a besoin d'une adresse complète pour son image.
+    with open(os.path.join(app.static_folder, 'jour.html'), encoding='utf-8') as f:
+        return f.read().replace('content="partage.png"', f'content="{request.url_root}partage.png"', 1)
 
-@app.route('/<any("jeux.js","jour-questions.json","jour-cartes.json"):fichier>')
+@app.route('/<any("jeux.js","jour-questions.json","jour-cartes.json","favicon.svg","partage.png"):fichier>')
 def fichier_des_defis(fichier):
     # Chargés par /defi et /jour avec une adresse relative, pour que ces pages marchent aussi hors du site
     return send_from_directory(app.static_folder, fichier)
@@ -367,17 +358,18 @@ def user_info():
         db.session.add(newuser)
         db.session.commit()
         enregistrer_prediction(newuser)
-        print(newuser.id)
+        session.permanent = True
         session['joueur'] = newuser.id
+        session['joueurs'] = (mes_joueurs() + [newuser.id])[-10:]
         if GRANDE_SERIE_SEULE:
             return redirect(url_for('quizz_interactif', n=10, id=newuser.id))
         return redirect(url_for('choix_serie', id=newuser.id))
     return render_template('form.html')# Affiche le formulaire
 
 @app.route('/choix/<int:id>')
+@reserve_au_joueur
 def choix_serie(id):
     # Après le formulaire : le joueur choisit la série 1 (classique) ou la série 2 (interactive)
-    db.get_or_404(User, id)
     faites = {n: points_serie(n, id) is not None for n in SERIES}
     faites[1] = score_enregistre(id) is not None
     return render_template('choix_serie.html', id=id, faites=faites, nb_grande_serie=len(SERIES[10]["questions"]),
@@ -408,9 +400,8 @@ def lire_entier(valeur, mini, maxi):
     return n if mini <= n <= maxi else None
 
 @app.route('/quizz/<int:id>',methods=['GET','POST'])
+@reserve_au_joueur
 def quizz(id):
-    print('quiz ',id)
-    db.get_or_404(User, id)  # 404 si ce joueur n'existe pas
     deja = score_enregistre(id)
     if deja is not None:
         # Double clic sur « Soumettre » ou retour arrière : on réaffiche le score déjà enregistré
@@ -442,7 +433,8 @@ def quizz(id):
         session['joueur'] = id
         return redirect(url_for('submit_quizz'))
     # Version « publique » des questions : ni la bonne réponse ni le nom du fichier
-    questions = [{"id": q["id"], "type": q["type"], "texte": q["texte"], "options": q["options"]} for q in QUESTIONS]
+    questions = [{"id": q["id"], "type": q["type"], "texte": q["texte"], "options": q["options"],
+                  "credit": q.get("credit")} for q in QUESTIONS]
     return render_template('quizz.html', id=id, questions=questions)
 
 @app.route('/submit_quizz',methods=['GET','POST'])
@@ -452,16 +444,6 @@ def submit_quizz():
         # Page ouverte directement ou session expirée : retour à l'accueil
         return redirect(url_for('home'))
     nb_question=len(QUESTIONS)
-    print(request.form)
-    
-    print(score)
-    
-    
-    #print("le score est :",score )
-    #user_info=session.get('user_info',{})
-    #user_info.update(answers)
-    #print(user_info)
-    #save_to_csv(user_info,nb_question)
     joueur = session.get('joueur')
     details = resultats_detailles(joueur, score) if joueur is not None else {}
     return render_template("result.html", score=score, total=nb_question, joueur=joueur,
@@ -570,9 +552,9 @@ def cartes_pour_la_page():
     return {nom: {"viewbox": c.viewbox(), "chemins": c.chemins} for nom, c in CARTES.items()}
 
 @app.route('/serie<int:n>/<int:id>', methods=['GET', 'POST'])
+@reserve_au_joueur
 def quizz_interactif(n, id):
     serie = serie_ou_404(n)
-    db.get_or_404(User, id)
     if points_serie(n, id) is not None:
         # Déjà jouée (double envoi, retour arrière) : on réaffiche le résultat enregistré
         session[f'joueur_serie{n}'] = id
@@ -671,23 +653,5 @@ def resultat_interactif(n):
                            moyenne_totale=round(moyenne_totale) if moyenne_totale is not None else None,
                            corrections=corrections, cartes=cartes_pour_la_page(), joueur=joueur, autres=autres)
 
-def save_to_csv(user_info,nb_question):
-    try:
-        with open('all_data_quizz.csv','a',newline='') as csvfile: #'a' : Permet d'ajouter des données au fichier existant. et newline='' : Cela empêche Python d'ajouter des lignes vides supplémentaires entre les enregistrements dans le fichier CSV
-            fieldnames=[v for v in list(user_info.keys())]# Ajouter toutes les questions comme colonnes
-            writer=csv.DictWriter(csvfile,fieldnames=fieldnames) #C'est une classe fournie par le module csv pour écrire des données sous forme de dictionnaire dans un fichier CSV.
-
-            # Si c'est la première ligne, ajouter les en-têtes
-            print(user_info )
-            csvfile.seek(0,2)  #seek(offset, whence)offset=0 : Pas de déplacement supplémentairewhence=2 : Déplace le curseur à la fin du fichier.
-            if csvfile.tell()==0: # Retourne la position actuelle du curseur dans le fichier.
-                writer.writeheader()
-            writer.writerow(user_info)  # Ajouter la ligne avec toutes les informations
-            print(f"Données sauvegardées dans {csvfile}")
-    except Exception as e:
-        print(f"Erreur lors de la sauvegarde dans le fichier CSV : {e}")
 if __name__=='__main__':
     app.run(host='0.0.0.0', port=5000)
-
-
-

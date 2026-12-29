@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Qui peut faire mieux ?</title>
 <meta name="claude:search" content="Jeu de perception en français, dans l'esprit de Perceptle et des jeux quotidiens. Dix mini-jeux notés sur 100 : compter des points, deviner où tombe une balle, ouvrir un angle, garder le tempo, couper une ligne, retrouver une couleur, couper une forme en deux, trouver l'équilibre, regonfler un cercle, estimer une mosaïque. Se joue seul ou en duel sur le même écran, avec une version corsée. Fond sombre, une couleur vive par jeu.">
 <style>
@@ -37,7 +38,7 @@ main { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
 .tuile svg { width: 100%; aspect-ratio: 1; display: block; }
 .tuile small { font-weight: 600; font-size: 13px; }
 .tuile:hover { filter: brightness(1.08); }
-@media (max-width: 560px) { .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tuile svg { aspect-ratio: 2; } .tuile:last-child { grid-column: 1 / -1; } .tuile:last-child svg { height: 90px; } }
+@media (max-width: 560px) { .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tuile svg { aspect-ratio: 2; } .tuile:last-child:nth-child(odd) { grid-column: 1 / -1; } .tuile:last-child:nth-child(odd) svg { height: 90px; } }
 
 /* Partie */
 #partie { min-height: 100%; background: var(--c, #222); color: #121212; }
@@ -52,6 +53,7 @@ canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; as
 .nombre { display: flex; gap: 10px; }
 .nombre input { flex: 1; font-size: 26px; font-weight: 800; text-align: center; border: 3px solid #121212; border-radius: 14px; background: #fff; color: #121212; padding: 8px; }
 .nombre .noir { width: auto; }
+.cote { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .reglage { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; font-weight: 700; }
 .reglage input { width: 100%; height: 44px; accent-color: #121212; }
 .verdict { display: flex; align-items: center; gap: 16px; }
@@ -80,7 +82,7 @@ canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; as
     <a id="menu" href="/" hidden>← Menu principal</a>
     <div class="intro">
         <h1>Qui peut faire mieux ?</h1>
-        <p class="doux">Pas de culture générale ici : seulement ton œil, ton oreille et ta main. Chaque jeu est noté sur 100.</p>
+        <p class="doux">Pas de culture générale ici : seulement ton œil, ta main, ta mémoire et tes réflexes. Chaque jeu est noté sur 100.</p>
         <p id="record" hidden></p>
     </div>
     <div class="choix">
@@ -92,11 +94,13 @@ canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; as
         </div>
     </div>
     <p class="doux" id="explication" style="margin-bottom:14px"></p>
-    <button type="button" class="lancer" id="lancer">Jouer les 10 jeux</button>
+    <button type="button" class="lancer" id="lancer">Jouer les 20 jeux</button>
     <div class="famille"><h2>Les classiques</h2><button type="button" class="noir" style="width:auto;font-size:16px;padding:8px 16px;background:#2a2a2a" id="classiques">Jouer les 5</button></div>
     <div class="tuiles" id="tuiles-classiques"></div>
     <div class="famille"><h2>Les inédits</h2><button type="button" class="noir" style="width:auto;font-size:16px;padding:8px 16px;background:#2a2a2a" id="inedits">Jouer les 5</button></div>
     <div class="tuiles" id="tuiles-inedits"></div>
+    <div class="famille"><h2>Mémoire et réflexes</h2><button type="button" class="noir" style="width:auto;font-size:16px;padding:8px 16px;background:#2a2a2a" id="tete">Jouer les 10</button></div>
+    <div class="tuiles" id="tuiles-tete"></div>
 </main></section>
 
 <section id="partie" hidden><main>
@@ -122,7 +126,7 @@ canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; as
 <script src="jeux.js"></script>
 <script>
 "use strict";
-const FAMILLES = {classiques: Object.keys(JEUX).filter(j => JEUX[j].famille === "classiques"), inedits: Object.keys(JEUX).filter(j => JEUX[j].famille === "inedits")};
+const FAMILLES = Object.fromEntries(["classiques", "inedits", "tete"].map(f => [f, Object.keys(JEUX).filter(j => JEUX[j].famille === f)]));
 
 // ---------- Déroulé ----------
 const reglages = {duel: false, corse: false};
@@ -202,7 +206,7 @@ function rafraichir() {
     $("explication").textContent = (reglages.duel ? "À deux sur le même écran, chacun son tour à chaque jeu. " : "") +
         (reglages.corse ? "Corsé : ça bouge, ça rebondit, et tu as moins de temps." : "");
     const r = lireRecord(cleRecord({jeux: Object.keys(JEUX), corse: reglages.corse}));
-    $("record").hidden = !r; $("record").textContent = `Ton record sur les 10 jeux : ${r} / 100`;
+    $("record").hidden = !r; $("record").textContent = `Ton record sur les 20 jeux : ${r} / 100`;
 }
 for (const [f, jeux] of Object.entries(FAMILLES)) {
     $("tuiles-" + f).replaceChildren(...jeux.map(j => {

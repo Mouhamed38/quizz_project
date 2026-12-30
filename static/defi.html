@@ -45,7 +45,7 @@ main { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
 #partie main { padding-top: 14px; }
 .haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; font-weight: 700; }
 .haut button { background: rgba(0, 0, 0, .14); border-radius: 10px; padding: 0 14px; font-weight: 700; }
-.consigne { margin: 8px 0 14px; font-size: 18px; min-height: 52px; }
+.consigne { margin: 8px 0 14px; font-size: clamp(21px, 5.6vw, 25px); line-height: 1.25; font-weight: 700; min-height: 54px; }
 canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; aspect-ratio: 10 / 9; background: #fff; border-radius: 18px; touch-action: none; cursor: crosshair; }
 .commandes { max-width: 560px; margin: 14px auto 0; display: grid; gap: 12px; }
 .noir { background: #121212; color: #fff; border-radius: 14px; font-weight: 800; font-size: 19px; padding: 14px 22px; width: 100%; }
@@ -56,9 +56,6 @@ canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; as
 .cote { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .reglage { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; font-weight: 700; }
 .reglage input { width: 100%; height: 44px; accent-color: #121212; }
-.verdict { display: flex; align-items: center; gap: 16px; }
-.verdict b { flex: none; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
-.verdict p { font-weight: 700; }
 
 /* Bilan */
 .total { font-size: clamp(84px, 24vw, 150px); font-weight: 800; line-height: .95; color: var(--jaune); font-variant-numeric: tabular-nums; }
@@ -74,7 +71,6 @@ canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; as
 .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
 .boutons button { border-radius: 14px; padding: 12px 20px; font-weight: 800; background: #2a2a2a; }
 .boutons .oui { background: var(--jaune); color: #121212; }
-#confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
 </style>
 </head>
 <body>
@@ -143,26 +139,23 @@ function commencer(jeux) {
 }
 
 function preparer() {
-    const p = partie, jeu = JEUX[p.jeux[p.i]], m = nouvelleManche();
+    const p = partie, jeu = JEUX[p.jeux[p.i]], m = nouvelleManche(); rangerLaFete();
     $("partie").style.setProperty("--c", jeu.couleur);
     $("avancee").textContent = (p.jeux.length > 1 ? `Jeu ${p.i + 1} sur ${p.jeux.length}` : "Jeu seul") + (p.joueurs > 1 ? `, joueur ${p.joueur + 1}` : "");
     $("titre").textContent = jeu.nom; dire(jeu.aide(p.corse));
     effacer(); texte(p.joueurs > 1 ? `Joueur ${p.joueur + 1}, à toi !` : "Prêt ?", L / 2, H / 2, 32);
     commandes(el("button", {type: "button", class: "noir", id: "go", onclick: () => {
         commandes(); effacer();
-        jeu.jouer(m, p.corse, (erreur, tolerance, phrase) => { m.finie = true; noter(note(erreur, tolerance), phrase); });
+        jeu.jouer(m, p.corse, (erreur, tolerance, phrase, resultat) => { m.finie = true; noter(note(erreur, tolerance), phrase, resultat); });
     }}, "C'est parti"));
     afficher("partie");
 }
 
-function noter(score, phrase) {
+function noter(score, phrase, resultat) {
     const p = partie, derniere = p.i === p.jeux.length - 1 && p.joueur === p.joueurs - 1;
     p.scores[p.joueur].push(score); dire(phrase);
-    const gros = el("b", {}, "0"), suite = el("button", {type: "button", class: "noir", id: "suite", onclick: suivant}, derniere ? "Voir le résultat" : p.joueurs > 1 && p.joueur === 0 ? "Au joueur 2" : "Jeu suivant");
-    commandes(el("div", {class: "verdict"}, gros, el("p", {}, mention(score))), suite);
-    if (calme) gros.textContent = score;
-    else manche.animer(t => { gros.textContent = Math.round(score * Math.min(1, t / 0.6)); return t < 0.6; });
-    if (score >= 90) { [523, 659, 784, 1047].forEach((f, i) => bip(f, i * 0.1, 0.18)); confettis(); } else bip(score >= 50 ? 523 : 196, 0, 0.25);
+    const v = verdict(score, mention(score), resultat), suite = el("button", {type: "button", class: "noir", id: "suite", onclick: suivant}, derniere ? "Voir le résultat" : p.joueurs > 1 && p.joueur === 0 ? "Au joueur 2" : "Jeu suivant");
+    commandes(v, suite); feter(score, v);
     suite.scrollIntoView({block: "nearest"});
 }
 
@@ -175,7 +168,7 @@ function suivant() {
 const moyenne = t => Math.round(t.reduce((a, b) => a + b, 0) / t.length);
 function bilan() {
     const p = partie, [a, b] = p.scores.map(moyenne), cle = cleRecord(p);
-    manche.arret.abort();
+    manche.arret.abort(); rangerLaFete();
     $("total").className = "total" + (p.joueurs > 1 ? " duo" : "");
     if (p.joueurs > 1) {
         $("bilan-titre").textContent = a === b ? "Égalité parfaite !" : `Le joueur ${a > b ? 1 : 2} gagne !`;

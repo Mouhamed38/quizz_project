@@ -14,7 +14,7 @@ class Joueur:
         return self.client.post("/api/" + chemin, json={"cle": self.cle, "pseudo": self.pseudo, **corps})
 
     def jouer(self, points, jour=None):
-        return self.appeler("score", jour=jour or groupes.numero_du_jour(), points=[points] * 20, duree=300)
+        return self.appeler("score", jour=jour or groupes.numero_du_jour(), points=[points] * 10, duree=300)
 
     def groupes(self):
         return self.appeler("mes-groupes", jour=groupes.numero_du_jour()).get_json()["groupes"]
@@ -33,7 +33,7 @@ def test_classement_automatique(client, equipe):
     assert client.get(f"/api/groupes/{code}").get_json() == {"nom": "Les potes", "joueurs": 2}
     assert sam.jouer(80).status_code == 200
     [g] = lea.groupes()
-    assert [(j["rang"], j["nom"], j["jour"], j["moi"]) for j in g["joueurs"]] == [(1, "Sam", 1600, False), ("–", "Léa", None, True)]
+    assert [(j["rang"], j["nom"], j["jour"], j["moi"]) for j in g["joueurs"]] == [(1, "Sam", 800, False), ("–", "Léa", None, True)]
     lea.jouer(90)
     assert [j["nom"] for j in lea.groupes()[0]["joueurs"]] == ["Léa", "Sam"]
 
@@ -42,14 +42,14 @@ def test_le_premier_score_du_jour_reste(equipe):
     lea, _, _ = equipe
     lea.jouer(50)
     lea.jouer(100)
-    assert next(j for j in lea.groupes()[0]["joueurs"] if j["moi"])["jour"] == 1000
+    assert next(j for j in lea.groupes()[0]["joueurs"] if j["moi"])["jour"] == 500
 
 
 def test_scores_refuses(equipe):
     lea, _, _ = equipe
     jour = groupes.numero_du_jour()
     assert lea.jouer(50, jour=jour + 5).status_code == 400
-    for points in ([101] * 20, [-1] * 20, [50] * 19, [True] * 20, ["50"] * 20, "50", None):
+    for points in ([101] * 10, [-1] * 10, [50] * 9, [True] * 10, ["50"] * 10, "50", None):
         assert lea.appeler("score", jour=jour, points=points).status_code == 400, points
 
 
@@ -78,4 +78,4 @@ def test_semaine_du_lundi_au_dimanche(client, equipe, monkeypatch):
         monkeypatch.setattr(groupes, "numero_du_jour", lambda j=jour: j)
         lea.jouer(points)
     moi = next(j for j in lea.groupes()[0]["joueurs"] if j["moi"])
-    assert moi["jour"] == 600 and moi["semaine"] == 1000
+    assert moi["jour"] == 300 and moi["semaine"] == 500

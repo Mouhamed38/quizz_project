@@ -14,7 +14,7 @@ from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError
 
 PREMIER_JOUR = date(2026, 12, 24)  # le défi n° 1, comme dans static/jour.html
-EPREUVES_PAR_JOUR = 20
+EPREUVES_PAR_JOUR = 10
 MEMBRES_MAX = 50
 GROUPES_MAX = 10
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sans les caractères qui se confondent

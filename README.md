@@ -171,14 +171,14 @@ Vingt mini-jeux, sans formulaire et sans rien enregistrer en base, dans une page
 - **Les inédits** : retrouver une couleur, couper une forme en deux, trouver son équilibre, regonfler un cercle, estimer une mosaïque.
 - **Mémoire et réflexes** : suite de couleurs, nombre à retenir, cachette, grille, cercle à main levée, réflexe, chrono, calcul, intrus, ordre.
 - Chaque jeu se joue seul ou en duel sur le même écran, en normal ou en corsé.
-- Ajouter un jeu : un bloc dans l’objet `JEUX` de `static/jeux.js`, avec une fonction `jouer(m, corse, fin)` qui appelle `fin(erreur, tolerance, phrase)`.
+- Ajouter un jeu : un bloc dans l’objet `JEUX` de `static/jeux.js`, avec une fonction `jouer(m, corse, fin)` qui appelle `fin(erreur, tolerance, phrase, resultat)`.
   La note vaut `100 × exp(-0,5 × (erreur / tolérance)²)`. `enPoints(p)` donne l'erreur qui vaut `p` points.
   Les tirages au hasard se font au début de `jouer`, pas dans un minuteur, pour que le défi du jour soit le même pour tous. `pret: true` ajoute un bouton « C'est parti ».
 
 ## Le défi du jour (`/jour`)
 
-20 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 10 mini-jeux, 9 questions et un Motus. Score sur 2000.
-Les 20 mini-jeux passent tous en deux jours. Chaque jour de la semaine a son thème (`THEMES` dans `jour.html`).
+10 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 5 mini-jeux, 4 questions et un Motus. Score sur 1000.
+Les 20 mini-jeux passent tous en 4 jours, et un jeu joué en normal revient en corsé au tour suivant. Chaque jour de la semaine a son thème (`THEMES` dans `jour.html`).
 Les questions doivent rester générales : pas de vocabulaire, rien de trop propre à la France.
 
 - `static/jour.html` est une page autonome : elle calcule le tirage à partir du numéro du jour et note les réponses dans le navigateur.
@@ -187,6 +187,6 @@ Les questions doivent rester générales : pas de vocabulaire, rien de trop prop
 - **Groupes d'amis** (`groupes.py`) : un lien `/jour?groupe=CODE` et un classement du jour et de la semaine (du lundi au dimanche).
   Pas de compte : le navigateur garde une clé secrète par pseudo. Un joueur sans groupe n'envoie rien au serveur.
 - `static/jour-questions.json` contient les questions par rubrique (ids 2001 et plus, au même format que les séries Cash ; `curseur`, `carte` et `motus` en plus).
-  Elles sont posées dans l'ordre du fichier, et aucune ne revient avant que toute sa rubrique soit passée, soit 68 jours au minimum aujourd'hui.
+  Elles sont posées dans l'ordre du fichier, et aucune ne revient avant que toute sa rubrique soit passée, soit 120 jours au minimum aujourd'hui.
   **Ajoute les nouvelles questions à la fin de leur rubrique** : les défis déjà prévus ne changent pas.
 - `static/jour-cartes.json` est produit par `python cartes.py`. Les mini-jeux sont dans `static/jeux.js`, partagé avec `/defi`.

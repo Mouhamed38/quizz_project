@@ -1,5 +1,6 @@
 // Les vingt mini-jeux, partagés par « Qui peut faire mieux ? » (defi.html) et le défi du jour (jour.html).
-// La page doit contenir #scene (canvas), #consigne et #commandes. Chaque jeu dessine sur une scène de 400 × 360, puis appelle fin(erreur, tolérance, phrase).
+// La page doit contenir #scene (canvas), #consigne et #commandes. Chaque jeu dessine sur une scène de 400 × 360, puis appelle fin(erreur, tolérance, phrase, résultat).
+// « résultat » est ce que le joueur a fait et la bonne valeur, affichés en grand avant la note : [[étiquette, texte, élément à la place du texte], …].
 // Note : 100 × exp(-0,5 × (erreur / tolérance)²). Une erreur égale à la tolérance donne environ 61 points.
 "use strict";
 const $ = id => document.getElementById(id);
@@ -114,9 +115,9 @@ function hslVersLab(h, s, l) {
 // ---------- Les jeux ----------
 const JEUX = {
     compte: {
-        pret: true, nom: "Compte", famille: "classiques", couleur: "#fb923c", resume: "Combien de points ?",
+        pret: true, nom: "Compte", famille: "classiques", couleur: "#fb923c", resume: "Combien de ronds ?",
         icone: '<g fill="#121212"><circle cx="20" cy="26" r="7"/><circle cx="44" cy="16" r="7"/><circle cx="72" cy="28" r="7"/><circle cx="32" cy="52" r="7"/><circle cx="60" cy="54" r="7"/><circle cx="84" cy="60" r="7"/><circle cx="18" cy="80" r="7"/><circle cx="48" cy="82" r="7"/><circle cx="74" cy="86" r="7"/></g>',
-        aide: corse => corse ? "Des points vont bouger dans tous les sens pendant 2 secondes. Estime combien il y en a." : "Des points s'affichent pendant 2 secondes. Estime combien il y en a.",
+        aide: corse => `Des ronds ${corse ? "vont bouger" : "s'affichent"} pendant 2 secondes. Estime combien il y en a.`,
         jouer(m, corse, fin) {
             const total = m.solution = entier(45, 85), points = [];
             while (points.length < total) {
@@ -129,12 +130,12 @@ const JEUX = {
             m.animer(t => {
                 if (t < 2) { dessiner(corse ? t : 0); return true; }
                 effacer(); texte("Alors, combien ?", L / 2, H / 2, 30);
-                const champ = el("input", {type: "number", inputmode: "numeric", min: 1, max: 300, id: "reponse-compte", "aria-label": "Nombre de points"});
+                const champ = el("input", {type: "number", inputmode: "numeric", min: 1, max: 300, id: "reponse-compte", "aria-label": "Nombre de ronds"});
                 const valider = () => {
                     const v = Number(champ.value);
                     if (!champ.value || v < 0 || m.finie) return;
                     dessiner(corse ? 2 : 0);
-                    fin(Math.abs(v - total) / total, corse ? 0.32 : 0.2, `Il y en avait ${total}. Tu as dit ${v}.`);
+                    fin(Math.abs(v - total) / total, corse ? 0.32 : 0.2, "Les revoilà, si tu veux recompter.", [["Toi", `${v} ronds`], ["En vrai", `${total} ronds`]]);
                 };
                 champ.addEventListener("keydown", ev => { if (ev.key === "Enter") valider(); });
                 commandes(el("div", {class: "nombre"}, champ, el("button", {type: "button", class: "noir", onclick: valider}, "Valider")));
@@ -145,9 +146,9 @@ const JEUX = {
     },
 
     trajectoire: {
-        pret: true, nom: "Trajectoire", famille: "classiques", couleur: "#4ade80", resume: "Où tombe la balle ?",
+        pret: true, nom: "Trajectoire", famille: "classiques", couleur: "#4ade80", resume: "Où tombe la balle ?",
         icone: '<path d="M10 82Q38 -14 66 44" fill="none" stroke="#121212" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/><circle cx="67" cy="47" r="9" fill="#121212"/><path d="M6 92H94" stroke="#121212" stroke-width="6"/>',
-        aide: corse => corse ? "La balle disparaît en plein vol, puis rebondit sur le mur. Touche l'endroit où elle touche le sol." : "La balle disparaît en plein vol. Touche l'endroit où elle touche le sol.",
+        aide: corse => corse ? "La balle disparaît, puis rebondit sur le mur. Touche le sol là où elle va tomber." : "La balle disparaît en plein vol. Touche le sol là où elle va tomber.",
         jouer(m, corse, fin) {
             const sol = 320, duree = hasard(1.5, 2), sommet = hasard(190, 270), depart = 24;
             // Distance parcourue sans mur ; avec un mur, la balle repart dans l'autre sens
@@ -174,7 +175,7 @@ const JEUX = {
                         decor(); arc(0, t3, VERT); disque(x, sol, 7, ROUGE); disque(...pos(t3), 9, VERT);
                         if (t3 < duree) return true;
                         trait([[x, sol + 24], [arrivee, sol + 24]], ROUGE, 4);
-                        fin(ecart, corse ? 48 : 32, ecart < 4 ? "Pile dessus !" : `Tu es à ${virgule(ecart / L * 100)} % de l'écran du point de chute.`);
+                        fin(ecart, corse ? 48 : 32, "En rouge, ton point. En vert, la vraie chute.", [["Ton écart", ecart < 4 ? "Pile dessus" : ecart < 18 ? "Moins d'une balle" : `${virgule(ecart / 18)} balles`]]);
                         return false;
                     });
                 });
@@ -186,30 +187,30 @@ const JEUX = {
     angle: {
         nom: "Angle", famille: "classiques", couleur: "#38bdf8", resume: "Ouvre au bon degré",
         icone: '<path d="M12 80H92" stroke="#121212" stroke-width="5" stroke-dasharray="9 8"/><path d="M12 80L70 16" stroke="#121212" stroke-width="7" stroke-linecap="round"/><path d="M50 80A38 38 0 0 0 38 52" fill="none" stroke="#121212" stroke-width="5"/>',
-        aide: corse => corse ? "Tourne la barre dans le sens inverse des aiguilles d'une montre. L'angle fait plus d'un tour ! Relâche pour valider." : "Tourne la barre dans le sens inverse des aiguilles d'une montre jusqu'à l'angle demandé. Relâche pour valider.",
+        aide: corse => corse ? "Tourne la barre dans le sens inverse d'une montre. Le départ est penché, et un tour fait 360°." : "Tourne la barre dans le sens inverse d'une montre jusqu'à l'angle demandé, puis relâche.",
         jouer(m, corse, fin) {
-            let but; do { but = corse ? entier(380, 700) : entier(20, 340); } while (but % 45 < 5 || but % 45 > 40);
+            let but; do { but = corse ? entier(200, 450) : entier(20, 340); } while (but % 45 < 5 || but % 45 > 40);
             m.solution = but;
-            const cx = L / 2, cy = 195, r = 135;
+            const cx = L / 2, cy = 195, r = 135, base0 = m.depart = corse ? entier(25, 335) : 0;  // corsé : la ligne de départ n'est pas à plat
             let angle = 0, avant = null;
-            const bout = (a, k = r) => [cx + k * Math.cos(a * Math.PI / 180), cy - k * Math.sin(a * Math.PI / 180)];
+            const bout = (a, k = r) => [cx + k * Math.cos((a + base0) * Math.PI / 180), cy - k * Math.sin((a + base0) * Math.PI / 180)];
             // Spirale : on voit combien de tours ont été faits
             const spirale = (a, couleur, base) => { const n = Math.max(2, Math.ceil(a / 4)); trait(Array.from({length: n + 1}, (_, i) => bout(a * i / n, base + a * i / n / 14)), couleur, 4); };
             const dessiner = () => {
                 effacer(); texte(`${but}°`, 56, 48, 38);
-                trait([[cx, cy], [cx + r + 25, cy]], "#9ca3af", 3, [8, 8]); spirale(angle, "#0284c7", 34);
+                trait([[cx, cy], bout(0, r + 20)], "#9ca3af", 3, [8, 8]); spirale(angle, "#0284c7", 34);
                 trait([[cx, cy], bout(angle)], NOIR, 6); disque(...bout(angle), 15, NOIR); disque(cx, cy, 7, NOIR);
             };
             dessiner();
             glisser(m, ([x, y], debut) => {
                 const a = Math.atan2(cy - y, x - cx) * 180 / Math.PI;
-                if (!debut) { let d = a - avant; d -= 360 * Math.round(d / 360); angle = borner(angle + d, 0, 760); }
+                if (!debut) { let d = a - avant; d -= 360 * Math.round(d / 360); angle = borner(angle + d, 0, 540); }
                 avant = a; dessiner();
             }, () => {
                 if (angle < 5) return;
                 const ecart = Math.abs(angle - but);
                 dessiner(); trait([[cx, cy], bout(but, r + 12)], VERT, 6);
-                fin(ecart, corse ? 14 : 8, `Tu as fait ${Math.round(angle)}° au lieu de ${but}°.`);
+                fin(ecart, corse ? 14 : 8, "Le trait vert montre le bon angle.", [["Toi", `${Math.round(angle)}°`], ["Le but", `${but}°`]]);
             });
         },
     },
@@ -217,7 +218,7 @@ const JEUX = {
     tempo: {
         nom: "Tempo", famille: "classiques", couleur: "#f472b6", resume: "Garde le rythme",
         icone: '<path d="M10 50V50M26 30V70M42 12V88M58 30V70M74 12V88M90 38V62" stroke="#121212" stroke-width="8" stroke-linecap="round"/>',
-        aide: corse => corse ? "Tape avec les 4 battements. Ensuite, tape 8 fois à contretemps, pile entre deux battements." : "Tape avec les 4 battements, puis continue seul 8 fois, au même rythme. Monte le son.",
+        aide: corse => corse ? "Tape avec les 4 battements, puis 8 fois à contretemps, pile entre deux battements. Monte le son." : "Tape avec les 4 battements, puis continue seul 8 fois au même rythme. Monte le son.",
         jouer(m, corse, fin) {
             const bpm = entier(75, 130), T = m.solution = 60000 / bpm, guides = [], seuls = [];
             let t0 = null, eclat = 0;
@@ -233,12 +234,12 @@ const JEUX = {
                 const fautes = seuls.map((t, i) => Math.abs(t - (t0 + (4 + i) * T + demi + retard)));
                 while (fautes.length < 8) fautes.push(T / 2);
                 const moyenne = fautes.reduce((a, b) => a + b, 0) / 8;
-                let phrase = `En moyenne ${Math.round(moyenne)} millisecondes d'écart par frappe.`;
+                let phrase = "Une seconde fait 1000 millisecondes (ms).";
                 if (seuls.length > 2) {
                     const mien = (seuls[seuls.length - 1] - seuls[0]) / (seuls.length - 1);
-                    phrase += Math.abs(mien - T) < T * 0.02 ? " Tempo tenu !" : mien < T ? " Tu as accéléré." : " Tu as ralenti.";
+                    phrase = Math.abs(mien - T) < T * 0.02 ? "Tempo tenu !" : mien < T ? "Tu as un peu accéléré." : "Tu as un peu ralenti.";
                 }
-                dessiner("Fini"); fin(moyenne, corse ? 85 : 60, phrase);
+                dessiner("Fini"); fin(moyenne, corse ? 85 : 60, phrase, [["Ton écart par frappe", `${Math.round(moyenne)} ms`]]);
             };
             const taper = ev => {
                 if (t0 === null || m.finie) return;
@@ -264,28 +265,25 @@ const JEUX = {
     },
 
     partage: {
-        nom: "Partage", famille: "classiques", couleur: "#facc15", resume: "Coupe à la bonne fraction",
+        nom: "Partage", famille: "classiques", couleur: "#facc15", resume: "Coupe au bon pourcentage",
         icone: '<path d="M8 50H92" stroke="#121212" stroke-width="7" stroke-linecap="round"/><path d="M62 24V76" stroke="#121212" stroke-width="7" stroke-linecap="round"/><path d="M8 36V64M92 36V64" stroke="#121212" stroke-width="5" stroke-linecap="round"/>',
-        aide: corse => corse ? "Place le repère à la fraction demandée. Attention, elle dépasse la ligne ! Relâche pour valider." : "Glisse le repère à la fraction demandée, en partant du bon côté. Relâche pour valider.",
+        aide: corse => corse ? "Place le repère au pourcentage demandé. Attention, il dépasse la ligne !" : "Glisse le repère au pourcentage demandé, puis relâche.",
         jouer(m, corse, fin) {
-            const long = corse ? hasard(130, 175) : hasard(260, 340), y = 200, gauche = alea() < 0.5;
-            let valeur, ecrit;
-            if (corse) { const [a, b] = [[4, 3], [5, 3], [7, 4], [8, 5], [9, 5], [9, 7], [11, 8], [13, 7]][entier(0, 7)]; valeur = a / b; ecrit = `${a}/${b}`; }
-            else if (alea() < 0.5) { const p = entier(6, 94); valeur = p / 100; ecrit = `${p} %`; }
-            else { const [a, b] = [[1, 3], [2, 3], [2, 5], [3, 5], [1, 6], [5, 6], [2, 7], [3, 7], [5, 7], [3, 8], [5, 8], [7, 8], [2, 9], [7, 9]][entier(0, 13)]; valeur = a / b; ecrit = `${a}/${b}`; }
-            const x0 = gauche ? (corse ? 25 : (L - long) / 2) : (corse ? L - 25 : (L + long) / 2), sens = gauche ? 1 : -1;
+            const long = corse ? hasard(130, 175) : hasard(250, 310), y = 200, gauche = alea() < 0.5;
+            const pct = corse ? entier(23, 37) * 5 : entier(6, 94), valeur = pct / 100;
+            const x0 = gauche ? (corse ? 34 : (L - long) / 2) : (corse ? L - 34 : (L + long) / 2), sens = gauche ? 1 : -1;
             const but = m.solution = x0 + sens * long * valeur;
             const dessiner = x => {
-                effacer(); texte(ecrit, L / 2, 70, 46); texte(`en partant de la ${gauche ? "gauche" : "droite"}`, L / 2, 100, 18);
+                effacer(); texte(`${pct} %`, L / 2, 84, 62);
                 trait([[x0, y], [x0 + sens * long, y]], NOIR, 6); trait([[x0, y - 14], [x0, y + 14]], NOIR, 6); trait([[x0 + sens * long, y - 14], [x0 + sens * long, y + 14]], NOIR, 6);
-                disque(x0, y + 38, 6, NOIR);
+                texte("0 %", x0, y + 62, 24); texte("100 %", x0 + sens * long, y + 62, 24);
                 if (x !== null) { trait([[x, y - 34], [x, y + 34]], ROUGE, 5); disque(x, y - 40, 9, ROUGE); }
             };
             let x = null; dessiner(null);
             glisser(m, p => { x = borner(p[0], 4, L - 4); dessiner(x); }, () => {
                 const ecart = Math.abs(x - but) / long;
                 trait([[but, y - 34], [but, y + 34]], VERT, 5);
-                fin(ecart, corse ? 0.1 : 0.05, `Tu as coupé à ${virgule((x - x0) * sens / long * 100)} % au lieu de ${virgule(valeur * 100)} %.`);
+                fin(ecart, corse ? 0.1 : 0.05, "Le trait vert montre le bon endroit.", [["Toi", `${virgule((x - x0) * sens / long * 100).replace(",0", "")} %`], ["Le but", `${pct} %`]]);
             });
         },
     },
@@ -293,7 +291,7 @@ const JEUX = {
     couleur: {
         pret: true, nom: "Couleur", famille: "inedits", couleur: "#c084fc", resume: "Retrouve-la de mémoire",
         icone: '<circle cx="36" cy="40" r="24" fill="#ef4444"/><circle cx="64" cy="40" r="24" fill="#2563eb"/><circle cx="50" cy="64" r="24" fill="#121212"/>',
-        aide: () => "Retiens bien cette couleur : tu as 3 secondes. Ensuite, tu la recrées de mémoire.",
+        aide: corse => `Retiens bien cette couleur : tu as ${corse ? "1 seconde" : "3 secondes"}. Ensuite, tu la recrées de mémoire.`,
         jouer(m, corse, fin) {
             const but = m.solution = [entier(0, 359), entier(35, 90), entier(30, 72)], css = ([h, s, l]) => `hsl(${h} ${s}% ${l}%)`;
             const fond = (c, x = 0, l = L) => { ctx.fillStyle = css(c); ctx.fillRect(x, 0, l, H); };
@@ -307,9 +305,10 @@ const JEUX = {
                     return el("label", {class: "reglage"}, nom, c);
                 };
                 commandes(curseur("Teinte", 0, 359), curseur("Intensité", 1, 100), curseur("Lumière", 2, 100), el("button", {type: "button", class: "noir", onclick: () => {
-                    fond(but, L / 2, L / 2); texte("La tienne", L / 4, H - 24, 20, mien[2] > 55 ? NOIR : "#fff"); texte("La vraie", L * 3 / 4, H - 24, 20, but[2] > 55 ? NOIR : "#fff");
+                    fond(but, L / 2, L / 2);
                     const a = hslVersLab(...mien), b = hslVersLab(...but), ecart = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-                    fin(ecart, corse ? 26 : 20, ecart < 6 ? "Presque impossible à distinguer !" : ecart < 20 ? "La même famille, à une nuance près." : "Ta mémoire a repeint le mur.");
+                    fin(ecart, corse ? 26 : 20, ecart < 6 ? "Presque impossible à distinguer !" : ecart < 20 ? "La même famille, à une nuance près." : "Ta mémoire a repeint le mur.",
+                        [["La tienne", "", pastille(css(mien))], ["La vraie", "", pastille(css(but))]]);
                 }}, "Valider"));
             }, corse ? 1000 : 3000);
         },
@@ -318,13 +317,13 @@ const JEUX = {
     moitie: {
         nom: "Moitié", famille: "inedits", couleur: "#f87171", resume: "Coupe en deux parts égales",
         icone: '<path d="M22 24L60 12 90 40 76 84 34 88 10 60Z" fill="#121212"/><path d="M34 4L64 98" stroke="#f87171" stroke-width="7"/>',
-        aide: () => "Trace une ligne qui coupe la forme en deux parts de même taille. Relâche pour couper.",
+        aide: () => "Trace une ligne qui coupe la forme en deux parts de même taille.",
         jouer(m, corse, fin) {
             const forme = patate(), {aire, centre} = aireEtCentre(forme);
             m.solution = centre;
             // Version corsée : la coupe doit passer par un point imposé, loin du centre
             const angle = hasard(0, 6), pivot = corse ? [centre[0] + 45 * Math.cos(angle), centre[1] + 45 * Math.sin(angle)] : null;
-            if (corse) dire("Coupe la forme en deux parts égales. La ligne passe forcément par le point blanc.");
+            if (corse) dire("Coupe la forme en deux parts égales, en passant par le point blanc.");
             const dessiner = () => { effacer(); remplir(forme, "#b91c1c"); if (pivot) { disque(...pivot, 11, NOIR); disque(...pivot, 7, "#fff"); } };
             const droite = (a, b, c) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / d * 600, (b[1] - a[1]) / d * 600]; trait([[a[0] - u[0], a[1] - u[1]], [a[0] + u[0], a[1] + u[1]]], c, 4); };
             let a = null, b = null; dessiner();
@@ -333,7 +332,7 @@ const JEUX = {
                 const morceau = cote(forme, a, b), part = morceau.length > 2 ? aireEtCentre(morceau).aire / aire * 100 : 0;
                 if (part < 1 || part > 99) { dessiner(); dire("Ta ligne doit traverser la forme. Recommence !"); return; }
                 dessiner(); remplir(morceau, "#fca5a5"); droite(a, b, NOIR);
-                fin(Math.abs(part - 50), 5, `Tu as coupé ${virgule(Math.max(part, 100 - part))} % contre ${virgule(Math.min(part, 100 - part))} %.`);
+                fin(Math.abs(part - 50), 5, "Tes deux parts :", [["Toi", `${virgule(Math.max(part, 100 - part))} / ${virgule(Math.min(part, 100 - part))}`], ["Le but", "50 / 50"]]);
             });
         },
     },
@@ -341,7 +340,7 @@ const JEUX = {
     equilibre: {
         pret: true, nom: "Équilibre", famille: "inedits", couleur: "#2dd4bf", resume: "Trouve le centre",
         icone: '<path d="M8 34L44 22 92 30 74 54 24 52Z" fill="#121212"/><path d="M50 56L68 92H32Z" fill="#121212"/>',
-        aide: () => "Imagine cette forme découpée dans du carton. Touche le point où elle tiendrait en équilibre sur un doigt.",
+        aide: () => "Touche le point où cette forme en carton tiendrait en équilibre sur ton doigt.",
         jouer(m, corse, fin) {
             const forme = patate(), {centre} = aireEtCentre(forme);
             m.solution = centre;
@@ -351,7 +350,7 @@ const JEUX = {
                 if (m.finie) return;
                 const p = position(ev), ecart = Math.hypot(p[0] - centre[0], p[1] - centre[1]);
                 effacer(); remplir(forme, "#0f766e"); trait([p, centre], "#fff", 3); disque(...centre, 9, "#4ade80"); disque(...p, 8, ROUGE);
-                fin(ecart, corse ? 26 : 18, ecart < 6 ? "Elle ne bouge pas d'un millimètre !" : ecart < 25 ? "Elle penche un peu, mais elle tient." : "Et… elle tombe par terre.");
+                fin(ecart, corse ? 26 : 18, ecart < 6 ? "Elle ne bouge pas d'un millimètre !" : ecart < 25 ? "Elle penche un peu, mais elle tient." : "Et… elle tombe par terre.", [["Ton point", ecart < 6 ? "Plein centre" : ecart < 15 ? "Tout près du centre" : ecart < 35 ? "Un peu à côté" : "Loin du centre"]]);
             });
         },
     },
@@ -373,7 +372,7 @@ const JEUX = {
                     if (r < 12) return;
                     const ecart = Math.abs(r - but) / but;
                     dessiner(); ctx.strokeStyle = "#65a30d"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(L / 2, H / 2, but, 0, 7); ctx.stroke();
-                    fin(ecart, 0.1, ecart < 0.02 ? "Exactement la même taille !" : `Ton cercle est ${virgule(ecart * 100)} % trop ${r > but ? "grand" : "petit"}.`);
+                    fin(ecart, 0.1, "Le trait vert montre la bonne taille.", [["Ton cercle", ecart < 0.01 ? "La même taille" : `${virgule(ecart * 100)} % trop ${r > but ? "grand" : "petit"}`]]);
                 };
                 const gonfler = () => { if (gonfle || m.finie) return; gonfle = true; avant = performance.now(); m.animer(() => {
                     if (!gonfle) return false;
@@ -387,7 +386,7 @@ const JEUX = {
     },
 
     mosaique: {
-        pret: true, nom: "Mosaïque", famille: "inedits", couleur: "#818cf8", resume: "Quelle part de noir ?",
+        pret: true, nom: "Mosaïque", famille: "inedits", couleur: "#818cf8", resume: "Quelle part de noir ?",
         icone: '<g fill="#121212"><path d="M10 10h20v20H10zM50 10h20v20H50zM30 30h20v20H30zM70 30h20v20H70zM10 50h20v20H10zM30 70h20v20H30zM50 50h20v20H50zM70 70h20v20H70z"/></g>',
         aide: corse => `Une mosaïque s'affiche ${corse ? "1 seconde" : "2 secondes"}. Estime quel pourcentage des cases est noir.`,
         jouer(m, corse, fin) {
@@ -402,7 +401,7 @@ const JEUX = {
                 c.addEventListener("input", () => { if (!m.finie) montrer(); });
                 montrer(); dire("Règle le pourcentage de cases noires.");
                 commandes(el("label", {class: "reglage"}, "Noir", c), el("button", {type: "button", class: "noir", onclick: () => {
-                    dessiner(); fin(Math.abs(c.value - pct), 8, `Il y avait ${virgule(pct)} % de noir. Tu as dit ${c.value} %.`);
+                    dessiner(); fin(Math.abs(c.value - pct), 8, "La revoilà.", [["Toi", `${c.value} % de noir`], ["En vrai", `${virgule(pct)} % de noir`]]);
                 }}, "Valider"));
             }, corse ? 1000 : 2000);
         },
@@ -411,7 +410,7 @@ const JEUX = {
     suite: {
         pret: true, nom: "Suite", famille: "tete", couleur: "#fca5a5", resume: "Répète les couleurs",
         icone: '<g><path d="M8 8h38v38H8z" fill="#dc2626"/><path d="M54 8h38v38H54z" fill="#1d4ed8"/><path d="M8 54h38v38H8z" fill="#15803d"/><path d="M54 54h38v38H54z" fill="#121212"/></g>',
-        aide: corse => `Regarde les cases s'allumer, puis touche-les dans le même ordre. La suite s'allonge à chaque tour${corse ? ", et elle va vite" : ""}.`,
+        aide: corse => `Regarde les cases s'allumer, puis touche-les dans le même ordre. La suite s'allonge${corse ? ", et elle va vite" : ""}.`,
         jouer(m, corse, fin) {
             const maxi = corse ? 9 : 8, rythme = corse ? 330 : 480, ordre = m.solution = Array.from({length: maxi}, () => entier(0, 3));
             const cases = [["#b91c1c", "#fca5a5", 262], ["#1d4ed8", "#93c5fd", 330], ["#15803d", "#86efac", 392], ["#a16207", "#fde047", 523]];
@@ -430,10 +429,10 @@ const JEUX = {
                 if (m.finie || rendu < 0) return;
                 const [x, y] = position(ev), i = (x > L / 2 ? 1 : 0) + (y > H / 2 ? 2 : 0);
                 allumer(i);
-                if (i !== ordre[rendu]) { const n = Math.max(reussie, rendu); return fin(enPoints(100 * n / maxi), 1, `Raté ! Tu as retenu ${n} couleur${n > 1 ? "s" : ""} sur ${maxi}.`); }
+                if (i !== ordre[rendu]) { const n = Math.max(reussie, rendu); return fin(enPoints(100 * n / maxi), 1, "La suite s'arrête là.", [["Tu as retenu", `${n} couleur${n > 1 ? "s" : ""} sur ${maxi}`]]); }
                 if (++rendu < longueur) return;
                 reussie = longueur;
-                if (longueur === maxi) return fin(0, 1, `Sans faute, jusqu'à ${maxi} couleurs !`);
+                if (longueur === maxi) return fin(0, 1, "Sans faute, jusqu'au bout !", [["Tu as retenu", `${maxi} couleurs sur ${maxi}`]]);
                 longueur++; rendu = -1; m.plusTard(montrer, 600);
             });
             montrer();
@@ -455,7 +454,7 @@ const JEUX = {
                     if (!v || m.finie) return;
                     const bons = [...nombre].filter((c, i) => c === v[i]).length;
                     effacer(); texte(nombre, L / 2, H / 2 - 20, 58, VERT); texte(v, L / 2, H / 2 + 50, 58, v === nombre ? VERT : ROUGE);
-                    fin(enPoints(100 * (bons / n) ** 1.5), 1, bons === n ? "Tout juste !" : `${bons} chiffre${bons > 1 ? "s" : ""} sur ${n} à la bonne place.`);
+                    fin(enPoints(100 * (bons / n) ** 1.5), 1, `${bons} chiffre${bons > 1 ? "s" : ""} sur ${n} à la bonne place.`, [["Toi", v], ["Le nombre", nombre]]);
                 };
                 champ.addEventListener("keydown", ev => { if (ev.key === "Enter") valider(); });
                 commandes(el("div", {class: "nombre"}, champ, el("button", {type: "button", class: "noir", onclick: valider}, "Valider")));
@@ -489,7 +488,7 @@ const JEUX = {
                     effacer(); formes.forEach(poser);
                     const ecarts = cibles.map((f, i) => { trait([touches[i], [f.x, f.y]], ROUGE, 3, [5, 5]); disque(...touches[i], 7, ROUGE); return Math.max(0, Math.hypot(touches[i][0] - f.x, touches[i][1] - f.y) - 15); });
                     const moyen = ecarts.reduce((a, b) => a + b, 0) / 3;
-                    fin(moyen, corse ? 65 : 45, moyen < 8 ? "Mémoire photographique !" : moyen < 50 ? "Tu avais presque tout retenu." : "Elles ont dû bouger… ou pas.");
+                    fin(moyen, corse ? 65 : 45, moyen < 8 ? "Mémoire photographique !" : moyen < 50 ? "Tu avais presque tout retenu." : "Elles ont dû bouger… ou pas.", [["Tes trois points", moyen < 8 ? "En plein dessus" : moyen < 30 ? "Tout près" : moyen < 80 ? "Pas loin" : "À côté"]]);
                 });
             }, corse ? 3000 : 4000);
         },
@@ -511,7 +510,7 @@ const JEUX = {
                     if (m.finie) return;
                     const justes = [...mes].filter(i => bonnes.has(i)).length;
                     dessiner(i => bonnes.has(i) ? (mes.has(i) ? VERT : "#86efac") : mes.has(i) ? ROUGE : vide);
-                    fin(enPoints(100 * (justes / k) ** 1.5), 1, justes === k ? "Toutes retrouvées !" : `${justes} case${justes > 1 ? "s" : ""} sur ${k}.`);
+                    fin(enPoints(100 * (justes / k) ** 1.5), 1, "En vert, les bonnes cases.", [["Tu as retrouvé", `${justes} case${justes > 1 ? "s" : ""} sur ${k}`]]);
                 }}, "Valider");
                 m.ecouter("pointerdown", ev => {
                     const [x, y] = position(ev), c = Math.floor((x - x0) / t), l = Math.floor((y - y0) / t), i = l * n + c;
@@ -527,7 +526,7 @@ const JEUX = {
     cercle: {
         nom: "Cercle", famille: "tete", couleur: "#f0abfc", resume: "Trace un rond parfait",
         icone: '<path d="M50 12C76 10 90 30 88 52S70 90 48 88 10 70 12 48 30 13 50 12" fill="none" stroke="#121212" stroke-width="7" stroke-linecap="round"/>',
-        aide: corse => corse ? "Trace un cercle parfait à main levée, d'un seul trait, avec le point noir pile au centre." : "Trace un cercle parfait à main levée, d'un seul trait. Relâche quand il est fermé.",
+        aide: corse => corse ? "Trace un cercle parfait d'un seul trait, avec le point noir pile au centre." : "Trace un cercle parfait d'un seul trait. Relâche quand il est fermé.",
         jouer(m, corse, fin) {
             const centre = corse ? [hasard(150, 250), hasard(150, 210)] : null;
             let pts = [];
@@ -544,7 +543,7 @@ const JEUX = {
                 if (Math.abs(tour) < 5.6) return rate("Il n'est pas fermé. Recommence !");
                 const ecart = Math.sqrt(rayons.reduce((s, v) => s + (v - r) ** 2, 0) / rayons.length) / r * 100, trou = Math.hypot(pts[0][0] - pts.at(-1)[0], pts[0][1] - pts.at(-1)[1]) / r * 5;
                 m.solution = r; ctx.strokeStyle = VERT; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(...c, r, 0, 7); ctx.stroke();
-                fin(ecart + Math.max(0, trou - 1), corse ? 9 : 6, ecart < 2.5 ? "Un compas n'aurait pas fait mieux." : `Ton cercle s'écarte de ${virgule(ecart)} % en moyenne.`);
+                fin(ecart + Math.max(0, trou - 1), corse ? 9 : 6, ecart < 2.5 ? "Un compas n'aurait pas fait mieux." : "En vert, le cercle parfait.", [["Ton cercle est rond à", `${virgule(100 - ecart)} %`]]);
             });
         },
     },
@@ -552,7 +551,7 @@ const JEUX = {
     reflexe: {
         pret: true, nom: "Réflexe", famille: "tete", couleur: "#bef264", resume: "Touche dès que c'est vert",
         icone: '<path d="M58 6L20 56H46L38 94 80 40H54Z" fill="#121212"/>',
-        aide: corse => corse ? "Touche l'écran dès qu'il devient vert. Attention, l'orange est un piège ! Trois essais." : "Touche l'écran dès qu'il devient vert, le plus vite possible. Trois essais.",
+        aide: corse => corse ? "Touche dès que l'écran devient vert. L'orange est un piège ! Trois essais." : "Touche dès que l'écran devient vert. Trois essais.",
         jouer(m, corse, fin) {
             const essais = m.solution = Array.from({length: 3}, () => ({attente: hasard(1200, 3200), piege: corse && alea() < 0.7})), temps = [];
             let vert = null, attend = false;
@@ -567,7 +566,7 @@ const JEUX = {
                 temps.push(ms); attend = false; fond("#262626", message); dire(`Essai ${temps.length} sur 3.`);
                 if (temps.length < 3) return m.plusTard(essayer, 1000);
                 const moyen = temps.reduce((a, b) => a + b, 0) / 3;
-                fin(Math.max(0, moyen - 260), 150, `${Math.round(moyen)} millisecondes en moyenne${temps.includes(800) ? ", faux départs compris" : ""}.`);
+                fin(Math.max(0, moyen - 260), 150, temps.includes(800) ? "Un départ trop tôt compte 800 ms." : "Moyenne de tes trois essais.", [["Ton temps", `${Math.round(moyen)} ms`], ["Pour 100 points", "260 ms"]]);
             };
             m.ecouter("pointerdown", () => { if (m.finie || !attend) return; if (vert === null) noter(800, "Trop tôt !"); else { const ms = Math.min(800, performance.now() - vert); noter(ms, `${Math.round(ms)} ms`); } });
             essayer();
@@ -577,7 +576,7 @@ const JEUX = {
     chrono: {
         nom: "Chrono", famille: "tete", couleur: "#fcd34d", resume: "Arrête au bon moment",
         icone: '<circle cx="50" cy="56" r="34" fill="none" stroke="#121212" stroke-width="7"/><path d="M50 56V34M42 8H58" stroke="#121212" stroke-width="7" stroke-linecap="round"/>',
-        aide: corse => corse ? "Compte dans ta tête et arrête le chrono au temps demandé. Il est caché dès le départ." : "Arrête le chrono au temps demandé. Il se cache au bout de 2 secondes.",
+        aide: corse => corse ? "Arrête le chrono au temps demandé. Il est caché dès le départ : compte dans ta tête." : "Arrête le chrono au temps demandé. Il se cache au bout de 2 secondes.",
         jouer(m, corse, fin) {
             const but = m.solution = entier(corse ? 80 : 50, corse ? 140 : 90) / 10;
             const dessiner = (t, c = NOIR) => { effacer(); texte(`Objectif : ${virgule(but)} s`, L / 2, 70, 30); texte(t, L / 2, 220, 74, c); };
@@ -590,7 +589,7 @@ const JEUX = {
                     if (m.finie || t < 0.5) return;
                     const e = Math.abs(t - but);
                     m.finie = true; dessiner(virgule(t, 2), e < 0.3 ? VERT : ROUGE);
-                    fin(e / but, 0.09, e < 0.1 ? "Réglé comme une horloge !" : `${virgule(e, 2)} seconde trop ${t < but ? "tôt" : "tard"}.`);
+                    fin(e / but, 0.09, e < 0.1 ? "Réglé comme une horloge !" : t < but ? "Un peu trop tôt." : "Un peu trop tard.", [["Toi", `${virgule(t, 2)} s`], ["Le but", `${virgule(but, 2)} s`]]);
                 }}, "Stop");
                 commandes(stop); stop.focus({preventScroll: true});
             }}, "Démarrer");
@@ -601,7 +600,7 @@ const JEUX = {
     calcul: {
         pret: true, nom: "Calcul", famille: "tete", couleur: "#c4b5fd", resume: "20 secondes de calcul",
         icone: '<path d="M10 28H42M26 12V44M60 28H90M14 60L38 84M38 60L14 84M60 66H90M60 80H90" stroke="#121212" stroke-width="7" stroke-linecap="round"/>',
-        aide: () => "Tu as 20 secondes pour trouver un maximum de bonnes réponses. Une erreur retire un point.",
+        aide: () => "20 secondes pour trouver un maximum de bonnes réponses. Une erreur en retire une.",
         jouer(m, corse, fin) {
             const but = corse ? 8 : 10, liste = m.solution = Array.from({length: 60}, () => {
                 const s = entier(0, 2), [a, b] = s === 2 ? (corse ? [entier(4, 12), entier(6, 13)] : [entier(2, 9), entier(2, 9)]) : corse ? [entier(24, 89), entier(13, 79)] : [entier(6, 40), entier(3, 19)];
@@ -611,7 +610,7 @@ const JEUX = {
                 return {texte: `${x} ${"+−×"[s]} ${y}`, v, choix};
             });
             let i = 0, net = 0, reste = 20, debut = performance.now();
-            const dessiner = () => { effacer(); texte(liste[i].texte, L / 2, 190, 68); texte(`${net} point${Math.abs(net) > 1 ? "s" : ""}`, L / 2, 320, 26); ctx.fillStyle = "#7c3aed"; ctx.fillRect(0, 0, L * reste / 20, 12); };
+            const dessiner = () => { effacer(); texte(liste[i].texte, L / 2, 190, 68); texte(`${net} bonne${Math.abs(net) > 1 ? "s" : ""}`, L / 2, 320, 26); ctx.fillStyle = "#7c3aed"; ctx.fillRect(0, 0, L * reste / 20, 12); };
             const poser = () => commandes(el("div", {class: "cote"}, ...liste[i].choix.map(c => el("button", {type: "button", class: "noir", onclick: () => {
                 if (m.finie) return;
                 const juste = c === liste[i].v; net += juste ? 1 : -1; bip(juste ? 660 : 180, 0, 0.1); i++; poser(); dessiner();
@@ -621,7 +620,7 @@ const JEUX = {
                 if (m.finie) return false;
                 reste = 20 - (performance.now() - debut) / 1000;
                 if (reste > 0) { dessiner(); return true; }
-                m.finie = true; reste = 0; dessiner(); fin(Math.max(0, but - net), but * 0.45, `${net} point${Math.abs(net) > 1 ? "s" : ""} en 20 secondes.`);
+                m.finie = true; reste = 0; dessiner(); fin(Math.max(0, but - net), but * 0.45, "Chaque erreur a retiré une bonne réponse.", [["Toi", `${net} bonne${Math.abs(net) > 1 ? "s" : ""}`], ["Pour 100 points", `${but} bonnes`]]);
                 return false;
             });
         },
@@ -630,7 +629,7 @@ const JEUX = {
     intrus: {
         pret: true, nom: "Intrus", famille: "tete", couleur: "#67e8f9", resume: "La case d'une autre teinte",
         icone: '<g fill="#121212"><path d="M8 8h24v24H8zM38 8h24v24H38zM68 8h24v24H68zM8 38h24v24H8zM68 38h24v24H68zM8 68h24v24H8zM38 68h24v24H38zM68 68h24v24H68z"/></g><path d="M38 38h24v24H38z" fill="#fff"/>',
-        aide: () => "Une case n'a pas tout à fait la même couleur que les autres. Trouves-en un maximum en 20 secondes. Une erreur coûte 2 secondes.",
+        aide: () => "Touche la case qui n'a pas la même couleur que les autres. Tu as 20 secondes, une erreur en coûte 2.",
         jouer(m, corse, fin) {
             const but = corse ? 11 : 13, tours = m.solution = Array.from({length: 40}, (_, k) => {
                 const n = Math.min(7, 3 + Math.floor((k + (corse ? 3 : 0)) / 3));
@@ -653,7 +652,7 @@ const JEUX = {
                 if (m.finie) return false;
                 dessiner();
                 if (performance.now() < echeance && k < 39) return true;
-                m.finie = true; fin(Math.max(0, but - k), but * 0.4, `${k} intrus démasqué${k > 1 ? "s" : ""}.`);
+                m.finie = true; fin(Math.max(0, but - k), but * 0.4, "Le temps est écoulé.", [["Toi", `${k} intrus`], ["Pour 100 points", `${but} intrus`]]);
                 return false;
             });
         },
@@ -662,7 +661,7 @@ const JEUX = {
     ordre: {
         pret: true, nom: "Ordre", famille: "tete", couleur: "#fda4af", resume: "Touche-les dans l'ordre",
         icone: '<g fill="#121212" font-family="sans-serif" font-weight="800" font-size="36"><text x="8" y="40">3</text><text x="62" y="34">1</text><text x="36" y="66">4</text><text x="66" y="92">2</text></g>',
-        aide: corse => corse ? "Touche les nombres à l'envers, de 16 à 1, le plus vite possible. Une erreur coûte 1 seconde." : "Touche les nombres dans l'ordre, de 1 à 12, le plus vite possible. Une erreur coûte 1 seconde.",
+        aide: corse => corse ? "Touche les nombres à l'envers, de 16 à 1, le plus vite possible. Une erreur coûte 1 seconde." : "Touche les nombres de 1 à 12, le plus vite possible. Une erreur coûte 1 seconde.",
         jouer(m, corse, fin) {
             const cols = 4, rangs = corse ? 4 : 3, n = cols * rangs, nombres = m.solution = Array.from({length: n}, (_, i) => i + 1), l = 96, h = 340 / rangs;
             for (let i = n - 1; i > 0; i--) { const j = entier(0, i); [nombres[i], nombres[j]] = [nombres[j], nombres[i]]; }
@@ -680,23 +679,137 @@ const JEUX = {
                 suivant += corse ? -1 : 1; bip(520 + 20 * n - 20 * Math.abs(suivant), 0, 0.06); dessiner();
                 if (suivant >= 1 && suivant <= n) return;
                 const t = (performance.now() - debut) / 1000 + malus;
-                fin(Math.max(0, t - (corse ? 13 : 8)), corse ? 10 : 7, `Fini en ${virgule(t)} secondes${malus ? `, dont ${malus} de pénalité` : ""}.`);
+                fin(Math.max(0, t - (corse ? 13 : 8)), corse ? 10 : 7, malus ? `Dont ${malus} seconde${malus > 1 ? "s" : ""} de pénalité.` : "Sans aucune erreur.", [["Ton temps", `${virgule(t)} s`], ["Pour 100 points", `${corse ? 13 : 8} s`]]);
             });
         },
     },
 };
 
-const mention = s => s >= 95 ? "Œil bionique. Qui peut faire mieux ?" : s >= 85 ? "Énorme !" : s >= 70 ? "Très solide." : s >= 50 ? "Pas mal, mais ça se rejoue." : s >= 30 ? "Tes sens dormaient encore." : "On va dire que c'était l'échauffement.";
+// Une phrase pour chaque note. Une réponse proche doit sonner comme une réussite.
+const mention = s => s >= 97 ? "Parfait !" : s >= 90 ? "Incroyable !" : s >= 75 ? "Super précis !" : s >= 55 ? "Bien joué !" : s >= 30 ? "Pas loin !" : s >= 10 ? "Un peu loin cette fois." : "Raté, ça arrive aux meilleurs.";
 
-function confettis() {
-    if (calme) return;
-    const auPif = (a, b) => a + Math.random() * (b - a);  // sans toucher au tirage du jour
-    const toile = el("canvas", {id: "confettis"}), c = toile.getContext("2d"), debut = performance.now();
-    document.body.append(toile); toile.width = innerWidth; toile.height = innerHeight;
-    const bouts = Array.from({length: 120}, () => ({x: innerWidth / 2, y: innerHeight * 0.4, vx: auPif(-9, 9), vy: auPif(-15, -4), a: auPif(0, 6), c: Object.values(JEUX)[Math.floor(auPif(0, 20))].couleur}));
-    (function image() {
-        c.clearRect(0, 0, toile.width, toile.height);
-        for (const b of bouts) { b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.a += 0.1; c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.fillStyle = b.c; c.fillRect(-6, -3, 12, 7); c.restore(); }
-        if (performance.now() - debut < 2500) requestAnimationFrame(image); else toile.remove();
-    })();
+// ---------- Couleur d'une note : du rouge sang (0) au vert éclatant (100) ----------
+const PALIERS = [[0, [110, 6, 18]], [20, [190, 24, 24]], [40, [234, 88, 12]], [60, [250, 190, 20]], [80, [150, 210, 40]], [100, [16, 240, 110]]];
+function couleurNote(p) {
+    const i = Math.max(1, PALIERS.findIndex(([v]) => p <= v)), [a, ca] = PALIERS[i - 1], [b, cb] = PALIERS[i], k = (p - a) / (b - a);
+    return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v) * k)).join(" ")})`;
 }
+const encreNote = p => p < 35 ? "#fff" : NOIR;
+
+// ---------- Résultat d'une épreuve : ce que tu as fait d'abord, les points ensuite ----------
+const pastille = couleur => el("i", {class: "pastille", style: `background:${couleur}`});
+function verdict(points, phrase, resultat = [], m = manche) {
+    const jeton = el("span", {class: "jeton", style: `background:${couleurNote(points)};color:${encreNote(points)}`}), dit = v => { jeton.textContent = `${v} point${v > 1 ? "s" : ""}`; };
+    // Lu en une fois par un lecteur d'écran, sans le compteur qui défile
+    jeton.setAttribute("aria-label", `${points} points sur 100`);
+    dit(calme ? points : 0);
+    if (!calme) m.animer(t => { const k = borner((t - 0.25) / 0.5, 0, 1); dit(Math.round(points * k)); return k < 1; });
+    const long = Math.max(0, ...resultat.map(([, v]) => v.length)) > (resultat.length > 1 ? 9 : 20);
+    return el("div", {class: "verdict"},
+        ...(resultat.length ? [el("div", {class: "tuiles-resultat" + (long ? " long" : "")}, ...resultat.map(([nom, valeur, element]) => el("div", {}, el("small", {}, nom), element || el("b", {}, valeur))))] : []),
+        el("div", {class: "note-resultat"}, el("p", {}, phrase), jeton));
+}
+
+// ---------- Sons ----------
+function cloche(f, quand = 0, duree = 0.7, volume = 0.22) {  // plus doux et plus long que bip : une note avec ses harmoniques
+    if (!audio) return;
+    const t = audio.currentTime + quand;
+    [[1, 1], [2, 0.35], [3.01, 0.12]].forEach(([k, v]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = f * k;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(volume * v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + duree / k);
+        o.connect(g).connect(audio.destination); o.start(t); o.stop(t + duree);
+    });
+}
+const vibrer = motif => { try { navigator.vibrate?.(motif); } catch (e) { /* appareil sans vibreur */ } };
+
+// ---------- Particules : confettis, pluie et étincelles partagent une seule toile ----------
+let particules = [];
+function semer(liste) {
+    if (calme) return;
+    const enCours = document.querySelector("#confettis");
+    particules.push(...liste);
+    if (enCours) return;
+    particules = liste;
+    const toile = el("canvas", {id: "confettis", "aria-hidden": "true"}), c = toile.getContext("2d"), d = Math.min(2, window.devicePixelRatio || 1);
+    document.body.append(toile); toile.width = innerWidth * d; toile.height = innerHeight * d; c.scale(d, d);
+    let avant = performance.now();
+    const image = maintenant => {
+        if (!toile.isConnected) return;
+        const pas = Math.min(3, Math.max(0, maintenant - avant) / 16.7); avant = maintenant;
+        c.clearRect(0, 0, innerWidth, innerHeight);
+        for (const b of particules) {
+            if ((b.attente -= pas) > 0) continue;
+            b.vy = b.vy * b.frein ** pas + b.poids * pas; b.vx *= b.frein ** pas; b.x += (b.vx + Math.sin(b.a) * b.flotte) * pas; b.y += b.vy * pas; b.a += b.tour * pas; b.vie -= pas;
+            c.globalAlpha = borner(b.vie / 20, 0, 1); c.fillStyle = b.c;
+            if (b.rond) { c.beginPath(); c.arc(b.x, b.y, b.t * borner(b.vie / 30, 0, 1), 0, 7); c.fill(); continue; }
+            // Le papier tourne sur lui-même : sa largeur change comme s'il se retournait
+            c.save(); c.translate(b.x, b.y); c.rotate(b.a * 0.6); c.scale(1, Math.cos(b.a * 1.7)); c.fillRect(-b.t / 2, -b.t / 3.4, b.t, b.t / 1.7); c.restore();
+        }
+        particules = particules.filter(b => b.vie > 0 && b.y < innerHeight + 30);
+        if (particules.length) requestAnimationFrame(image); else toile.remove();
+    };
+    requestAnimationFrame(image);
+}
+const FETE = ["#facc15", "#fb7185", "#38bdf8", "#4ade80", "#c084fc", "#fb923c", "#ffffff"];
+const auPif = (a, b) => a + Math.random() * (b - a);  // sans toucher au tirage du jour
+const papier = o => ({x: 0, y: 0, vx: 0, vy: 0, a: auPif(0, 6), tour: auPif(0.06, 0.2), t: auPif(9, 16), c: FETE[Math.floor(auPif(0, FETE.length))], poids: 0.28, frein: 0.975, flotte: 0.8, vie: 220, attente: 0, ...o});
+// Deux canons, un de chaque côté de l'écran
+function confettis(n = 90) {
+    const v = Math.sqrt(innerHeight) * 0.75;
+    semer(Array.from({length: n}, (_, i) => papier({x: i % 2 ? innerWidth + 5 : -5, y: innerHeight * 0.75, vx: (i % 2 ? -1 : 1) * auPif(2, Math.min(17, innerWidth / 45)), vy: -auPif(v * 0.45, v)})));
+}
+function pluie(n = 170) { semer(Array.from({length: n}, () => papier({x: auPif(0, innerWidth), y: auPif(-60, -10), vy: auPif(2, 5), poids: 0.05, flotte: 1.6, vie: 420, attente: auPif(0, 130)}))); }
+function etincelles(cible, n = 26) {  // petite gerbe autour d'un élément de la page
+    const r = cible.getBoundingClientRect();
+    semer(Array.from({length: n}, (_, i) => {
+        const a = i / n * 2 * Math.PI, f = auPif(2.5, 6);
+        return papier({x: r.left + r.width / 2 + Math.cos(a) * r.width * 0.42, y: r.top + r.height / 2 + Math.sin(a) * r.height * 0.42, vx: Math.cos(a) * f, vy: Math.sin(a) * f - 1.5, t: auPif(3, 6), rond: true, vie: auPif(28, 50), poids: 0.1, flotte: 0, c: FETE[i % 2 ? 0 : 6]});
+    }));
+}
+// Un mot géant qui surgit au milieu de l'écran, puis s'efface
+function tampon(mot) {
+    if (calme) return;
+    const t = el("div", {class: "tampon", "aria-hidden": "true"}, el("span", {}, mot));
+    t.addEventListener("animationend", ev => { if (ev.target === t) t.remove(); });
+    document.body.append(t);
+}
+// La récompense, de plus en plus forte avec la note : cible est l'élément qui vient d'afficher le résultat
+function feter(points, cible) {
+    if (points >= 97) {
+        [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => cloche(f, i * 0.085, 0.9)); [523, 784, 1047, 1319].forEach(f => cloche(f, 0.62, 1.8, 0.13));
+        tampon("Parfait !"); confettis(130); pluie(); vibrer([30, 40, 30, 40, 120]);
+    } else if (points >= 90) {
+        [523, 659, 784, 1047].forEach((f, i) => cloche(f, i * 0.09, 0.9)); confettis(110); vibrer([30, 40, 60]);
+    } else if (points >= 75) { cloche(587); cloche(880, 0.1); etincelles(cible); vibrer(25); }
+    else if (points >= 50) { cloche(494, 0, 0.5); cloche(659, 0.1, 0.6); }
+    else { bip(233, 0, 0.2, 0.16); bip(196, 0.13, 0.28, 0.16); }
+}
+// Une bonne réponse à une question : une gerbe d'étincelles et deux notes claires
+function bravo(cible) {
+    cloche(784, 0, 0.5); cloche(1175, 0.09, 0.8); etincelles(cible, 40); cible.classList.add("bravo"); vibrer(35);
+}
+function rangerLaFete() { particules = []; document.querySelector("#confettis")?.remove(); document.querySelector(".tampon")?.remove(); }
+
+document.head.append(el("style", {}, `
+.verdict { display: grid; gap: 12px; }
+.tuiles-resultat { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.tuiles-resultat > div { background: #fff; color: #121212; border-radius: 16px; padding: 9px 12px 11px; text-align: center; display: grid; align-content: center; animation: surgir .4s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.tuiles-resultat > div + div { background: #121212; color: #fff; animation-delay: .1s; }
+.tuiles-resultat small { font-size: 16px; font-weight: 700; opacity: .75; }
+.tuiles-resultat b { font-size: clamp(27px, 8vw, 38px); line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-wrap: balance; }
+.tuiles-resultat.long b { font-size: clamp(20px, 5.4vw, 25px); }
+.pastille { display: block; height: 42px; border-radius: 10px; margin-top: 4px; border: 2px solid rgba(255, 255, 255, .6); }
+.note-resultat { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.note-resultat p { font-size: 21px; line-height: 1.2; font-weight: 800; }
+.jeton { flex: none; border-radius: 99px; padding: 7px 16px; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 0 0 3px rgba(0, 0, 0, .12); }
+.bravo { animation: bravo .55s cubic-bezier(.2, 1.4, .4, 1); }
+.tampon { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 10; animation: eclair 1.5s ease-out forwards; }
+.tampon span { font: 800 clamp(60px, 19vw, 170px)/1 "Trebuchet MS", system-ui, sans-serif; color: #facc15; letter-spacing: -.02em; -webkit-text-stroke: 12px #121212; paint-order: stroke fill; animation: tampon 1.5s cubic-bezier(.2, 1.3, .4, 1) forwards; }
+#confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
+@keyframes surgir { from { transform: scale(.6); opacity: 0; } }
+@keyframes bravo { 0% { transform: scale(.94); } 45% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(255, 255, 255, .75); } 100% { box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); } }
+@keyframes tampon { 0% { transform: scale(2.6) rotate(-14deg); opacity: 0; } 22% { transform: scale(1) rotate(-6deg); opacity: 1; } 70% { transform: scale(1.04) rotate(-6deg); opacity: 1; } 100% { transform: scale(1.2) rotate(-6deg); opacity: 0; } }
+@keyframes eclair { 0% { background: rgba(255, 255, 255, .85); } 30%, 100% { background: rgba(255, 255, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .tuiles-resultat > div, .bravo { animation: none; } }
+`));

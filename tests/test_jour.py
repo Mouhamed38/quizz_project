@@ -12,6 +12,8 @@ import serie3
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(RACINE, "static", "jour-questions.json"), encoding="utf-8") as f:
     BANQUE = json.load(f)
+# Une question remplacée à partir d'un jour donné (« ensuite ») est contrôlée comme les autres
+REMPLACANTES = {r: [q["ensuite"] for q in questions if "ensuite" in q] for r, questions in BANQUE.items()}
 CASH = ["cinema", "geo", "sciences", "histoire", "sport", "arts", "quisuisje"]
 
 
@@ -32,12 +34,12 @@ def test_ids_uniques():
 def test_questions_ecrites(rubrique, tmp_path):
     # Mêmes contrôles que les séries Cash : 3 pièges différents, aucun accepté comme bonne réponse
     chemin = tmp_path / "questions.json"
-    chemin.write_text(json.dumps(BANQUE[rubrique]), encoding="utf-8")
+    chemin.write_text(json.dumps([q for q in BANQUE[rubrique] if "ensuite" not in q] + REMPLACANTES[rubrique]), encoding="utf-8")
     serie_cash.charger_questions_cash(str(chemin))
 
 
 def test_curseurs():
-    for q in BANQUE["estimation"]:
+    for q in BANQUE["estimation"] + REMPLACANTES["estimation"]:
         assert q["min"] < q["reponse"] < q["max"] and q["tolerance"] > 0 and q["pas"] > 0, q["texte"]
 
 
@@ -65,3 +67,13 @@ def test_programme_de_la_semaine():
     for programme in programmes:
         rubriques = dict(re.findall(r"(\w+): (\d+)", programme))
         assert set(rubriques) <= set(BANQUE) and sum(map(int, rubriques.values())) == 4
+
+
+def test_images(client):
+    avec = [q for r in BANQUE for q in BANQUE[r] + REMPLACANTES[r] if "image" in q]
+    assert len(avec) > 20
+    for q in avec:
+        assert client.get("/" + q["image"]).status_code == 200, q["image"]
+        # Une image sans auteur ni licence ne doit pas arriver sur le site public
+        assert q["credit"]["auteur"] and q["credit"]["source"].startswith("https://")
+        assert q["credit"]["licence"] == "domaine public" or q["credit"]["licence"].startswith("CC"), q["id"]

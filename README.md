@@ -189,4 +189,6 @@ Les questions doivent rester générales : pas de vocabulaire, rien de trop prop
 - `static/jour-questions.json` contient les questions par rubrique (ids 2001 et plus, au même format que les séries Cash ; `curseur`, `carte` et `motus` en plus).
   Elles sont posées dans l'ordre du fichier, et aucune ne revient avant que toute sa rubrique soit passée, soit 120 jours au minimum aujourd'hui.
   **Ajoute les nouvelles questions à la fin de leur rubrique** : les défis déjà prévus ne changent pas.
+- Une question peut avoir une `image` (dans `static/images-jour/`, nommée par son id) et son `credit` : seulement des images du domaine public ou Creative Commons, car le site est public.
+- Pour changer une question déjà posée, ajoute-lui `ensuite` avec `des_le_jour` : les défis déjà joués restent les mêmes. `EN_PAUSE` dans `jour.html` retire un mini-jeu à partir d'un jour donné.
 - `static/jour-cartes.json` est produit par `python cartes.py`. Les mini-jeux sont dans `static/jeux.js`, partagé avec `/defi`.

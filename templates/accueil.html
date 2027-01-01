@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz de l’Axoulou : le défi du jour</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="description" content="Un défi de 20 épreuves chaque jour, le même pour tout le monde. Compare ton score avec tes potes.">
+<meta name="description" content="Un défi de 10 épreuves chaque jour, le même pour tout le monde. Compare ton score avec tes potes.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Quiz de l’Axoulou : le défi du jour">
-<meta property="og:description" content="20 épreuves courtes, les mêmes pour tout le monde, qui changent chaque jour.">
+<meta property="og:description" content="10 épreuves courtes, les mêmes pour tout le monde, qui changent chaque jour.">
 <meta property="og:image" content="{{ request.url_root }}partage.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -43,7 +43,7 @@ footer { margin-top: 36px; color: #b8b8b8; }
     <a class="jour" href="/jour">
         <p class="date" id="date">Un nouveau défi chaque jour</p>
         <h2>Le défi du jour</h2>
-        <p>20 épreuves courtes, les mêmes pour tout le monde : des mini-jeux, des questions, une carte et un Motus. Tu fais combien ?</p>
+        <p>10 épreuves courtes, les mêmes pour tout le monde : des mini-jeux, des questions, une carte et un Motus. Tu fais combien ?</p>
         <p class="serie" id="serie"></p>
         <span class="jouer" id="jouer">Jouer</span>
     </a>
@@ -64,11 +64,13 @@ try {
     document.getElementById("date").textContent = `N° ${jour}, ${fmt({l: "fr-FR", f: {weekday: "long", day: "numeric", month: "long"}})}`;
     const nom = JSON.parse(localStorage.getItem("jour-pseudo") || "null");
     if (nom) {
-        const faites = n => (JSON.parse(localStorage.getItem(`defi20-${n}-joueur-${nom.toLowerCase()}`) || "null")?.res || []).length;
+        // « defi20 » : les défis joués quand il y avait 20 épreuves comptent encore pour la série
+        const faites = (n, epreuves = 10) => (JSON.parse(localStorage.getItem(`defi${epreuves}-${n}-joueur-${nom.toLowerCase()}`) || "null")?.res || []).length;
+        const fini = n => faites(n) === 10 || faites(n, 20) === 20;
         let serie = 0;
-        for (let n = faites(jour) === 20 ? jour : jour - 1; faites(n) === 20; n--) serie++;
+        for (let n = fini(jour) ? jour : jour - 1; fini(n); n--) serie++;
         if (serie) document.getElementById("serie").textContent = `🔥 ${serie} jour${serie > 1 ? "s" : ""} d'affilée`;
-        document.getElementById("jouer").textContent = faites(jour) === 20 ? "Voir mon score" : faites(jour) ? "Reprendre" : "Jouer";
+        document.getElementById("jouer").textContent = faites(jour) === 10 ? "Voir mon score" : faites(jour) ? "Reprendre" : "Jouer";
     }
 } catch (e) { /* stockage indisponible : la page marche sans */ }
 </script>

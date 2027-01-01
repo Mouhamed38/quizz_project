@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Défi du jour</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="20 épreuves courtes, les mêmes pour tout le monde, qui changent chaque jour. Compare ton score avec tes potes.">
+<meta name="description" content="10 épreuves courtes, les mêmes pour tout le monde, qui changent chaque jour. Compare ton score avec tes potes.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Le défi du jour : tu fais combien ?">
-<meta property="og:description" content="20 épreuves courtes, les mêmes pour tout le monde, qui changent chaque jour.">
+<meta property="og:description" content="10 épreuves courtes, les mêmes pour tout le monde, qui changent chaque jour.">
 <meta property="og:image" content="partage.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Quiz quotidien en français : 20 épreuves courtes, les mêmes pour tout le monde, renouvelées chaque jour à minuit. Un thème par jour. Des mini-jeux de perception, de mémoire et de réflexes alternent avec des questions de cinéma, géographie et culture générale, des cartes où trouver un pays et un Motus final. Score sur 2000 à copier et à comparer entre amis, dans l'esprit de Sutom et Cémantix.">
+<meta name="claude:search" content="Quiz quotidien en français : 10 épreuves courtes, les mêmes pour tout le monde, renouvelées chaque jour à minuit. Un thème par jour. Des mini-jeux de perception, de mémoire et de réflexes alternent avec des questions de cinéma, géographie et culture générale, des cartes où trouver un pays et un Motus final. Score sur 1000 à copier et à comparer entre amis, dans l'esprit de Sutom et Cémantix.">
 <style>
 :root { color-scheme: dark; --fond: #121212; --doux: #b8b8b8; --jaune: #facc15; --gris: #2a2a2a; }
 * { box-sizing: border-box; min-width: 0; }
@@ -33,44 +33,69 @@ main { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
 /* Accueil et bilan */
 #menu { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 14px; padding: 0 16px; border-radius: 10px; background: var(--gris); color: #fff; font-weight: 700; text-decoration: none; }
 .intro { display: grid; gap: 10px; }
-.grille { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 24px 0; }
-.grille i { aspect-ratio: 1; border-radius: 7px; background: var(--c); color: #121212; display: grid; place-items: center; font: 800 clamp(11px, 3vw, 18px)/1 "Trebuchet MS", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.grille { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; margin: 24px 0; }
+.grille i { aspect-ratio: 1; border-radius: 12px; background: var(--c); color: var(--e, #121212); display: grid; place-items: center; font: 800 26px/1 "Trebuchet MS", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .grille svg { width: 72%; display: block; }
+@media (max-width: 620px) { .grille { grid-template-columns: repeat(5, minmax(0, 1fr)); } .grille i { aspect-ratio: 1.35; font-size: 24px; } .grille svg { width: 50%; } }
 .depart { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .depart label { flex: 1 1 200px; display: grid; gap: 6px; font-weight: 700; }
-.depart input, .recu textarea { width: 100%; min-height: 56px; border: 2px solid #555; border-radius: 14px; background: #1e1e1e; color: #fff; padding: 10px 14px; font-size: 19px; }
+.depart input, .recu textarea { width: 100%; min-height: 56px; border: 2px solid #555; border-radius: 14px; background: var(--carte); color: inherit; padding: 10px 14px; font-size: 19px; }
 .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
 .bouton { border-radius: 14px; padding: 12px 20px; font-weight: 800; background: var(--gris); }
 .oui { background: var(--jaune); color: #121212; }
+#bilan .oui { background: #121212; color: #fff; }
+#bilan .serie { color: #121212; font-size: 20px; }
+#bilan .semaine { color: #121212; } #bilan .semaine div { color: #121212; } #bilan .semaine { --barre: #121212; }
+#bilan .erreur { color: #b91c1c; }
 .depart .bouton { min-height: 56px; font-size: 20px; flex: 1 1 200px; }
 .total { font-size: clamp(76px, 22vw, 140px); font-weight: 800; line-height: .95; color: var(--jaune); font-variant-numeric: tabular-nums; }
 .total small { font-size: .26em; color: var(--doux); white-space: nowrap; }
-.rang { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; border-top: 1px solid #333; font-weight: 700; font-variant-numeric: tabular-nums; }
+:root { --carte: #1e1e1e; --bord: #333; }
+.rang { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; border-top: 1px solid var(--bord); font-weight: 700; font-variant-numeric: tabular-nums; }
 .rang.moi { color: var(--jaune); }
+#bilan .rang.moi { background: #121212; color: #fff; border-radius: 10px; padding-inline: 10px; margin-inline: -10px; }
+#classement-bilan:not(:empty) .liste { background: var(--carte); border-radius: 18px; padding: 6px 20px; }
 .rang span:nth-child(2) { overflow-wrap: anywhere; }
 .recu { display: grid; gap: 10px; margin-top: 14px; }
 .recu textarea { font-size: 16px; min-height: 84px; }
-.fiche { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #333; }
-.fiche b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.fiche { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; background: var(--carte); border-radius: 18px; padding: 10px; margin-top: 10px; }
+.fiche b { align-self: stretch; min-height: 64px; display: grid; place-content: center; text-align: center; border-radius: 12px; background: var(--c); color: var(--e); font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.fiche b small { font-size: 13px; font-weight: 700; margin-top: 4px; }
 .fiche p { overflow-wrap: anywhere; }
+.fiche .quoi { font-weight: 800; line-height: 1.25; margin-bottom: 3px; }
+.parfait { position: relative; overflow: hidden; }
+.parfait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%) 130% 0 / 250% 100% no-repeat; animation: reflet 2.6s ease-in-out infinite; }
+@keyframes reflet { 0%, 45% { background-position: 130% 0; } 100% { background-position: -60% 0; } }
+@keyframes poser { from { transform: scale(0) rotate(-25deg); } }
+
+/* Page de score : la couleur du thème du jour, et des cartes blanches */
+#bilan { --fort: #121212; --carte: #fff; --doux: #57534e; --gris: rgba(0, 0, 0, .1); --bord: #d6d3d1; min-height: 100%; background: var(--c, #facc15); color: #121212; color-scheme: light; }
+#bilan :focus-visible { outline-color: #121212; }
+#bilan h3 { font-size: 26px; }
+#bilan .total { color: #121212; }
+#bilan .total small, #bilan .hors-carte { color: #121212; opacity: .75; }
+#bilan .grille i { animation: poser .45s cubic-bezier(.2, 1.5, .4, 1) backwards; animation-delay: calc(var(--i) * 70ms); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.echelle { display: flex; align-items: center; gap: 10px; font-weight: 800; margin: -10px 0 24px; font-size: 15px; }
+.echelle i { flex: 1; height: 12px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { #bilan .grille i, .parfait::after { animation: none; } }
 .erreur { color: #fca5a5; }
 
 .theme { display: inline-block; justify-self: start; padding: 5px 12px; border-radius: 99px; background: var(--c); color: #121212; font-weight: 800; }
 .serie { font-weight: 800; color: var(--jaune); margin-top: 14px; }
 .tableau { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.tableau div { background: #1e1e1e; border-radius: 12px; padding: 12px 6px; text-align: center; font-size: 14px; color: var(--doux); }
-.tableau b { display: block; font-size: 26px; color: #fff; font-variant-numeric: tabular-nums; }
+.tableau div { background: var(--carte); border-radius: 12px; padding: 12px 6px; text-align: center; font-size: 14px; color: var(--doux); }
+.tableau b { display: block; font-size: 26px; color: var(--fort, #fff); font-variant-numeric: tabular-nums; }
 .semaine { display: flex; gap: 6px; margin-top: 10px; align-items: end; height: 92px; }
 .semaine div { flex: 1; display: grid; gap: 4px; align-content: end; height: 100%; text-align: center; font-size: 13px; color: var(--doux); }
-.semaine i { display: block; background: var(--jaune); border-radius: 5px 5px 0 0; }
-.groupe { background: #1e1e1e; border-radius: 16px; padding: 16px; margin-top: 12px; }
+.semaine i { display: block; background: var(--barre, var(--jaune)); border-radius: 5px 5px 0 0; }
+.groupe { background: var(--carte); border-radius: 16px; padding: 16px; margin-top: 12px; }
 .groupe h4 { margin: 0 0 8px; font-size: 20px; overflow-wrap: anywhere; }
 .groupe .rang { grid-template-columns: 30px minmax(0, 1fr) 84px 84px; }
 .groupe .rang span:nth-child(n+3) { text-align: right; }
 .groupe .titres { color: var(--doux); font-size: 14px; border-top: 0; padding-bottom: 4px; }
 .groupe .boutons { margin-top: 12px; }
 .creer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.creer input { flex: 1 1 180px; min-height: 48px; border: 2px solid #555; border-radius: 14px; background: #1e1e1e; color: #fff; padding: 8px 14px; }
+.creer input { flex: 1 1 180px; min-height: 48px; border: 2px solid #555; border-radius: 14px; background: var(--carte); color: inherit; padding: 8px 14px; }
 .invitation { background: var(--jaune); color: #121212; border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-weight: 700; }
 a.bouton { display: inline-flex; align-items: center; color: #fff; text-decoration: none; min-height: 44px; }
 .whatsapp { background: #15803d; }
@@ -85,7 +110,7 @@ a.bouton { display: inline-flex; align-items: center; color: #fff; text-decorati
 .avance i { flex: 1; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .16); }
 .avance .fait { background: #121212; }
 .avance .ici { background: #fff; }
-#consigne { margin: 8px 0 14px; font-size: 18px; }
+#consigne { margin: 8px 0 14px; font-size: clamp(21px, 5.6vw, 25px); line-height: 1.25; font-weight: 700; text-wrap: pretty; }
 #consigne:empty { margin: 0 0 18px; }
 canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; aspect-ratio: 10 / 9; background: #fff; border-radius: 18px; touch-action: none; cursor: crosshair; }
 #commandes { max-width: 560px; margin: 14px auto 0; display: grid; gap: 12px; }
@@ -97,12 +122,11 @@ canvas.scene { display: block; width: 100%; max-width: 560px; margin: 0 auto; as
 .nombre .noir { width: auto; }
 .cote { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .reglage { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; font-weight: 700; }
+.choix { display: grid; gap: 10px; max-width: 560px; margin: 0 auto; }
 .option { background: #fff; color: #121212; border-radius: 14px; font-weight: 700; font-size: 18px; padding: 14px 16px; text-align: left; width: 100%; }
 .option.bonne { background: #14532d; color: #fff; }
 .option.ratee { background: #7f1d1d; color: #fff; }
-.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
-.verdict b { font-size: 60px; line-height: 1; font-variant-numeric: tabular-nums; }
-.verdict p { font-weight: 700; }
+.info { font-size: 18px; font-weight: 700; }
 .releve { font-size: clamp(44px, 13vw, 72px); font-weight: 800; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
 .releve small { font-size: .4em; }
 input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
@@ -118,18 +142,24 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
 @media (prefers-reduced-motion: reduce) { .carte.pays path:hover { animation: none !important; } }
 .carte .cible { fill: #16a34a; }
 .carte line { stroke: #dc2626; stroke-width: 3; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
-.motus { display: grid; gap: 5px; margin: 0 auto; width: 100%; max-width: 320px; }
-.motus div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
-.motus i { aspect-ratio: 1; max-height: 54px; width: 100%; border-radius: 8px; background: #1d4ed8; color: #fff; display: grid; place-items: center; font: 800 26px/1 "Trebuchet MS", system-ui, sans-serif; }
+/* Les cases du Motus prennent toute la place libre, sans jamais cacher le clavier */
+.motus { --t: clamp(38px, min((100vw - 16px) / var(--n) - 4px, (100dvh - 374px) / 6), 74px); display: grid; gap: 4px; justify-content: center; margin-inline: -8px; }
+.motus div { display: grid; grid-template-columns: repeat(var(--n), var(--t)); gap: 4px; }
+.motus i { height: var(--t); border-radius: 8px; background: #1d4ed8; color: #fff; display: grid; place-items: center; font: 800 calc(var(--t) * .58)/1 "Trebuchet MS", system-ui, sans-serif; }
 .motus .bien, .clavier .bien { background: #dc2626; color: #fff; }
 .motus .mal, .clavier .mal { background: #fde047; color: #121212; }
 .motus .mal { border-radius: 50%; }
+.motus .connue { color: rgba(255, 255, 255, .38); }
+.motus .vient { animation: retourner .26s ease-out; }
+.motus .gagne i { animation: sauter .5s ease-in-out calc(var(--k) * 70ms) 2; }
+@keyframes retourner { from { transform: rotateX(90deg) scale(1.25); } }
+@keyframes sauter { 40% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .motus i { animation: none !important; } }
 .clavier { display: grid; gap: 6px; }
 .clavier div { display: flex; gap: 4px; }
 .clavier button { flex: 1; background: #fff; color: #121212; border-radius: 8px; font-weight: 800; padding: 0; min-height: 48px; }
 .clavier .absente { background: rgba(0, 0, 0, .3); color: #fff; }
 .clavier .large { flex: 1.8; background: #121212; color: #fff; }
-#confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
 </style>
 </head>
 <body>
@@ -139,7 +169,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
         <h1>Défi du jour</h1>
         <p id="date" style="font-weight:700"></p>
         <p class="theme" id="theme"></p>
-        <p class="doux">20 épreuves courtes, les mêmes pour tout le monde. Une seule tentative par jour.</p>
+        <p class="doux">10 épreuves courtes, les mêmes pour tout le monde. Une seule tentative par jour.</p>
     </div>
     <p class="invitation" id="invitation" hidden></p>
     <div class="grille" id="grille-accueil" aria-hidden="true"></div>
@@ -168,7 +198,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
     <h2 id="bilan-titre"></h2>
     <div class="total" id="total"></div>
     <p id="bilan-phrase" style="font-size:20px"></p>
-    <div class="grille" id="grille-bilan" aria-hidden="true"></div>
+    <div id="notes-bilan" aria-hidden="true"><div class="grille" id="grille-bilan"></div><div class="echelle"><span>0</span><i id="echelle"></i><span>100</span></div></div>
     <div class="boutons">
         <button type="button" class="bouton oui" id="partager">Partager</button>
         <a class="bouton whatsapp" id="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
@@ -177,7 +207,9 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
         <button type="button" class="bouton" id="entrainement">M'entraîner</button>
     </div>
     <p class="serie" id="serie-bilan"></p>
-    <p class="doux" id="prochain" style="margin-top:6px"></p>
+    <p id="prochain" style="margin-top:6px;font-weight:700"></p>
+    <h3>Tes réponses</h3>
+    <div id="fiches"></div>
     <div id="groupes-bilan"></div>
     <div id="stats"></div>
     <div id="classement-bilan"></div>
@@ -186,8 +218,6 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
         <textarea id="texte-recu"></textarea>
         <div class="boutons" style="align-items:center"><button class="bouton">Ajouter</button><span id="retour-recu" role="status"></span></div>
     </form>
-    <h3>Tes réponses</h3>
-    <div id="fiches"></div>
 </main></section>
 
 <script src="jeux.js"></script>
@@ -195,22 +225,21 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
 // Le défi du jour. Le numéro du jour sert de graine : tout le monde reçoit les mêmes épreuves, sans serveur.
 // Ajouter une question : static/jour-questions.json. Ajouter un type d'épreuve : une fonction dans EPREUVES et son format dans la banque, ou un bloc dans JEUX (jeux.js) pour un mini-jeu.
 "use strict";
-const PREMIER_JOUR = Date.UTC(2026, 11, 24), EPREUVES_PAR_JOUR = 20, MAXI = 100 * EPREUVES_PAR_JOUR;
+const PREMIER_JOUR = Date.UTC(2026, 11, 24), EPREUVES_PAR_JOUR = 10, MAXI = 100 * EPREUVES_PAR_JOUR;
 // Où renvoyer les potes quand la page n'est pas servie par le site du quiz
 const LIEN_HORS_SITE = "https://claude.ai/artifact/GBRLcL9kxD49fcsoy78CtJ";
-// Un thème par jour de la semaine : [nom, couleur, {rubrique de jour-questions.json : nombre}], 9 questions en tout.
-// Avec 10 mini-jeux et le Motus final, cela fait 20. Le premier thème est celui du jour n° 1, un jeudi.
+// Un thème par jour de la semaine : [nom, couleur, {rubrique de jour-questions.json : nombre}], 4 questions en tout.
+// Avec 5 mini-jeux et le Motus final, cela fait 10. Le premier thème est celui du jour n° 1, un jeudi.
 const THEMES = [
-    ["Jeudi histoire", "#fdba74", {histoire: 3, quisuisje: 2, monde: 1, geo: 1, cinema: 1, estimation: 1}],
-    ["Vendredi musique, livres et jeux", "#f9a8d4", {arts: 4, cinema: 1, monde: 1, sciences: 1, histoire: 1, estimation: 1}],
-    ["Samedi sport", "#d8b4fe", {sport: 4, lieux: 1, geo: 1, cinema: 1, arts: 1, estimation: 1}],
-    ["Dimanche grand mélange", "#facc15", {cinema: 1, geo: 1, lieux: 1, sciences: 1, histoire: 1, sport: 1, arts: 1, quisuisje: 1, estimation: 1}],
-    ["Lundi cinéma", "#fda4af", {cinema: 4, lieux: 1, monde: 1, sciences: 1, histoire: 1, estimation: 1}],
-    ["Mardi tour du monde", "#5eead4", {geo: 2, lieux: 2, monde: 1, cinema: 1, arts: 1, quisuisje: 1, estimation: 1}],
-    ["Mercredi sciences", "#93c5fd", {sciences: 4, lieux: 1, cinema: 1, sport: 1, quisuisje: 1, estimation: 1}],
+    ["Jeudi histoire", "#fdba74", {histoire: 2, monde: 1, cinema: 1}],
+    ["Vendredi musique, livres et jeux", "#f9a8d4", {arts: 2, lieux: 1, estimation: 1}],
+    ["Samedi sport", "#d8b4fe", {sport: 2, geo: 1, cinema: 1}],
+    ["Dimanche grand mélange", "#facc15", {cinema: 1, lieux: 1, quisuisje: 1, estimation: 1}],
+    ["Lundi cinéma", "#fda4af", {cinema: 2, monde: 1, sciences: 1}],
+    ["Mardi tour du monde", "#5eead4", {geo: 1, monde: 1, lieux: 1, estimation: 1}],
+    ["Mercredi sciences", "#93c5fd", {sciences: 2, lieux: 1, quisuisje: 1}],
 ];
-const JEUX_PAR_JOUR = 10;
-const JOUR_DE_DEPART = 6;  // premier défi tiré avec ces thèmes : chaque rubrique commence ce jour-là à sa première question
+const JOUR_DE_DEPART = 7;  // premier défi tiré avec ces thèmes : chaque rubrique commence ce jour-là à sa première question
 const COULEURS = {"Cinéma": "#fda4af", "Géographie": "#5eead4", "Sciences": "#93c5fd", "Histoire": "#fdba74",
     "Sport": "#d8b4fe", "Musique, livres et jeux": "#f9a8d4", "Qui suis-je ?": "#fde68a", "À vue de nez": "#a5b4fc", "Motus": "#7dd3fc"};
 let BANQUE, CARTES, MOTS;
@@ -246,10 +275,15 @@ function piocher(rubrique, jour, combien) {
     const liste = BANQUE[rubrique], debut = dejaPosees(rubrique, jour);
     return Array.from({length: combien}, (_, k) => liste[reste(debut + k, liste.length)]);
 }
-// Les 20 mini-jeux passent tous en deux jours, dans un ordre qui change à chaque fois
+// Les 20 mini-jeux passent tous en 4 jours : une moitié sur deux jours, l'autre moitié sur les deux suivants.
+// Un jeu joué en normal revient en corsé au tour d'après, et inversement.
 function jeuxDu(jour, rnd) {
-    const bloc = Math.floor((jour - JOUR_DE_DEPART) / 2), noms = melanger(Object.keys(JEUX), generateur("jeux " + bloc)), moitie = reste(jour - JOUR_DE_DEPART, 2);
-    return melanger(noms.slice(moitie * JEUX_PAR_JOUR, (moitie + 1) * JEUX_PAR_JOUR).map((jeu, i) => ({type: "jeu", jeu, corse: i % 2 === 1})), rnd);
+    const paire = Math.floor((jour - JOUR_DE_DEPART) / 2), tour = Math.floor(paire / 2), melange = generateur("jeux " + paire);
+    const familles = ["classiques", "inedits", "tete"], moitie = Object.keys(JEUX).filter((_, i) => i % 2 === reste(paire, 2));
+    const groupe = corse => melanger(moitie.filter((_, i) => (reste(i + tour, 2) === 1) === corse), melange)
+        .sort((a, b) => familles.indexOf(JEUX[a].famille) - familles.indexOf(JEUX[b].famille)).map(jeu => ({type: "jeu", jeu, corse}));
+    // Distribués un par un entre les deux jours : 5 jeux chacun, dont 2 ou 3 corsés, de familles différentes
+    return melanger([...groupe(false), ...groupe(true)].filter((_, i) => i % 2 === reste(jour - JOUR_DE_DEPART, 2)), rnd);
 }
 function tirage(jour) {
     const rnd = generateur("jour " + jour), jeux = jeuxDu(jour, rnd);
@@ -263,7 +297,7 @@ function tirage(jour) {
 }
 const cleDe = e => e.type === "jeu" ? e.jeu + (e.corse ? "+" : "") : e.id;
 const couleurDe = e => e.type === "jeu" ? JEUX[e.jeu].couleur : COULEURS[e.theme] || "#d4d4d4";
-const nomDe = e => e.type === "jeu" ? JEUX[e.jeu].nom : e.theme;
+const nomDe = e => e.type === "jeu" ? JEUX[e.jeu].nom + (e.corse ? " (corsé)" : "") : e.theme;
 
 function numeroDuJour() {  // la date à Paris, pour que tout le monde change de défi au même moment
     const [a, m, j] = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date()).split("-").map(Number);
@@ -277,8 +311,8 @@ const stock = {
     ecrire(cle, v) { secours.set(cle, JSON.stringify(v)); try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) { /* stockage indisponible : on garde en mémoire */ } },
     cles() { const c = new Set(secours.keys()); try { for (let i = 0; i < localStorage.length; i++) c.add(localStorage.key(i)); } catch (e) { /* idem */ } return [...c]; },
 };
-// « defi20 » : les parties de l'ancien format à 30 épreuves ne se mélangent pas à celles-ci
-const cleJour = jour => `defi20-${jour}`, cleJoueur = (jour, nom) => `${cleJour(jour)}-joueur-${nom.toLowerCase()}`;
+// « defi10 » : les parties de l'ancien format à 20 épreuves (« defi20 ») comptent encore pour la série de jours et les statistiques
+const cleJour = jour => `defi10-${jour}`, cleJoueur = (jour, nom) => `${cleJour(jour)}-joueur-${nom.toLowerCase()}`;
 const finie = p => p.res.length === EPREUVES_PAR_JOUR;
 const pointsDe = p => p.res.reduce((s, r) => s + r.p, 0);
 
@@ -360,7 +394,8 @@ function mesurer(c, cible, p) {
 }
 
 // ---------- Les épreuves ----------
-// Chaque fonction affiche l'épreuve, puis appelle fin(points sur 100, ta réponse, bonne réponse, petite phrase).
+// Chaque fonction affiche l'épreuve, puis appelle fin(points sur 100, ta réponse, bonne réponse, petite phrase, résultat à montrer en grand, fête).
+// « résultat » a le même format que dans jeux.js. « fête » remplace la récompense habituelle, qui dépend de la note.
 // « cours » est gardé en cas de rechargement de la page : il empêche de rejouer un essai déjà vu.
 const bouton = (texte, onclick, cl = "noir") => el("button", {type: "button", class: cl, onclick}, texte);
 const EPREUVES = {
@@ -372,7 +407,11 @@ const EPREUVES = {
             // Page rechargée en plein jeu : nouveau tirage, pour ne pas rejouer ce qu'on a déjà vu
             alea = generateur(`${partie.jour} ${cleDe(e)} ${cours.vus || 0}`);
             if (memoire) { cours.vus = (cours.vus || 0) + 1; garder(); }
-            jeu.jouer(m, e.corse, (erreur, tolerance, phrase) => { m.finie = true; dire(phrase); const n = note(erreur, tolerance); fin(n, phrase, "", mention(n)); });
+            jeu.jouer(m, e.corse, (erreur, tolerance, phrase, resultat) => {
+                m.finie = true; dire(phrase);
+                const n = note(erreur, tolerance), ecrit = resultat.filter(([, v]) => v).map(([nom, v]) => `${nom} : ${v}`).join(". ");
+                fin(n, ecrit || phrase, "", mention(n), resultat);
+            });
             alea = Math.random;
         };
         const memoire = jeu.pret;  // ceux qui montrent quelque chose une seule fois, ou qui sont chronométrés
@@ -381,7 +420,12 @@ const EPREUVES = {
 
     cash(m, q, cours, fin) {
         const points = q.carre_direct ? 100 : cours.mode === "duo" ? 25 : 50, rnd = generateur(partie.jour + " choix " + q.id);
-        const terminer = (juste, mienne, gain, phrase) => { m.finie = true; fin(juste ? gain : 0, mienne, avecInfo(q), phrase); };
+        // Avec des choix, les boutons en vert et en rouge montrent déjà la réponse
+        const terminer = (juste, mienne, gain, phrase, choix) => {
+            m.finie = true; dire("");
+            const bonne = ["La réponse", montrer(q.reponse, q)];
+            fin(juste ? gain : 0, mienne, avecInfo(q), phrase, choix ? [] : juste || !mienne ? [bonne] : [["Toi", mienne], bonne], v => juste ? bravo(choix || v.querySelector(".tuiles-resultat > div")) : feter(0, v));
+        };
         if (q.carre_direct || cours.mode) {
             const ordre = melanger([q.reponse, ...q.pieges], rnd).filter(o => cours.mode !== "duo" || o === q.reponse || o === q.pieges[0]);
             $("zone").replaceChildren();
@@ -390,7 +434,7 @@ const EPREUVES = {
                 for (const b of ev.currentTarget.parentNode.querySelectorAll(".option")) { if (b.textContent === montrer(q.reponse, q)) b.classList.add("bonne"); b.disabled = true; }
                 if (o !== q.reponse) ev.currentTarget.classList.add("ratee");
                 $("zone").replaceChildren(...$("commandes").querySelectorAll(".option")); $("zone").className = "choix";
-                terminer(o === q.reponse, montrer(o, q), points, o === q.reponse ? "Bien vu !" : "Raté.");
+                terminer(o === q.reponse, montrer(o, q), points, o === q.reponse ? "Bien vu !" : "Raté.", ev.currentTarget);
             }, "option")), ...(cours.mode === "carre" ? [bouton("Enlever deux réponses (25 pts)", () => { cours.mode = "duo"; garder(); EPREUVES.cash(m, q, cours, fin); }, "pale")] : []));
             return;
         }
@@ -408,7 +452,7 @@ const EPREUVES = {
         if (cours.presque) dire("Presque ! Tu as droit à un deuxième essai.");
         commandes(el("form", {class: "nombre", onsubmit: valider}, champ, el("button", {class: "noir"}, "OK")),
             el("div", {class: "cote"}, bouton("4 choix (50 pts)", aide("carre"), "pale"), bouton("2 choix (25 pts)", aide("duo"), "pale")),
-            bouton("Je passe", () => { if (!m.finie) terminer(false, "Pas de réponse", 0, "Passé."); }, "pale"));
+            bouton("Je passe", () => { if (!m.finie) terminer(false, "", 0, "Passé."); }, "pale"));
         champ.focus({preventScroll: true});
     },
 
@@ -424,7 +468,7 @@ const EPREUVES = {
             if (m.finie) return;
             m.finie = true;
             const v = Number(c.value), e = Math.abs(v - q.reponse), n = note(e, q.tolerance);
-            fin(n, montrer(v, q), avecInfo(q), e === 0 ? "Pile dessus !" : n >= 80 ? "Tout près !" : n >= 40 ? "Pas loin." : "Loin du compte.");
+            fin(n, montrer(v, q), avecInfo(q), mention(n), [["Toi", montrer(v, q)], ["En vrai", montrer(q.reponse, q)]]);
         }));
     },
 
@@ -479,55 +523,73 @@ const EPREUVES = {
         const valider = bouton("Valider", () => {
             if (!point || m.finie) return;
             m.finie = true; dessin.classList.add("finie");
-            // 100 points dans le pays, ou à moins de « rayon_km » du lieu ; ensuite la note baisse avec la distance
-            const {d, but} = mesurer(c, q.cible, point), trop = Math.max(0, d - (q.rayon_km || 0)), n = Math.round(100 * Math.exp(-trop / q.echelle_km));
+            // 100 points dans le pays, ou à moins de « rayon_km » du lieu. Ensuite la note baisse doucement au début, puis vite :
+            // à 1000 km il reste environ 75 points, à 3000 km presque rien. Le pays d'à côté ne dépasse jamais 85.
+            const {d, but} = mesurer(c, q.cible, point), trop = Math.max(0, d - (q.rayon_km || 0)), n = Math.min(pays && trop ? 85 : 100, note(trop, q.echelle_km));
             dire("En rouge, ton point. En vert, la réponse.");
             traces.forEach(t => { t.classList.remove("choisi"); if (t.cible) t.classList.add("cible"); });
             const ecart = Math.max(Math.abs(but[0] - point[0]) / c.largeur, Math.abs(but[1] - point[1]) / c.hauteur, 0.05), l = c.largeur / borner(0.5 / ecart, 1, 3);
             amener([(but[0] + point[0]) / 2, (but[1] + point[1]) / 2], [0.5, 0.5], l);
             if (d > 0) dessus.prepend(svg("line", {x1: point[0], y1: point[1], x2: but[0], y2: but[1]}));
             if (!pays) dessus.append(svg("circle", {cx: but[0], cy: but[1], r: rayon(), fill: "#16a34a", stroke: "#fff", "stroke-width": rayon() / 4}));
-            const loin = `${Math.round(d).toLocaleString("fr-FR")} km`;
-            fin(n, d === 0 ? "En plein dedans" : `À ${loin}`, q.cible.nom, d === 0 ? "En plein dedans !" : trop ? `Tu es à ${loin}.` : `Bien placé, à ${loin} près !`);
+            const loin = `À ${Math.round(d).toLocaleString("fr-FR")} km`;
+            fin(n, d === 0 ? "En plein dedans" : loin, q.cible.nom, n >= 97 ? "Parfait !" : n >= 75 ? "Bien visé !" : n >= 40 ? "Pas loin !" : "Un peu loin cette fois.", [["Ton point", d === 0 ? "En plein dedans" : loin]]);
         });
         valider.disabled = true;
         $("zone").replaceChildren(dessin); cadrer(0, 0, c.largeur);
-        dire(matchMedia("(hover: hover)").matches ? "Clique sur la carte. Molette pour zoomer, glisse pour te déplacer." : "Touche la carte. Écarte deux doigts pour zoomer, glisse pour te déplacer.");
+        dire(matchMedia("(hover: hover)").matches ? "Clique sur la carte. La molette sert à zoomer." : "Touche la carte. Écarte deux doigts pour zoomer.");
         commandes(valider);
     },
 
     motus(m, q, cours, fin) {
         const mot = q.reponse, n = mot.length, essais = cours.essais = cours.essais || [];
-        let saisie = mot[0];
-        $("titre").textContent = "Le Motus du jour"; dire(`Un mot de ${n} lettres, en 6 essais. Rouge : bien placée. Jaune : mal placée.`);
-        const grille = el("div", {class: "motus"}), touches = {}, etat = {};
+        let saisie = mot[0], confirme = false, devoilees = null, gagne = false;  // devoilees : cases déjà retournées du dernier essai, pendant qu'il se dévoile
+        $("titre").textContent = ""; dire("Rouge : bien placée. Jaune : mal placée.");  // sans titre, les cases ont plus de place
+        const grille = el("div", {class: "motus", style: `--n:${n}`}), touches = {}, etat = {};
         const taper = t => {
-            if (m.finie) return;
+            if (m.finie || devoilees !== null) return;
             if (t === "OK") return valider();
             if (t === "EFF") saisie = saisie.length > 1 ? saisie.slice(0, -1) : saisie;
             // Retaper la première lettre, déjà donnée, ne compte pas
             else if (saisie.length < n && !(saisie.length === 1 && t === mot[0] && !confirme)) saisie += t;
             else if (saisie.length === 1) confirme = true;
-            dessiner();
+            bip(330, 0, 0.04, 0.06); dessiner();
         };
-        let confirme = false;
         const dessiner = () => {
+            const finis = devoilees === null ? essais : essais.slice(0, -1), trouvees = Array.from({length: n}, (_, k) => finis.some(s => s[k] === mot[k]) ? mot[k] : "");
             grille.replaceChildren(...Array.from({length: 6}, (_, i) => {
-                const s = essais[i], c = s && couleursMotus(s, mot), ligne = s || (i === essais.length && !m.finie ? saisie : "");
-                return el("div", {}, ...Array.from({length: n}, (_, k) => el("i", c ? {class: c[k]} : {}, ligne[k] || "")));
+                const s = essais[i], c = s && couleursMotus(s, mot), enCours = i === essais.length && !m.finie && !gagne && devoilees === null, dernier = i === essais.length - 1;
+                return el("div", dernier && gagne ? {class: "gagne"} : {}, ...Array.from({length: n}, (_, k) => {
+                    if (s) return el("i", {style: `--k:${k}`, class: dernier && devoilees !== null ? (k < devoilees ? c[k] + (k === devoilees - 1 ? " vient" : "") : "") : c[k]}, s[k]);
+                    // Les lettres bien placées des essais précédents restent affichées en clair, comme à la télé
+                    return el("i", enCours && !saisie[k] ? {class: "connue"} : {}, enCours ? saisie[k] || trouvees[k] : "");
+                }));
             }));
-            for (const s of essais) couleursMotus(s, mot).forEach((c, k) => { const r = {absente: 1, mal: 2, bien: 3}; if ((r[etat[s[k]]] || 0) < r[c]) etat[s[k]] = c; });
+            for (const s of finis) couleursMotus(s, mot).forEach((c, k) => { const r = {absente: 1, mal: 2, bien: 3}; if ((r[etat[s[k]]] || 0) < r[c]) etat[s[k]] = c; });
             for (const [l, t] of Object.entries(touches)) t.className = etat[l] || "";
         };
         const terminer = () => {
-            const trouve = essais.at(-1) === mot; m.finie = true; dessiner(); dire("");
-            fin(trouve ? [100, 100, 90, 75, 60, 45][essais.length - 1] : 0, trouve ? `Trouvé en ${essais.length}` : "Pas trouvé", mot, trouve ? "Motus !" : "Ce sera pour demain.");
+            const trouve = essais.at(-1) === mot, points = trouve ? [100, 100, 90, 75, 60, 45][essais.length - 1] : 0;
+            m.finie = true; dessiner(); dire("");
+            fin(points, trouve ? `Trouvé en ${essais.length}` : "Pas trouvé", mot, trouve ? "Motus !" : "Ce sera pour demain.",
+                trouve ? [["Trouvé", essais.length > 1 ? `En ${essais.length} essais` : "Du premier coup"]] : [["Le mot", mot]], v => feter(trouve ? Math.max(90, points) : 0, v));
+        };
+        const SONS = {bien: () => { cloche(988, 0, 0.45, 0.26); cloche(1319, 0.05, 0.5, 0.18); vibrer(18); }, mal: () => cloche(587, 0, 0.3, 0.24), absente: () => bip(185, 0, 0.15, 0.24)};
+        // Une case après l'autre, chacune avec son son, comme à la télé
+        const devoiler = () => {
+            const couleurs = couleursMotus(essais.at(-1), mot), dernierEssai = essais.at(-1) === mot || essais.length === 6;
+            devoilees = 0; dessiner();
+            couleurs.forEach((c, k) => m.plusTard(() => { devoilees = k + 1; SONS[c](); dessiner(); }, 150 + k * 290));
+            m.plusTard(() => {
+                devoilees = null; gagne = essais.at(-1) === mot; dessiner();
+                if (dernierEssai) m.plusTard(terminer, gagne ? 700 : 300); else dire(`Essai ${essais.length + 1} sur 6.`);
+                if (dernierEssai) devoilees = n;  // plus rien à taper en attendant le résultat
+            }, 150 + n * 290);
         };
         const valider = () => {
             if (saisie.length < n) return dire(`Il faut ${n} lettres.`);
-            if (!MOTS.has(saisie) && saisie !== mot) return dire(`${saisie} n'est pas dans le dictionnaire. Essaie un autre mot.`);
-            essais.push(saisie); saisie = mot[0]; confirme = false; garder(); dire(`Essai ${Math.min(6, essais.length + 1)} sur 6.`);
-            if (essais.at(-1) === mot || essais.length === 6) terminer(); else dessiner();
+            if (!MOTS.has(saisie) && saisie !== mot) return dire(`${saisie} n'est pas dans le dictionnaire.`);
+            essais.push(saisie); saisie = mot[0]; confirme = false; garder(); devoiler();
         };
         const clavier = el("div", {class: "clavier"}, ...["AZERTYUIOP", "QSDFGHJKLM"].map(l => el("div", {}, ...[...l].map(t => touches[t] = bouton(t, () => taper(t), "")))),
             el("div", {}, Object.assign(bouton("⌫", () => taper("EFF"), "large"), {ariaLabel: "Effacer"}), ...[..."WXCVBN"].map(t => touches[t] = bouton(t, () => taper(t), "")), bouton("OK", () => taper("OK"), "large")));
@@ -563,27 +625,26 @@ function ouvrir(jour, nom, libre = false) {
 
 function preparer() {
     const i = partie.res.length, e = epreuves[i], m = nouvelleManche(), debut = performance.now(), derniere = i === EPREUVES_PAR_JOUR - 1;
-    document.querySelector("#confettis")?.remove();  // ils cacheraient la question suivante
+    rangerLaFete();  // elle cacherait la question suivante
     $("partie").style.setProperty("--c", couleurDe(e));
     $("avancee").textContent = `${i + 1} / ${EPREUVES_PAR_JOUR}, ${nomDe(e)}`;
     $("avance").replaceChildren(...epreuves.map((_, k) => el("i", {class: k < i ? "fait" : k === i ? "ici" : ""})));
     $("titre").textContent = e.texte || ""; dire(""); $("scene").hidden = true; $("zone").replaceChildren(); $("zone").className = ""; commandes();
     afficher("partie");
-    EPREUVES[e.type](m, e, partie.cours, (points, mienne, bonne, phrase) => {
+    EPREUVES[e.type](m, e, partie.cours, (points, mienne, bonne, phrase, resultat, fete = v => feter(points, v)) => {
         // Au-delà de 3 minutes, le joueur est sans doute parti faire autre chose
-        partie.res.push({p: points, r: mienne, b: bonne, t: Math.min(180, Math.round((performance.now() - debut) / 1000))}); partie.cours = {}; garder();
-        const gros = el("b", {}, "0"), suite = bouton(derniere ? "Voir mon score" : "Suivant", () => derniere ? bilan() : preparer());
+        partie.res.push({p: points, r: mienne || "Pas de réponse", b: bonne, t: Math.min(180, Math.round((performance.now() - debut) / 1000))}); partie.cours = {}; garder();
+        const v = verdict(points, phrase, resultat, m), suite = bouton(derniere ? "Voir mon score" : "Suivant", () => derniere ? bilan() : preparer());
         suite.id = "suite";
-        commandes(el("div", {class: "verdict"}, gros, el("div", {}, el("p", {}, phrase), ...(bonne && points < 100 || e.info ? [el("p", {style: "font-weight:400"}, "Réponse : " + bonne)] : []))), suite);
-        if (calme) gros.textContent = points; else m.animer(t => { gros.textContent = Math.round(points * Math.min(1, t / 0.5)); return t < 0.5; });
-        if (points >= 90 && (e.type === "jeu" || e.type === "motus")) { [523, 659, 784, 1047].forEach((f, k) => bip(f, k * 0.1, 0.18)); confettis(); } else bip(points >= 50 ? 523 : 196, 0, 0.25);
+        commandes(v, ...(e.info ? [el("p", {class: "info"}, e.info.replace(/^\(|\)$/g, "").replace(/^./, x => x.toUpperCase()))] : []), suite);
+        fete(v);
         m.plusTard(() => suite.focus({preventScroll: true}), 150);  // sinon la touche Entrée qui vient de valider passerait aussitôt à la suite
         suite.scrollIntoView({block: "nearest"});
     });
 }
 
 // ---------- Bilan et comparaison ----------
-const carre = p => p >= 80 ? "🟩" : p >= 50 ? "🟨" : p > 0 ? "🟧" : "⬛";
+const carre = p => p >= 80 ? "🟩" : p >= 50 ? "🟨" : p >= 25 ? "🟧" : "🟥";
 const duree = p => { const s = p.res.reduce((t, r) => t + r.t, 0); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`; };
 function lien() {
     if (location.pathname !== "/jour") return LIEN_HORS_SITE;
@@ -591,16 +652,15 @@ function lien() {
 }
 function resume(p) {
     const c = p.res.map(r => carre(r.p)), motus = p.res.at(-1), {serie} = statistiques(p.nom);
-    return [`Défi du jour n° ${p.jour}`, `${p.nom} : ${pointsDe(p)} / ${MAXI} en ${duree(p)}`, ...[0, 10].map(k => c.slice(k, k + 10).join("")), `Motus : ${motus.r.toLowerCase()}`, serie > 1 ? `🔥 ${serie} jours d'affilée` : "", lien()].filter(Boolean).join("\n");
+    return [`Défi du jour n° ${p.jour}`, `${p.nom} : ${pointsDe(p)} / ${MAXI} en ${duree(p)}`, c.join(""), `Motus : ${motus.r.toLowerCase()}`, serie > 1 ? `🔥 ${serie} jours d'affilée` : "", lien()].filter(Boolean).join("\n");
 }
 // ---------- Série de jours et statistiques, calculées à partir des parties gardées sur l'appareil ----------
 function statistiques(nom) {
     const fin = `-joueur-${nom.toLowerCase()}`, scores = new Map();
     for (const c of stock.cles()) {
-        const m = c.startsWith("defi20-") && c.endsWith(fin) && c.slice(7, -fin.length);
-        if (!m || !/^\d+$/.test(m)) continue;
-        const p = stock.lire(c);
-        if (p && finie(p)) scores.set(Number(m), pointsDe(p));
+        const m = c.endsWith(fin) && c.slice(0, -fin.length).match(/^defi(10|20)-(\d+)$/), p = m && stock.lire(c);
+        // Un ancien défi était noté sur 2000 : on le ramène sur 1000
+        if (p && p.res.length === Number(m[1]) && (m[1] === "10" || !scores.has(Number(m[2])))) scores.set(Number(m[2]), Math.round(pointsDe(p) * 10 / Number(m[1])));
     }
     const jours = [...scores.keys()].sort((a, b) => a - b), jour = numeroDuJour();
     let serie = 0, record = 0, suite = 0;
@@ -700,19 +760,22 @@ async function lireInvitation() {
     $("invitation").hidden = false; libelle();
 }
 
-const commentaire = p => p >= 1750 ? "Monstrueux. Personne ne va te croire." : p >= 1400 ? "Énorme score !" : p >= 1050 ? "Très solide." : p >= 750 ? "Pas mal du tout." : p >= 400 ? "Il y a de quoi faire mieux demain." : "On va dire que c'était l'échauffement.";
+const commentaire = p => p >= 875 ? "Monstrueux. Personne ne va te croire." : p >= 700 ? "Énorme score !" : p >= 525 ? "Très solide." : p >= 375 ? "Pas mal du tout." : p >= 200 ? "Il y a de quoi faire mieux demain." : "On va dire que c'était l'échauffement.";
 
 function classement(jour, moi) {
     const joueurs = stock.cles().filter(c => c.startsWith(`${cleJour(jour)}-joueur-`)).map(stock.lire).filter(p => p && finie(p)).map(p => ({nom: p.nom, points: pointsDe(p)}));
     for (const [nom, points] of Object.entries(stock.lire(cleJour(jour) + "-recus") || {})) if (!joueurs.some(j => j.nom.toLowerCase() === nom.toLowerCase())) joueurs.push({nom, points});
     joueurs.sort((a, b) => b.points - a.points);
     if (!joueurs.length) return [];
-    return [el("h3", {}, "Classement du jour"), ...joueurs.map(j => el("div", {class: "rang" + (j.nom === moi ? " moi" : "")},
-        el("span", {}, String(1 + joueurs.filter(k => k.points > j.points).length)), el("span", {}, j.nom), el("span", {}, String(j.points))))];
+    return [el("h3", {}, "Classement du jour"), el("div", {class: "liste"}, ...joueurs.map(j => el("div", {class: "rang" + (j.nom === moi ? " moi" : "")},
+        el("span", {}, String(1 + joueurs.filter(k => k.points > j.points).length)), el("span", {}, j.nom), el("span", {}, String(j.points)))))];
 }
+const styleNote = p => `--c:${couleurNote(p)};--e:${encreNote(p)}`;
+// Sur l'accueil, les jeux du jour. Sur la page de score, les notes, du rouge (0) au vert (100).
 const grille = notes => epreuves.map((e, i) => {
-    const c = el("i", {style: `--c:${couleurDe(e)}`});
-    if (notes) c.textContent = notes[i].p; else if (e.type === "jeu") c.innerHTML = `<svg viewBox="0 0 100 100">${JEUX[e.jeu].icone}</svg>`;
+    if (notes) return el("i", {style: `${styleNote(notes[i].p)};--i:${i}`, ...(notes[i].p >= 97 ? {class: "parfait"} : {})}, String(notes[i].p));
+    const c = el("i", {style: `--c:${couleurDe(e)}`}, "?");
+    if (e.type === "jeu") c.innerHTML = `<svg viewBox="0 0 100 100">${JEUX[e.jeu].icone}</svg>`;
     return c;
 });
 
@@ -720,7 +783,14 @@ function bilan() {
     const p = partie, points = pointsDe(p);
     if (manche) manche.arret.abort();
     $("bilan-titre").textContent = p.libre ? "Entraînement terminé" : `Défi du jour n° ${p.jour}, ${p.nom}`;
-    $("total").replaceChildren(String(points), el("small", {}, ` / ${MAXI}`));
+    rangerLaFete(); $("bilan").style.setProperty("--c", themeDu(p.jour)[1]);
+    const gros = document.createTextNode(String(points)), depart = performance.now();
+    $("total").replaceChildren(gros, el("small", {}, ` / ${MAXI}`));
+    if (!calme) (function compter() {
+        const k = Math.min(1, (performance.now() - depart) / 1100);
+        gros.textContent = Math.round(points * (1 - (1 - k) ** 3));
+        if (k < 1) requestAnimationFrame(compter);
+    })();
     $("bilan-phrase").textContent = `${commentaire(points)} Terminé en ${duree(p)}.`;
     for (const id of ["copier", "partager", "whatsapp", "recu"]) $(id).hidden = !!p.libre;
     $("copier").textContent = "Copier mon résultat"; $("groupes-bilan").replaceChildren();
@@ -733,13 +803,16 @@ function bilan() {
     $("retour-recu").textContent = "";
     // Partie d'un tirage remplacé depuis : on garde le score, sans l'associer à d'autres questions
     const memes = String(p.cles) === String(epreuves.map(cleDe));
-    $("grille-bilan").hidden = !memes;
+    $("notes-bilan").hidden = !memes;
+    $("echelle").style.background = `linear-gradient(90deg, ${[0, 20, 40, 60, 80, 100].map(couleurNote)})`;
     if (memes) $("grille-bilan").replaceChildren(...grille(p.res));
-    $("fiches").replaceChildren(...p.res.map((r, i) => el("div", {class: "fiche"}, el("b", {}, String(r.p)),
-        el("div", {}, ...(memes ? [el("p", {style: "font-weight:700"}, epreuves[i].texte || nomDe(epreuves[i]))] : []), el("p", {class: "doux"}, r.r + (r.b && r.p < 100 ? `. Réponse : ${r.b}` : ""))))));
+    $("fiches").replaceChildren(...p.res.map((r, i) => el("div", {class: "fiche"},
+        el("b", {style: styleNote(r.p), ...(r.p >= 97 ? {class: "parfait"} : {})}, String(r.p), el("small", {}, r.p > 1 ? "points" : "point")),
+        el("div", {}, ...(memes ? [el("p", {class: "quoi"}, epreuves[i].texte || nomDe(epreuves[i]))] : []), el("p", {class: "doux"}, r.r + (r.b && r.p < 100 ? `. Réponse : ${r.b}` : ""))))));
     $("classement-bilan").replaceChildren(...(p.libre ? [] : classement(p.jour, p.nom)));
     $("prochain").textContent = p.libre ? "L'entraînement ne compte pas dans le classement." : attente();
-    afficher("bilan"); if (!p.libre && points >= 1050) confettis();
+    afficher("bilan"); if (points >= 525) { confettis(130); [523, 659, 784, 1047].forEach((f, k) => cloche(f, k * 0.1, 1)); }
+    if (points >= 700) pluie();
 }
 function attente() {
     const [h, m] = new Intl.DateTimeFormat("fr-FR", {timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).format(new Date()).split(":").map(Number), reste = 1440 - h * 60 - m;
@@ -749,6 +822,7 @@ function attente() {
 // ---------- Accueil ----------
 function accueil() {
     if (manche) manche.arret.abort();
+    rangerLaFete();
     const jour = numeroDuJour(), nom = stock.lire("jour-pseudo") || "";
     epreuves = tirage(jour);
     $("date").textContent = `N° ${jour}, ${new Intl.DateTimeFormat("fr-FR", {timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long"}).format(new Date())}`;
@@ -786,7 +860,7 @@ $("copier").addEventListener("click", async () => {
 });
 $("recu").addEventListener("submit", ev => {
     ev.preventDefault();
-    const t = $("texte-recu").value.match(/n°\s*(\d+)\s+(.{1,20}?) : (\d{1,4}) \/ 2000/), dit = m => { $("retour-recu").textContent = m; };
+    const t = $("texte-recu").value.match(/n°\s*(\d+)\s+(.{1,20}?) : (\d{1,4}) \/ 1000/), dit = m => { $("retour-recu").textContent = m; };
     if (!t || Number(t[3]) > MAXI) return dit("Je ne reconnais pas ce texte. Colle le résultat en entier.");
     if (Number(t[1]) !== partie.jour) return dit(`C'est le résultat du défi n° ${t[1]}, pas du n° ${partie.jour}.`);
     if (stock.lire(cleJoueur(partie.jour, t[2]))) return dit(`${t[2]} joue déjà sur cet appareil.`);

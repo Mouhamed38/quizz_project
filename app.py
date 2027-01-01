@@ -304,7 +304,7 @@ def defi():
 
 @app.route('/jour')
 def defi_du_jour():
-    # 20 épreuves tirées à partir de la date : une page autonome, comme /defi.
+    # 10 épreuves tirées à partir de la date : une page autonome, comme /defi.
     # Seul l'aperçu du lien (WhatsApp…) a besoin d'une adresse complète pour son image.
     with open(os.path.join(app.static_folder, 'jour.html'), encoding='utf-8') as f:
         return f.read().replace('content="partage.png"', f'content="{request.url_root}partage.png"', 1)

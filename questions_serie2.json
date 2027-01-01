@@ -1,0 +1,174 @@
+[
+  {
+    "id": 101,
+    "type": "carte",
+    "carte": "france",
+    "theme": "Géographie",
+    "texte": "Place Clermont-Ferrand sur la carte",
+    "cible": {"nom": "Clermont-Ferrand", "lat": 45.7772, "lon": 3.0870},
+    "echelle_km": 120
+  },
+  {
+    "id": 102,
+    "type": "carte",
+    "carte": "monde",
+    "theme": "Géographie",
+    "texte": "Clique sur la Mongolie",
+    "cible": {"nom": "la Mongolie", "pays": "MNG"},
+    "echelle_km": 900
+  },
+  {
+    "id": 103,
+    "type": "curseur",
+    "theme": "Histoire",
+    "texte": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
+    "min": 1750, "max": 2000, "pas": 1, "unite": "",
+    "reponse": 1889,
+    "tolerance": 50
+  },
+  {
+    "id": 104,
+    "type": "classement",
+    "theme": "Histoire",
+    "texte": "Remets ces événements dans l'ordre chronologique",
+    "haut": "⏳ Le plus ancien",
+    "bas": "Le plus récent",
+    "elements": ["Chute de l'Empire romain d'Occident", "Sacre de Charlemagne", "Christophe Colomb arrive en Amérique", "Prise de la Bastille", "Premier pas sur la Lune"],
+    "details": ["476", "800", "1492", "1789", "1969"]
+  },
+  {
+    "id": 105,
+    "type": "drapeau",
+    "theme": "Drapeaux",
+    "texte": "Reconstitue le drapeau de l'Irlande (clique sur chaque bande pour changer sa couleur)",
+    "orientation": "vertical",
+    "palette": {"vert": "#169b62", "blanc": "#ffffff", "orange": "#ff883e", "rouge": "#d52b1e", "bleu": "#0055a4", "jaune": "#fcd116", "noir": "#111111"},
+    "reponse": ["vert", "blanc", "orange"]
+  },
+  {
+    "id": 106,
+    "type": "multi",
+    "theme": "Géographie",
+    "texte": "Sélectionne TOUS les pays qui n'ont aucun accès à la mer",
+    "options": ["Bolivie", "Pérou", "Suisse", "Croatie", "Mongolie", "Paraguay", "Viêt Nam", "Éthiopie"],
+    "bonnes": ["Bolivie", "Suisse", "Mongolie", "Paraguay", "Éthiopie"]
+  },
+  {
+    "id": 107,
+    "type": "carte",
+    "carte": "france",
+    "theme": "Géographie",
+    "texte": "Place Biarritz sur la carte",
+    "cible": {"nom": "Biarritz", "lat": 43.4832, "lon": -1.5586},
+    "echelle_km": 120
+  },
+  {
+    "id": 108,
+    "type": "association",
+    "theme": "Littérature",
+    "texte": "Relie chaque auteur à son livre",
+    "gauche": ["Victor Hugo", "Albert Camus", "Antoine de Saint-Exupéry", "Émile Zola"],
+    "droite": ["Les Misérables", "L'Étranger", "Le Petit Prince", "Germinal"]
+  },
+  {
+    "id": 109,
+    "type": "chrono",
+    "theme": "Défi",
+    "texte": "Horloge interne : lance le chrono et arrête-le quand tu penses que 10 secondes sont passées. Le compteur est caché !",
+    "cible_ms": 10000,
+    "tolerance_ms": 3000
+  },
+  {
+    "id": 110,
+    "type": "melodie",
+    "theme": "Musique",
+    "texte": "Écoute la mélodie, puis rejoue-la sur le clavier",
+    "notes": ["sol", "mi", "do", "mi", "sol", "do2"]
+  },
+  {
+    "id": 111,
+    "type": "carte",
+    "carte": "monde",
+    "theme": "Géographie",
+    "texte": "Clique sur le Laos",
+    "cible": {"nom": "le Laos", "pays": "LAO"},
+    "echelle_km": 900
+  },
+  {
+    "id": 112,
+    "type": "curseur",
+    "theme": "Sciences",
+    "texte": "Quel pourcentage de la surface de la Terre est recouvert par les océans ?",
+    "min": 0, "max": 100, "pas": 1, "unite": "%",
+    "reponse": 71,
+    "tolerance": 30
+  },
+  {
+    "id": 113,
+    "type": "anagramme",
+    "theme": "Animaux",
+    "texte": "Remets les lettres dans l'ordre. Indice : il change de couleur",
+    "reponse": "CAMELEON"
+  },
+  {
+    "id": 114,
+    "type": "classement",
+    "theme": "Espace",
+    "texte": "Classe ces planètes de la plus petite à la plus grande",
+    "haut": "🔹 La plus petite",
+    "bas": "La plus grande",
+    "elements": ["Mercure", "Mars", "Terre", "Neptune", "Jupiter"],
+    "details": ["4 879 km de diamètre", "6 779 km", "12 742 km", "49 244 km", "139 820 km"]
+  },
+  {
+    "id": 115,
+    "type": "curseur",
+    "theme": "Corps humain",
+    "texte": "Combien d'os compte le squelette d'un adulte ?",
+    "min": 50, "max": 500, "pas": 1, "unite": "os",
+    "reponse": 206,
+    "tolerance": 120
+  },
+  {
+    "id": 116,
+    "type": "carte",
+    "carte": "france",
+    "theme": "Géographie",
+    "texte": "Place Annecy sur la carte",
+    "cible": {"nom": "Annecy", "lat": 45.8992, "lon": 6.1294},
+    "echelle_km": 120
+  },
+  {
+    "id": 117,
+    "type": "association",
+    "theme": "Inventions",
+    "texte": "Relie chaque inventeur à son invention",
+    "gauche": ["Gutenberg", "Les frères Lumière", "Louis Pasteur", "Graham Bell"],
+    "droite": ["L'imprimerie", "Le cinématographe", "Le vaccin contre la rage", "Le téléphone"]
+  },
+  {
+    "id": 118,
+    "type": "multi",
+    "theme": "Cuisine",
+    "texte": "Piège botanique : sélectionne TOUS ceux qui sont des fruits (ils contiennent des graines)",
+    "options": ["Tomate", "Carotte", "Avocat", "Courgette", "Pomme de terre", "Poivron", "Poireau", "Concombre"],
+    "bonnes": ["Tomate", "Avocat", "Courgette", "Poivron", "Concombre"]
+  },
+  {
+    "id": 119,
+    "type": "carte",
+    "carte": "monde",
+    "theme": "Géographie",
+    "texte": "Place le Kilimandjaro, le plus haut sommet d'Afrique",
+    "cible": {"nom": "le Kilimandjaro", "lat": -3.0674, "lon": 37.3556},
+    "echelle_km": 1000
+  },
+  {
+    "id": 120,
+    "type": "saisie",
+    "theme": "Drapeaux",
+    "texte": "Quel est le seul pays au monde dont le drapeau n'est pas rectangulaire ? (écris-le)",
+    "reponse": "Népal",
+    "acceptees": ["nepal", "le nepal"]
+  }
+]

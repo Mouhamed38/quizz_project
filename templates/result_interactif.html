@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultat de la série {{ n }} – Quiz de l’Axoulou</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #121212; color: white; margin: 0; padding: 30px 10px; }
+        .page { max-width: 850px; margin: 0 auto; }
+        .carte-score { background: #1e1e1e; border-radius: 15px; padding: 25px; text-align: center; box-shadow: 0 0 15px rgba(255,255,255,.12); }
+        h1 { color: #facc15; margin-top: 0; }
+        .gros { font-size: 60px; font-weight: bold; background: linear-gradient(90deg, #22d3ee, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .sous { color: #bbb; font-size: 18px; }
+        .duel { margin-top: 15px; background: #262626; border-radius: 10px; padding: 12px; }
+        h2 { color: #facc15; margin: 35px 0 15px; }
+        .correction { background: #1e1e1e; border-radius: 12px; padding: 18px; margin-bottom: 14px; border-left: 6px solid #555; }
+        .correction.top { border-left-color: #22c55e; }
+        .correction.moyen { border-left-color: #f59e0b; }
+        .correction.rate { border-left-color: #ef4444; }
+        .ligne-titre { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+        .titre { font-weight: bold; font-size: 17px; }
+        .theme { color: #facc15; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .points { font-weight: bold; font-size: 20px; white-space: nowrap; }
+        .jauge { height: 6px; background: #333; border-radius: 3px; margin: 10px 0; overflow: hidden; }
+        .jauge div { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); }
+        .detail { color: #ddd; margin: 4px 0; line-height: 1.4; }
+        .detail strong { color: white; }
+        .moyenne { color: #888; font-size: 13px; }
+        .mini-carte { margin-top: 10px; background: #0b3954; border-radius: 8px; overflow: hidden; }
+        .mini-carte svg { display: block; width: 100%; height: auto; max-height: 340px; }
+        .mini-carte path { fill: #e9e4d8; stroke: #7a7466; stroke-width: .5; vector-effect: non-scaling-stroke; }
+        .mini-carte path.cible { fill: #22c55e; stroke: #14532d; }
+        .legende { font-size: 13px; color: #aaa; margin-top: 5px; }
+        .drapeaux { display: flex; gap: 25px; margin-top: 10px; flex-wrap: wrap; }
+        .drapeaux figure { margin: 0; text-align: center; font-size: 13px; color: #aaa; }
+        .mini-drapeau { display: flex; width: 120px; height: 80px; border: 2px solid #444; margin-bottom: 4px; }
+        .mini-drapeau.horizontal { flex-direction: column; }
+        .mini-drapeau div { flex: 1; }
+        .boutons { text-align: center; margin: 30px 0; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .btn { display: inline-block; padding: 12px 25px; font-size: 18px; font-weight: bold; border-radius: 8px; text-decoration: none; background: #facc15; color: black; }
+        .btn.secondaire { background: #333; color: white; }
+        .promo { margin-top: 30px; padding: 15px; background-color: #1e293b; border-radius: 10px; text-align: center; }
+        .promo h2 { color: #60a5fa; margin-top: 5px; }
+        .promo a { color: #93c5fd; font-weight: bold; }
+        .motus-mini { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; }
+        .motus-mini div { display: flex; gap: 3px; }
+        .motus-mini span { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; background: #1e40af; }
+        .motus-mini .bien { background: #dc2626; } .motus-mini .mal { background: #eab308; color: black; border-radius: 50%; }
+        .silhouette-mini { width: 160px; height: 130px; background: #0b3954; border-radius: 8px; padding: 8px; margin-top: 8px; }
+        .silhouette-mini path { fill: #facc15; stroke: none; }
+        .horloges { display: flex; gap: 25px; margin-top: 10px; }
+        .horloges figure { margin: 0; text-align: center; font-size: 13px; color: #aaa; }
+        .horloges svg { width: 110px; height: 110px; }
+        .vf { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+        .vf li { margin: 4px 0; color: #ccc; }
+        .trace { width: 160px; height: 160px; background: #f8fafc; border-radius: 8px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="carte-score">
+        <h1>Série {{ n }} terminée ! 🎉</h1>
+        <div class="gros">{{ total }} pts</div>
+        <p class="sous">sur {{ maximum }} possibles, soit <strong>{{ ('%.1f' % sur20).replace('.', ',') }} / 20</strong></p>
+        {% if total >= maximum * 0.75 %}<p>🏆 Impressionnant, tu as l’œil, l’oreille et la mémoire !</p>
+        {% elif total >= maximum * 0.5 %}<p>😃 Très solide !</p>
+        {% elif total >= maximum * 0.3 %}<p>😐 Pas mal, certaines questions étaient vicieuses…</p>
+        {% else %}<p>😅 Ce format-là ne pardonne pas !</p>{% endif %}
+        {% if auto_evaluation is not none or moyenne_totale is not none %}
+        <div class="duel">
+            {% if auto_evaluation is not none %}
+            <p>Tu t’étais donné <strong>{{ auto_evaluation }}/20</strong> en culture générale :
+            {% if sur20 >= auto_evaluation + 2 %}tu t’es sous-estimé 💪{% elif sur20 <= auto_evaluation - 2 %}un peu optimiste 😏{% else %}tu te connais bien 🎯{% endif %}</p>
+            {% endif %}
+            {% if moyenne_totale is not none %}<p>La moyenne des joueurs est de <strong>{{ moyenne_totale }} pts</strong>.</p>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <h2>📝 La correction, défi par défi</h2>
+    {% for c in corrections %}
+    <div class="correction {{ 'top' if c.points >= 75 else 'moyen' if c.points >= 35 else 'rate' }}">
+        <div class="ligne-titre">
+            <div><div class="theme">{{ c.theme }}</div><div class="titre">{{ c.num }}. {{ c.texte }}</div></div>
+            <div class="points">{{ c.points }} / 100</div>
+        </div>
+        <div class="jauge"><div style="width: {{ c.points }}%"></div></div>
+        <p class="detail">Ta réponse : <strong>{{ c.ta_reponse }}</strong></p>
+        {% if c.bonne_reponse and (c.points < 100 or c.type != 'carte') %}<p class="detail">Bonne réponse : <strong>{{ c.bonne_reponse }}</strong></p>{% endif %}
+
+        {% if c.dessin %}
+        {% set carte = cartes[c.dessin.carte] %}
+        {% set rayon = c.dessin.rayon or 6 %}
+        <div class="mini-carte">
+            <svg viewBox="{{ c.dessin.viewbox or carte.viewbox }}">
+                {% for d in carte.chemins %}<path d="{{ d }}"/>{% endfor %}
+                {% if c.dessin.pays_chemin %}<path class="cible" d="{{ c.dessin.pays_chemin }}"/>{% endif %}
+                {% if c.dessin.cible and c.dessin.joueur %}
+                <line x1="{{ c.dessin.joueur[0] }}" y1="{{ c.dessin.joueur[1] }}" x2="{{ c.dessin.cible[0] }}" y2="{{ c.dessin.cible[1] }}"
+                      stroke="#facc15" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>
+                {% endif %}
+                {% if c.dessin.cible %}<circle cx="{{ c.dessin.cible[0] }}" cy="{{ c.dessin.cible[1] }}" r="{{ rayon }}" fill="#22c55e" stroke="white" stroke-width="2" vector-effect="non-scaling-stroke"/>{% endif %}
+                {% if c.dessin.joueur %}<circle cx="{{ c.dessin.joueur[0] }}" cy="{{ c.dessin.joueur[1] }}" r="{{ rayon }}" fill="#ef4444" stroke="white" stroke-width="2" vector-effect="non-scaling-stroke"/>{% endif %}
+            </svg>
+        </div>
+        <div class="legende">🔴 ton clic · 🟢 la bonne réponse</div>
+        {% endif %}
+
+        {% if c.couleurs %}
+        <div class="drapeaux">
+            {% if c.couleurs.joueur %}
+            <figure><div class="mini-drapeau {{ c.couleurs.orientation }}">{% for h in c.couleurs.joueur %}<div style="background: {{ h }}"></div>{% endfor %}</div>Le tien</figure>
+            {% endif %}
+            <figure><div class="mini-drapeau {{ c.couleurs.orientation }}">{% for h in c.couleurs.bon %}<div style="background: {{ h }}"></div>{% endfor %}</div>Le vrai</figure>
+        </div>
+        {% endif %}
+
+        {% if c.grille %}
+        <div class="motus-mini">{% for ligne in c.grille %}<div>{% for lettre, couleur in ligne %}<span class="{{ couleur }}">{{ lettre }}</span>{% endfor %}</div>{% endfor %}</div>
+        {% endif %}
+
+        {% if c.silhouette %}
+        <svg class="silhouette-mini" viewBox="{{ c.silhouette[1] }}"><path d="{{ c.silhouette[0] }}"/></svg>
+        {% endif %}
+
+        {% if c.aiguilles %}
+        <div class="horloges">
+            {% for qui, legende in [('joueur', 'Ton horloge'), ('bon', 'La bonne heure')] %}{% if c.aiguilles[qui] %}
+            {% set h, m = c.aiguilles[qui] %}
+            <figure>
+                <svg viewBox="-55 -55 110 110">
+                    <circle r="52" fill="#f8fafc" stroke="{{ '#ef4444' if qui == 'joueur' else '#22c55e' }}" stroke-width="4"/>
+                    {% for i in range(12) %}<line x1="0" y1="-46" x2="0" y2="-40" stroke="#333" stroke-width="2" transform="rotate({{ i * 30 }})"/>{% endfor %}
+                    <line x1="0" y1="0" x2="0" y2="-26" stroke="#111" stroke-width="5" stroke-linecap="round" transform="rotate({{ (h + m / 60) * 30 }})"/>
+                    <line x1="0" y1="0" x2="0" y2="-40" stroke="#a855f7" stroke-width="3" stroke-linecap="round" transform="rotate({{ m * 6 }})"/>
+                    <circle r="3" fill="#111"/>
+                </svg>{{ legende }}
+            </figure>
+            {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+
+        {% if c.lignes %}
+        <ul class="vf">
+            {% for ligne in c.lignes %}<li>{{ ligne }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if c.detail_vf %}
+        <ul class="vf">
+            {% for a in c.detail_vf %}
+            <li>{% if a.joueur is none %}⏳{% elif a.joueur == a.vrai %}✅{% else %}❌{% endif %} <strong>{{ 'VRAI' if a.vrai else 'FAUX' }}</strong> : {{ a.texte }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if c.etiquettes %}
+        {% set e = c.etiquettes %}
+        {% set r = (e.viewbox.split(' ')[2] | float) / 45 %}
+        <div class="mini-carte">
+            <svg viewBox="{{ e.viewbox }}">
+                {% for d in cartes.monde.chemins %}<path d="{{ d }}"/>{% endfor %}
+                {% for x, y in e.points %}
+                {% set juste = e.joueur and e.joueur[loop.index0] == e.bons[loop.index0] %}
+                <circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}" fill="{{ '#22c55e' if juste else '#ef4444' }}" stroke="white" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                <text x="{{ x }}" y="{{ y - r * 1.3 }}" text-anchor="middle" font-size="{{ r * 1.1 }}" font-weight="bold" fill="#111" stroke="white" stroke-width="{{ r / 4 }}" paint-order="stroke">{{ e.bons[loop.index0] }}</text>
+                {% endfor %}
+            </svg>
+        </div>
+        <div class="legende">🟢 bien placé · 🔴 raté (le vrai nom est écrit)</div>
+        {% endif %}
+
+        {% if c.trace %}
+        <svg class="trace" viewBox="0 0 420 420"><polyline points="{{ c.trace }}" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {% endif %}
+
+        {% if c.moyenne is not none %}<p class="moyenne">Les joueurs marquent en moyenne {{ c.moyenne }} pts sur ce défi</p>{% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="boutons">
+        <a class="btn" href="{{ url_for('choix_serie', id=joueur) }}">🎯 Choisir une autre série</a>
+        <a class="btn secondaire" href="{{ url_for('home') }}">🏠 Accueil</a>
+    </div>
+    <div class="boutons">
+        {% for k, nom in autres %}
+        <a class="btn{% if k != 1 %} secondaire{% endif %}" href="{{ url_for('quizz', id=joueur) if k == 1 else url_for('quizz_interactif', n=k, id=joueur) }}">Série {{ k }} : {{ nom }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="promo">
+        <h2>🚀 Envie d'échanger sur la Data Science ?</h2>
+        <p>Je suis un Data Scientist passionné à la recherche d'opportunités !</p>
+        <p>Si vous êtes recruteur ou que vous avez simplement des conseils ou des idées à donner,
+            n'hésitez pas à me contacter sur <a href="https://www.linkedin.com/in/kmouhamed/" target="_blank">LinkedIn</a>.</p>
+    </div>
+</div>
+{% if total >= maximum * 0.5 %}
+<canvas id="confettis" style="position:fixed;inset:0;pointer-events:none;z-index:1000"></canvas>
+<script>
+// Bon score : pluie de confettis à l'arrivée sur la page
+(function () {
+    const toile = document.getElementById("confettis"), ctx = toile.getContext("2d");
+    toile.width = innerWidth; toile.height = innerHeight;
+    const couleurs = ["#facc15", "#22c55e", "#3b82f6", "#ef4444", "#a855f7", "#f97316"];
+    const bouts = Array.from({length: 250}, () => ({x: Math.random() * innerWidth, y: -Math.random() * innerHeight, v: 2 + Math.random() * 4,
+        t: 6 + Math.random() * 8, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3, c: couleurs[Math.floor(Math.random() * couleurs.length)]}));
+    const debut = performance.now();
+    (function image(now) {
+        ctx.clearRect(0, 0, toile.width, toile.height);
+        for (const b of bouts) { b.y += b.v; b.x += Math.sin(b.a) * 1.5; b.a += b.va;
+            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = b.c; ctx.fillRect(-b.t / 2, -b.t / 4, b.t, b.t / 2); ctx.restore(); }
+        if (now - debut < 5000) requestAnimationFrame(image); else toile.remove();
+    })(debut);
+})();
+</script>
+{% endif %}
+</body>
+</html>

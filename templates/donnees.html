@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tes données – Quiz de l’Axoulou</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #121212; color: #fff; font: 17px/1.6 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 28px 16px 60px; }
+h1 { font-size: 40px; line-height: 1.1; margin: 20px 0 10px; }
+h2 { font-size: 23px; margin: 32px 0 6px; }
+p { margin: 0 0 10px; }
+a { color: #facc15; }
+button { font: inherit; font-weight: 800; min-height: 48px; padding: 10px 20px; border: 0; border-radius: 14px; background: #b91c1c; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+    <a href="/">← Accueil</a>
+    <h1>Tes données</h1>
+    <p>Pas de publicité, pas de pistage, pas de compte à créer.</p>
+    <h2>Le défi du jour</h2>
+    <p>Ton pseudo, tes scores et ta série de jours restent dans ton navigateur. Si tu effaces ses données ou changes d’appareil, tu repars de zéro.</p>
+    <p>Si tu crées ou rejoins un groupe d’amis, ton pseudo et ton score de chaque jour sont enregistrés sur le site. Les membres du groupe les voient, et toute personne qui a le lien peut rejoindre le groupe.</p>
+    <h2>Les autres quiz</h2>
+    <p>Le formulaire enregistre ton pseudo, ton âge et tes réponses sur tes habitudes (lecture, cinéma, études, si tu es de nationalité française…), puis tes réponses aux quiz. Cela sert à prédire ton score et à améliorer cette prédiction. Rien n’est vendu ni montré aux autres joueurs. Le défi du jour se joue sans remplir ce formulaire.</p>
+    <p>Un cookie permet de retrouver tes quiz pendant six mois. Il ne sert à rien d’autre.</p>
+    <h2>Tout effacer</h2>
+    <p>Ce bouton efface ce qui a été enregistré depuis ce navigateur : profils, réponses, groupes, scores et série de jours. C’est définitif.</p>
+    <button type="button" id="effacer">Effacer mes données</button>
+    <p id="etat" role="status" style="margin-top:12px"></p>
+    {% if contact %}<h2>Une question ?</h2>
+    <p>Écris à <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>{% endif %}
+    <h2>Crédits photo</h2>
+    <p>Taj Mahal : <a href="https://commons.wikimedia.org/wiki/File:Taj_Mahal_from_the_Agra_Fort.jpg">Fiona Selvan</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, recadrée. Les photos du jeu « Où est-ce ? » sont créditées après chaque réponse.</p>
+</main>
+<script>
+const bouton = document.getElementById("effacer"), etat = document.getElementById("etat");
+bouton.addEventListener("click", async () => {
+    if (bouton.textContent !== "Oui, tout effacer") { bouton.textContent = "Oui, tout effacer"; etat.textContent = "Appuie encore une fois pour confirmer."; return; }
+    bouton.disabled = true;
+    try {
+        const cles = Object.keys(localStorage).filter(c => c.startsWith("jour-cle-"));
+        for (const c of cles) {
+            const r = await fetch("/api/effacer", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({cle: JSON.parse(localStorage.getItem(c))})});
+            if (!r.ok && r.status !== 404) throw new Error();  // 404 : ce pseudo n'est dans aucun groupe
+        }
+        if (!(await fetch("/donnees/effacer", {method: "POST"})).ok) throw new Error();
+        for (const c of Object.keys(localStorage)) if (/^(defi|jour-|geo)/.test(c)) localStorage.removeItem(c);
+        etat.textContent = "C'est effacé."; bouton.hidden = true;
+    } catch (e) { etat.textContent = "L'effacement n'est pas allé au bout. Vérifie ta connexion et réessaie."; bouton.disabled = false; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+[
+ {
+  "id": 701,
+  "type": "cash",
+  "theme": "Harry Potter",
+  "texte": "Quel sortilège tue instantanément ?",
+  "reponse": "Avada Kedavra",
+  "pieges": [
+   "Expelliarmus",
+   "Endoloris",
+   "Impero"
+  ],
+  "emoji": "⚡"
+ },
+ {
+  "id": 702,
+  "type": "cash",
+  "theme": "Harry Potter",
+  "texte": "Comment s'appelle la chouette d'Harry ?",
+  "reponse": "Hedwige",
+  "pieges": [
+   "Errol",
+   "Coquecigrue",
+   "Pattenrond"
+  ],
+  "variantes": [
+   "Hedwig"
+  ],
+  "emoji": "🦉"
+ },
+ {
+  "id": 703,
+  "type": "cash",
+  "theme": "Harry Potter",
+  "texte": "Qui est le parrain d'Harry ?",
+  "reponse": "Sirius Black",
+  "pieges": [
+   "Remus Lupin",
+   "Albus Dumbledore",
+   "Severus Rogue"
+  ],
+  "variantes": [
+   "Sirius",
+   "Black"
+  ]
+ },
+ {
+  "id": 704,
+  "type": "liste",
+  "theme": "Harry Potter",
+  "texte": "Cite les trois sortes de balles du Quidditch.",
+  "elements": [
+   [
+    "Souafle",
+    "Quaffle"
+   ],
+   [
+    "Cognard",
+    "Cognards",
+    "Bludger"
+   ],
+   [
+    "Vif d'or",
+    "Vif",
+    "Vif dor",
+    "Snitch"
+   ]
+  ],
+  "attendus": 3,
+  "emoji": "🧹"
+ },
+ {
+  "id": 705,
+  "type": "cash",
+  "theme": "Harry Potter",
+  "texte": "Comment s'appelle le rat de Ron Weasley ?",
+  "reponse": "Croûtard",
+  "pieges": [
+   "Pattenrond",
+   "Trevor",
+   "Coquecigrue"
+  ],
+  "variantes": [
+   "Scabbers",
+   "Peter Pettigrow",
+   "Queudver"
+  ],
+  "info": "en réalité Peter Pettigrow",
+  "emoji": "🐀"
+ },
+ {
+  "id": 706,
+  "type": "cash",
+  "theme": "One Piece",
+  "texte": "Quel est le vrai nom de Barbe Blanche ?",
+  "reponse": "Edward Newgate",
+  "pieges": [
+   "Marshall D. Teach",
+   "Gol D. Roger",
+   "Charlotte Linlin"
+  ],
+  "variantes": [
+   "Newgate"
+  ],
+  "emoji": "🏴‍☠️"
+ },
+ {
+  "id": 707,
+  "type": "cash",
+  "theme": "One Piece",
+  "texte": "Comment s'appelle le restaurant flottant où travaillait Sanji ?",
+  "reponse": "Baratie",
+  "pieges": [
+   "Thousand Sunny",
+   "Vogue Merry",
+   "Moby Dick"
+  ],
+  "emoji": "🍽️"
+ },
+ {
+  "id": 708,
+  "type": "cash",
+  "theme": "One Piece",
+  "texte": "Quelle est la monnaie dans le monde de One Piece ?",
+  "reponse": "Berry",
+  "pieges": [
+   "Zeni",
+   "Ryo",
+   "Doublon"
+  ],
+  "variantes": [
+   "Berrys",
+   "Berries",
+   "Belly"
+  ],
+  "emoji": "💰"
+ },
+ {
+  "id": 709,
+  "type": "cash",
+  "theme": "One Piece",
+  "texte": "Barbe Blanche, Big Mom et Kaido ont fait partie du même équipage. Lequel ?",
+  "reponse": "Rocks",
+  "pieges": [
+   "Roger",
+   "Barbe Noire",
+   "Shanks le Roux"
+  ],
+  "variantes": [
+   "Rocks D. Xebec",
+   "équipage de Rocks",
+   "pirates de Rocks",
+   "Xebec"
+  ]
+ },
+ {
+  "id": 710,
+  "type": "cash",
+  "theme": "One Piece",
+  "texte": "Comment s'appelle l'attaque massive de la Marine capable de raser une île entière ?",
+  "reponse": "Buster Call",
+  "pieges": [
+   "Rêverie",
+   "Haki",
+   "Impel Down"
+  ],
+  "emoji": "💥"
+ },
+ {
+  "id": 711,
+  "type": "cash",
+  "theme": "L'Attaque des Titans",
+  "texte": "Comment s'appelle la mère d'Eren ?",
+  "reponse": "Carla",
+  "pieges": [
+   "Dina",
+   "Frieda",
+   "Hange"
+  ],
+  "variantes": [
+   "Carla Jäger",
+   "Carla Yeager",
+   "Carla Jaeger"
+  ]
+ },
+ {
+  "id": 712,
+  "type": "cash",
+  "theme": "L'Attaque des Titans",
+  "texte": "Quel est le vrai nom de Christa Lenz ?",
+  "reponse": "Historia Reiss",
+  "pieges": [
+   "Ymir",
+   "Frieda Reiss",
+   "Annie Leonhart"
+  ],
+  "variantes": [
+   "Historia"
+  ],
+  "refus": [
+   "Frieda",
+   "Frieda Reiss"
+  ]
+ },
+ {
+  "id": 713,
+  "type": "cash",
+  "theme": "L'Attaque des Titans",
+  "texte": "Membre de la 104e brigade, j'ai erré 60 ans hors des murs sous forme de Titan. Qui suis-je ?",
+  "reponse": "Ymir",
+  "pieges": [
+   "Reiner",
+   "Bertolt",
+   "Annie"
+  ]
+ },
+ {
+  "id": 714,
+  "type": "cash",
+  "theme": "L'Attaque des Titans",
+  "texte": "Quel commandant arrête l'ordre de tirer sur Eren, Mikasa et Armin au début de la série ?",
+  "reponse": "Dot Pixis",
+  "pieges": [
+   "Kitz Woerman",
+   "Erwin Smith",
+   "Hannes"
+  ],
+  "variantes": [
+   "Pixis"
+  ]
+ },
+ {
+  "id": 715,
+  "type": "cash",
+  "theme": "Disney",
+  "texte": "Quel animal est Timon dans Le Roi lion ?",
+  "reponse": "Suricate",
+  "pieges": [
+   "Furet",
+   "Écureuil",
+   "Lémurien"
+  ],
+  "variantes": [
+   "un suricate",
+   "suricates"
+  ],
+  "info": "et Pumbaa est un phacochère",
+  "emoji": "🦁"
+ },
+ {
+  "id": 716,
+  "type": "cash",
+  "theme": "Disney",
+  "texte": "Dans Lilo & Stitch, que veut dire « Ohana » ?",
+  "reponse": "Famille",
+  "pieges": [
+   "Amitié",
+   "Paradis",
+   "Bonheur"
+  ],
+  "info": "« et famille, ça veut dire que personne ne doit être abandonné »",
+  "emoji": "🌺"
+ },
+ {
+  "id": 717,
+  "type": "cash",
+  "theme": "Disney",
+  "texte": "Quel ours chante « Il en faut peu pour être heureux » ?",
+  "reponse": "Baloo",
+  "pieges": [
+   "Bagheera",
+   "Petit Jean",
+   "Winnie"
+  ],
+  "variantes": [
+   "Balou"
+  ],
+  "emoji": "🐻"
+ },
+ {
+  "id": 718,
+  "type": "cash",
+  "theme": "Disney",
+  "texte": "Comment s'appelle le renne de Kristoff dans La Reine des neiges ?",
+  "reponse": "Sven",
+  "pieges": [
+   "Olaf",
+   "Rudolph",
+   "Hans"
+  ],
+  "emoji": "🦌"
+ },
+ {
+  "id": 719,
+  "type": "cash",
+  "theme": "Films",
+  "texte": "Dans Toy Story, comment s'appelle le cow-boy ?",
+  "reponse": "Woody",
+  "pieges": [
+   "Buzz",
+   "Andy",
+   "Zigzag"
+  ],
+  "emoji": "🤠"
+ },
+ {
+  "id": 720,
+  "type": "cash",
+  "theme": "Films",
+  "texte": "Pour quel film Leonardo DiCaprio a-t-il enfin gagné l'Oscar du meilleur acteur ?",
+  "reponse": "The Revenant",
+  "pieges": [
+   "Titanic",
+   "Le Loup de Wall Street",
+   "Inception"
+  ],
+  "variantes": [
+   "Revenant"
+  ],
+  "info": "en 2016",
+  "emoji": "🎬"
+ }
+]

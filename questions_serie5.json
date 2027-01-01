@@ -1,0 +1,307 @@
+[
+ {
+  "id": 401,
+  "type": "cash",
+  "theme": "Géographie",
+  "texte": "Quelle est la capitale de la Pologne ?",
+  "reponse": "Varsovie",
+  "pieges": [
+   "Cracovie",
+   "Prague",
+   "Budapest"
+  ],
+  "emoji": "🇵🇱"
+ },
+ {
+  "id": 402,
+  "type": "cash",
+  "theme": "Géographie",
+  "texte": "Dans quel pays se trouve la ville de Constantine ?",
+  "reponse": "Algérie",
+  "pieges": [
+   "Maroc",
+   "Tunisie",
+   "Argentine"
+  ],
+  "info": "la « ville des ponts suspendus », dans l'est algérien"
+ },
+ {
+  "id": 403,
+  "type": "cash",
+  "theme": "Géographie",
+  "texte": "Quel océan borde le sud de l'Inde ?",
+  "reponse": "Océan Indien",
+  "pieges": [
+   "Océan Pacifique",
+   "Océan Atlantique",
+   "Océan Arctique"
+  ],
+  "variantes": [
+   "Indien"
+  ]
+ },
+ {
+  "id": 404,
+  "type": "nombre",
+  "theme": "Géographie",
+  "texte": "Quelle est la hauteur de l'Everest ? (à 100 m près)",
+  "reponse": 8849,
+  "tolerance": 100,
+  "pieges": [
+   8611,
+   9250,
+   7890
+  ],
+  "unite": "m",
+  "info": "mesure officielle de 2020",
+  "emoji": "🏔️"
+ },
+ {
+  "id": 405,
+  "type": "cash",
+  "theme": "Géographie",
+  "texte": "Quel petit pays est coincé entre la France et l'Espagne ?",
+  "reponse": "Andorre",
+  "pieges": [
+   "Monaco",
+   "Liechtenstein",
+   "Saint-Marin"
+  ]
+ },
+ {
+  "id": 406,
+  "type": "cash",
+  "theme": "Géographie",
+  "texte": "Le canal de Suez relie la mer Méditerranée à…",
+  "reponse": "Mer Rouge",
+  "pieges": [
+   "Mer Noire",
+   "Golfe Persique",
+   "Mer Caspienne"
+  ],
+  "variantes": [
+   "Rouge",
+   "la mer Rouge"
+  ],
+  "emoji": "🚢"
+ },
+ {
+  "id": 407,
+  "type": "liste",
+  "theme": "Géographie",
+  "texte": "Cite les deux plus grands pays du monde par la superficie.",
+  "elements": [
+   [
+    "Russie"
+   ],
+   [
+    "Canada"
+   ]
+  ],
+  "attendus": 2,
+  "info": "la Chine et les États-Unis suivent"
+ },
+ {
+  "id": 408,
+  "type": "cash",
+  "theme": "Sciences",
+  "texte": "Quelle est la plus grande planète du système solaire ?",
+  "reponse": "Jupiter",
+  "pieges": [
+   "Saturne",
+   "Neptune",
+   "Uranus"
+  ],
+  "emoji": "🪐"
+ },
+ {
+  "id": 409,
+  "type": "cash",
+  "theme": "Sciences",
+  "texte": "Quel est le symbole chimique de l'or ?",
+  "reponse": "Au",
+  "pieges": [
+   "Ag",
+   "Or",
+   "Go"
+  ],
+  "info": "du latin aurum",
+  "emoji": "🥇"
+ },
+ {
+  "id": 410,
+  "type": "cash",
+  "theme": "Sciences",
+  "texte": "Quelle planète surnomme-t-on « l'étoile du Berger » ?",
+  "reponse": "Vénus",
+  "pieges": [
+   "Mars",
+   "Mercure",
+   "Jupiter"
+  ],
+  "emoji": "✨"
+ },
+ {
+  "id": 411,
+  "type": "cash",
+  "theme": "Sciences",
+  "texte": "De quoi est remplie la bosse du chameau ?",
+  "reponse": "Graisse",
+  "pieges": [
+   "Eau",
+   "Muscle",
+   "Air"
+  ],
+  "variantes": [
+   "de la graisse",
+   "gras",
+   "lipides"
+  ],
+  "info": "pas d'eau ! C'est une réserve d'énergie",
+  "emoji": "🐫"
+ },
+ {
+  "id": 412,
+  "type": "nombre",
+  "theme": "Sciences",
+  "texte": "Quel est le pH de l'eau pure ?",
+  "reponse": 7,
+  "tolerance": 0,
+  "pieges": [
+   5,
+   14,
+   0
+  ],
+  "emoji": "💧"
+ },
+ {
+  "id": 413,
+  "type": "cash",
+  "theme": "Sciences",
+  "texte": "Quel animal marin a donné son nom à une partie du cerveau ?",
+  "reponse": "Hippocampe",
+  "pieges": [
+   "Poulpe",
+   "Méduse",
+   "Calmar"
+  ],
+  "emoji": "🧠"
+ },
+ {
+  "id": 414,
+  "type": "cash",
+  "theme": "Sciences",
+  "texte": "Quel est l'élément le plus abondant dans la croûte terrestre ?",
+  "reponse": "Oxygène",
+  "pieges": [
+   "Silicium",
+   "Fer",
+   "Carbone"
+  ],
+  "info": "environ 46 % de sa masse ; le silicium est 2e",
+  "emoji": "🌍"
+ },
+ {
+  "id": 415,
+  "type": "cash",
+  "theme": "Histoire",
+  "texte": "Quel roi de France a été guillotiné en 1793 ?",
+  "reponse": "Louis XVI",
+  "pieges": [
+   "Louis XIV",
+   "Louis XV",
+   "Louis XIII"
+  ],
+  "variantes": [
+   "Louis 16",
+   "Louis seize"
+  ],
+  "refus": [
+   "Louis XIV",
+   "Louis XV",
+   "Louis XIII",
+   "Louis 14",
+   "Louis 15",
+   "Louis 13"
+  ],
+  "emoji": "👑"
+ },
+ {
+  "id": 416,
+  "type": "nombre",
+  "theme": "Histoire",
+  "texte": "En quelle année est tombé le mur de Berlin ?",
+  "reponse": 1989,
+  "tolerance": 0,
+  "pieges": [
+   1991,
+   1961,
+   1945
+  ],
+  "info": "le 9 novembre 1989",
+  "emoji": "🧱"
+ },
+ {
+  "id": 417,
+  "type": "cash",
+  "theme": "Histoire",
+  "texte": "Qui a été sacré empereur des Français en 1804 ?",
+  "reponse": "Napoléon Bonaparte",
+  "pieges": [
+   "Napoléon III",
+   "Louis XVIII",
+   "Charles X"
+  ],
+  "variantes": [
+   "Napoléon",
+   "Napoléon Ier",
+   "Napoléon 1er",
+   "Bonaparte"
+  ],
+  "refus": [
+   "Napoléon III",
+   "Napoléon 3",
+   "Louis Napoléon"
+  ]
+ },
+ {
+  "id": 418,
+  "type": "cash",
+  "theme": "Géographie",
+  "texte": "Dans quel pays se trouve la cathédrale Saint-Basile-le-Bienheureux ?",
+  "reponse": "Russie",
+  "pieges": [
+   "Ukraine",
+   "Turquie",
+   "Pologne"
+  ],
+  "info": "sur la place Rouge, à Moscou",
+  "emoji": "⛪"
+ },
+ {
+  "id": 419,
+  "type": "cash",
+  "theme": "Géographie",
+  "texte": "Quel est l'autre nom du Myanmar ?",
+  "reponse": "Birmanie",
+  "pieges": [
+   "Thaïlande",
+   "Cambodge",
+   "Laos"
+  ]
+ },
+ {
+  "id": 420,
+  "type": "nombre",
+  "theme": "Calcul",
+  "texte": "Combien de zéros y a-t-il dans un milliard ?",
+  "reponse": 9,
+  "tolerance": 0,
+  "pieges": [
+   12,
+   6,
+   10
+  ],
+  "info": "1 000 000 000"
+ }
+]

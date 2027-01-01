@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de l’Axoulou : le défi du jour</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Un défi de 10 épreuves chaque jour, le même pour tout le monde. Compare ton score avec tes potes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quiz de l’Axoulou : le défi du jour">
+<meta property="og:description" content="10 épreuves courtes, les mêmes pour tout le monde, qui changent chaque jour.">
+<meta property="og:image" content="{{ request.url_root }}partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #121212; color: #fff; font: 17px/1.45 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 40px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 20px; font-weight: 800; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.jour { display: grid; gap: 14px; background: #facc15; color: #121212; border-radius: 24px; padding: clamp(22px, 5vw, 40px); margin: 18px 0 32px; text-decoration: none; }
+.jour h2 { font-size: clamp(46px, 12vw, 84px); line-height: .95; font-weight: 800; letter-spacing: -.02em; }
+.jour p { font-size: 19px; max-width: 34em; }
+.jour .date { font-weight: 800; }
+.jour .serie:empty { display: none; }
+.jour .serie { font-weight: 800; }
+.jouer { justify-self: start; background: #121212; color: #fff; border-radius: 14px; padding: 14px 28px; font-size: 21px; font-weight: 800; }
+.jour:hover .jouer { background: #333; }
+.autres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.autres a { display: grid; gap: 8px; align-content: start; border-radius: 18px; padding: 20px; background: var(--c); color: #121212; text-decoration: none; }
+.autres a:hover { filter: brightness(1.08); }
+.autres h2 { font-size: 23px; line-height: 1.1; }
+.avant { font-size: 22px; margin-bottom: 14px; }
+footer { margin-top: 36px; color: #b8b8b8; }
+@media (max-width: 640px) { .autres { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+    <h1>Quiz de l’Axoulou</h1>
+    <a class="jour" href="/jour">
+        <p class="date" id="date">Un nouveau défi chaque jour</p>
+        <h2>Le défi du jour</h2>
+        <p>10 épreuves courtes, les mêmes pour tout le monde : des mini-jeux, des questions, une carte et un Motus. Tu fais combien ?</p>
+        <p class="serie" id="serie"></p>
+        <span class="jouer" id="jouer">Jouer</span>
+    </a>
+    <h2 class="avant">Pour jouer plus longtemps</h2>
+    <div class="autres">
+        <a href="/defi" style="--c:#fb923c"><h2>Qui peut faire mieux ?</h2><p>20 mini-jeux pour ton œil, ta mémoire et tes réflexes, seul ou en duel.</p></a>
+        <a href="/geo" style="--c:#4ade80"><h2>Où est-ce ?</h2><p>Une photo, une carte du monde : devine où elle a été prise.</p></a>
+        <a href="/quiz" style="--c:#c084fc"><h2>Plus de quiz</h2><p>Réponds à quelques questions sur toi : on prédit ton score, et tu débloques toutes les séries.</p></a>
+    </div>
+    <footer><a href="/donnees">Tes données</a></footer>
+</main>
+<script>
+// Date du défi, série de jours et partie en cours : mêmes règles et même stockage que static/jour.html
+try {
+    const fmt = o => new Intl.DateTimeFormat(o.l, {timeZone: "Europe/Paris", ...o.f}).format(new Date());
+    const [a, m, j] = fmt({l: "en-CA", f: {year: "numeric", month: "2-digit", day: "2-digit"}}).split("-").map(Number);
+    const jour = Math.round((Date.UTC(a, m - 1, j) - Date.UTC(2026, 11, 24)) / 864e5) + 1;
+    document.getElementById("date").textContent = `N° ${jour}, ${fmt({l: "fr-FR", f: {weekday: "long", day: "numeric", month: "long"}})}`;
+    const nom = JSON.parse(localStorage.getItem("jour-pseudo") || "null");
+    if (nom) {
+        // « defi20 » : les défis joués quand il y avait 20 épreuves comptent encore pour la série
+        const faites = (n, epreuves = 10) => (JSON.parse(localStorage.getItem(`defi${epreuves}-${n}-joueur-${nom.toLowerCase()}`) || "null")?.res || []).length;
+        const fini = n => faites(n) === 10 || faites(n, 20) === 20;
+        let serie = 0;
+        for (let n = fini(jour) ? jour : jour - 1; fini(n); n--) serie++;
+        if (serie) document.getElementById("serie").textContent = `🔥 ${serie} jour${serie > 1 ? "s" : ""} d'affilée`;
+        document.getElementById("jouer").textContent = faites(jour) === 10 ? "Voir mon score" : faites(jour) ? "Reprendre" : "Jouer";
+    }
+} catch (e) { /* stockage indisponible : la page marche sans */ }
+</script>
+</body>
+</html>

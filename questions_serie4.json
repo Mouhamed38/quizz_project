@@ -1,0 +1,238 @@
+[
+  {
+    "id": 301,
+    "type": "scene",
+    "theme": "Sauvetage",
+    "texte": "Ta poêle d'huile prend feu ! Fais glisser le bon objet sur les flammes",
+    "decor": "cuisine",
+    "cible": "🍳",
+    "effet": "🔥",
+    "apres": "💨",
+    "objets": [
+      {"id": "eau", "emoji": "💧", "nom": "Un verre d'eau"},
+      {"id": "ventilo", "emoji": "🌀", "nom": "Un ventilateur"},
+      {"id": "couvercle", "emoji": "🥘", "nom": "Le couvercle"},
+      {"id": "farine", "emoji": "🥡", "nom": "Un paquet de farine"}
+    ],
+    "bonne": "couvercle",
+    "messages": {
+      "eau": "💥 BOUM ! L'eau se vaporise d'un coup et projette l'huile en feu. Jamais d'eau sur un feu d'huile !",
+      "ventilo": "🌬️ Tu viens d'attiser le feu… les flammes adorent l'air.",
+      "farine": "💥 La farine en nuage s'enflamme d'un coup. Très mauvaise idée !",
+      "couvercle": "✅ Bien joué ! Privé d'oxygène, le feu s'étouffe tout seul."
+    }
+  },
+  {
+    "id": 302,
+    "type": "suite",
+    "theme": "Logique",
+    "texte": "Complète la suite",
+    "termes": ["2", "6", "12", "20", "30"],
+    "reponse": 42,
+    "explication": "On ajoute 4, puis 6, puis 8, puis 10, puis 12 (ou n × (n + 1))"
+  },
+  {
+    "id": 303,
+    "type": "cadenas",
+    "theme": "Énigme",
+    "texte": "Ouvre le cadenas : trouve le code à 3 chiffres grâce aux indices",
+    "indices": [
+      {"code": "682", "texte": "Un chiffre est bon et bien placé"},
+      {"code": "614", "texte": "Un chiffre est bon mais mal placé"},
+      {"code": "206", "texte": "Deux chiffres sont bons mais mal placés"},
+      {"code": "738", "texte": "Aucun chiffre n'est bon"},
+      {"code": "780", "texte": "Un chiffre est bon mais mal placé"}
+    ],
+    "reponse": "042"
+  },
+  {
+    "id": 304,
+    "type": "riviere",
+    "theme": "Énigme",
+    "texte": "Fais traverser le loup, la chèvre et le chou. Ta barque ne prend qu'un passager. Seul, le loup mange la chèvre, et la chèvre mange le chou !"
+  },
+  {
+    "id": 305,
+    "type": "couleurs",
+    "theme": "Logique",
+    "texte": "Complète la suite de couleurs (3 cases)",
+    "palette": {"rouge": "#ef4444", "bleu": "#3b82f6", "vert": "#22c55e", "jaune": "#facc15"},
+    "termes": ["rouge", "bleu", "rouge", "bleu", "bleu", "rouge", "bleu", "bleu", "bleu", "rouge"],
+    "reponse": ["bleu", "bleu", "bleu"]
+  },
+  {
+    "id": 306,
+    "type": "lumieres",
+    "theme": "Casse-tête",
+    "texte": "Éteins toutes les lampes ! Chaque clic allume ou éteint la lampe ET ses voisines (haut, bas, gauche, droite)",
+    "depart": ["111", "011", "001"]
+  },
+  {
+    "id": 307,
+    "type": "sons",
+    "theme": "Oreille",
+    "texte": "Le coffre musical s'ouvre si tu ranges les animaux du son le plus grave au plus aigu",
+    "animaux": [
+      {"emoji": "🐘", "frequence": 349.23},
+      {"emoji": "🐭", "frequence": 293.66},
+      {"emoji": "🐸", "frequence": 440.00},
+      {"emoji": "🐱", "frequence": 261.63},
+      {"emoji": "🐶", "frequence": 392.00}
+    ]
+  },
+  {
+    "id": 308,
+    "type": "escape",
+    "theme": "Escape game",
+    "texte": "Tu es enfermé ! Fouille la pièce (clique sur les objets) pour trouver le code de la porte",
+    "objets": [
+      {"emoji": "🖼️", "nom": "Le tableau", "indice": "Derrière le tableau, quelqu'un a dessiné une grosse araignée 🕷️."},
+      {"emoji": "🧶", "nom": "Le tapis", "indice": "Sous le tapis : « Le code a 4 chiffres. Lis le livre. »"},
+      {"emoji": "🪴", "nom": "La plante", "indice": "Sur le pot de fleurs, un triangle est gravé ▲."},
+      {"emoji": "🕰️", "nom": "L'horloge", "indice": "L'horloge est arrêtée sur 5 h pile."},
+      {"emoji": "📕", "nom": "Le livre", "indice": "« 1er chiffre : les pattes du tableau. 2e : les côtés du pot. 3e : l'heure arrêtée. 4e : la somme des trois premiers, moins 9. »"}
+    ],
+    "reponse": "8357"
+  },
+  {
+    "id": 309,
+    "type": "hanoi",
+    "theme": "Casse-tête",
+    "texte": "Tour de Hanoï : déplace toute la pile sur le piquet de droite. Un disque ne peut jamais aller sur un plus petit",
+    "disques": 3
+  },
+  {
+    "id": 310,
+    "type": "bips",
+    "theme": "Oreille",
+    "texte": "Écoute bien : combien de bips AIGUS entends-tu ? (les graves ne comptent pas)",
+    "sequence": "AGAAGAGGAAGAAGA",
+    "reponse": 9
+  },
+  {
+    "id": 311,
+    "type": "allumettes",
+    "theme": "Énigme",
+    "texte": "Déplace UNE seule allumette pour que le calcul devienne juste",
+    "depart": "5+7=2"
+  },
+  {
+    "id": 312,
+    "type": "transvasement",
+    "theme": "Casse-tête",
+    "texte": "Avec un bidon de 3 L et un bidon de 5 L, obtiens exactement 4 L dans le grand bidon",
+    "petit": 3,
+    "grand": 5,
+    "but": 4
+  },
+  {
+    "id": 313,
+    "type": "scene",
+    "theme": "Sauvetage",
+    "texte": "Ta balle de ping-pong est tombée au fond d'un tuyau planté dans le béton, trop étroit pour ta main. Comment la récupérer ?",
+    "decor": "tuyau",
+    "cible": "🏓",
+    "effet": "",
+    "apres": "🏓",
+    "objets": [
+      {"id": "baguettes", "emoji": "🥢", "nom": "Des baguettes"},
+      {"id": "aimant", "emoji": "🧲", "nom": "Un aimant"},
+      {"id": "marteau", "emoji": "🔨", "nom": "Un marteau"},
+      {"id": "eau", "emoji": "🪣", "nom": "Un seau d'eau"}
+    ],
+    "bonne": "eau",
+    "messages": {
+      "baguettes": "🥢 Trop courtes, elles touchent à peine la balle…",
+      "aimant": "🧲 Une balle de ping-pong en plastique… l'aimant s'en moque.",
+      "marteau": "🔨 Aïe, le tuyau est pris dans le béton. Tu t'es fait mal au poignet.",
+      "eau": "✅ La balle flotte et remonte toute seule !"
+    }
+  },
+  {
+    "id": 314,
+    "type": "suite",
+    "theme": "Logique",
+    "texte": "La suite la plus vicieuse du quiz. Lis chaque terme à voix haute…",
+    "termes": ["1", "11", "21", "1211", "111221"],
+    "reponse": 312211,
+    "explication": "Chaque terme décrit le précédent : « un 1 » = 11, « deux 1 » = 21, « un 2, un 1 » = 1211…"
+  },
+  {
+    "id": 315,
+    "type": "labyrinthe",
+    "theme": "Labyrinthe",
+    "texte": "Guide la souris jusqu'au fromage (flèches du clavier, boutons, ou clic sur une case voisine)",
+    "plan": [
+      "###########",
+      "#S..#.....#",
+      "#.#.#.###.#",
+      "#.#...#...#",
+      "#.#####.###",
+      "#.....#...#",
+      "#####.###.#",
+      "#...#.....#",
+      "#.#.#####.#",
+      "#.#......F#",
+      "###########"
+    ]
+  },
+  {
+    "id": 316,
+    "type": "taquin",
+    "theme": "Casse-tête",
+    "texte": "Taquin : fais glisser les cases pour remettre les nombres de 1 à 8 dans l'ordre",
+    "depart": [1, 8, 5, 4, 2, 3, 7, 6, 0]
+  },
+  {
+    "id": 317,
+    "type": "matrice",
+    "theme": "Logique",
+    "texte": "Construis la case manquante : choisis la forme, la couleur et le nombre",
+    "formes": ["●", "▲", "■"],
+    "couleurs": {"rouge": "#ef4444", "bleu": "#3b82f6", "vert": "#22c55e"},
+    "grille": [
+      [["●", "rouge", 1], ["▲", "bleu", 1], ["■", "vert", 1]],
+      [["●", "bleu", 2], ["▲", "vert", 2], ["■", "rouge", 2]],
+      [["●", "vert", 3], ["▲", "rouge", 3], null]
+    ],
+    "reponse": ["■", "bleu", 3]
+  },
+  {
+    "id": 318,
+    "type": "morse",
+    "theme": "Oreille",
+    "texte": "Un message en morse ! Écoute-le et décode-le grâce au tableau",
+    "reponse": "CAFE"
+  },
+  {
+    "id": 319,
+    "type": "scene",
+    "theme": "Énigme toute bête",
+    "texte": "Tu entres dans une cabane glacée, en pleine nuit, avec une seule allumette. Il y a une bougie, une lampe à pétrole et un poêle à bois. Que dois-tu allumer en premier ?",
+    "decor": "cabane",
+    "cible": null,
+    "effet": "",
+    "apres": "",
+    "objets": [
+      {"id": "bougie", "emoji": "🕯️", "nom": "La bougie"},
+      {"id": "lampe", "emoji": "🏮", "nom": "La lampe à pétrole"},
+      {"id": "poele", "emoji": "🪵", "nom": "Le poêle à bois"},
+      {"id": "allumette", "emoji": "📍", "nom": "L'allumette"}
+    ],
+    "bonne": "allumette",
+    "messages": {
+      "bougie": "🤔 Et avec quoi tu l'allumes, ta bougie ?",
+      "lampe": "🤔 Bonne idée… mais il manque une étape avant.",
+      "poele": "🤔 Le poêle, oui, mais avec quoi ?",
+      "allumette": "✅ Évidemment : l'allumette d'abord !"
+    }
+  },
+  {
+    "id": 320,
+    "type": "billes",
+    "theme": "Déduction",
+    "texte": "Une de ces 8 billes est un peu plus lourde. Trouve-la avec la balance… en 2 pesées seulement pour le score maximum",
+    "nombre": 8,
+    "lourde": 6
+  }
+]

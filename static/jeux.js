@@ -442,10 +442,15 @@ const JEUX = {
     chiffres: {
         pret: true, nom: "Chiffres", famille: "tete", couleur: "#7dd3fc", resume: "Retiens le nombre",
         icone: '<g fill="#121212" font-family="sans-serif" font-weight="800" font-size="40"><text x="6" y="46">47</text><text x="48" y="88">19</text></g>',
-        aide: corse => `Un nombre de ${corse ? 9 : 7} chiffres s'affiche 3 secondes. Retiens-le, puis écris-le.`,
+        aide: corse => `Un nombre de ${corse ? 9 : 7} chiffres s'affiche quelques secondes. Retiens-le, puis écris-le.`,
         jouer(m, corse, fin) {
-            const n = corse ? 9 : 7, nombre = m.solution = Array.from({length: n}, (_, i) => entier(i ? 0 : 1, 9)).join("");
-            effacer(); texte(nombre, L / 2, H / 2 + 20, 58);
+            const n = corse ? 9 : 7, temps = m.avant10 ? 3 : corse ? 10 : 7, nombre = m.solution = Array.from({length: n}, (_, i) => entier(i ? 0 : 1, 9)).join("");
+            // La barre montre le temps qui reste pour mémoriser
+            m.animer(t => {
+                if (t >= temps) return false;
+                effacer(); texte(nombre, L / 2, H / 2 + 20, 58); ctx.fillStyle = "#0284c7"; ctx.fillRect(0, 0, L * (1 - t / temps), 12);
+                return true;
+            });
             m.plusTard(() => {
                 effacer(); texte("Alors ?", L / 2, H / 2, 40);
                 const champ = el("input", {inputmode: "numeric", autocomplete: "off", maxlength: n, "aria-label": "Le nombre retenu"});
@@ -459,7 +464,7 @@ const JEUX = {
                 champ.addEventListener("keydown", ev => { if (ev.key === "Enter") valider(); });
                 commandes(el("div", {class: "nombre"}, champ, el("button", {type: "button", class: "noir", onclick: valider}, "Valider")));
                 champ.focus({preventScroll: true});
-            }, 3000);
+            }, temps * 1000);
         },
     },
 

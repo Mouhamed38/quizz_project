@@ -142,6 +142,11 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
 @media (prefers-reduced-motion: reduce) { .carte.pays path:hover { animation: none !important; } }
 .carte .cible { fill: #16a34a; }
 .carte line { stroke: #dc2626; stroke-width: 3; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+#image { margin: 0 auto 14px; max-width: 560px; }
+#image img { display: block; margin: 0 auto; max-width: 100%; max-height: max(210px, 42vh); border-radius: 16px; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
+#partie:has(.option) #image img { max-height: 31vh; }
+#image figcaption { font-size: 13px; text-align: center; margin-top: 8px; overflow-wrap: anywhere; }
+#image a { color: inherit; }
 /* Les cases du Motus prennent toute la place libre, sans jamais cacher le clavier */
 .motus { --t: clamp(38px, min((100vw - 16px) / var(--n) - 4px, (100dvh - 374px) / 6), 74px); display: grid; gap: 4px; justify-content: center; margin-inline: -8px; }
 .motus div { display: grid; grid-template-columns: repeat(var(--n), var(--t)); gap: 4px; }
@@ -150,6 +155,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
 .motus .mal, .clavier .mal { background: #fde047; color: #121212; }
 .motus .mal { border-radius: 50%; }
 .motus .connue { color: rgba(255, 255, 255, .38); }
+.motus .ici { box-shadow: inset 0 0 0 3px #fff; }
 .motus .vient { animation: retourner .26s ease-out; }
 .motus .gagne i { animation: sauter .5s ease-in-out calc(var(--k) * 70ms) 2; }
 @keyframes retourner { from { transform: rotateX(90deg) scale(1.25); } }
@@ -190,6 +196,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: #121212; }
     <h2 id="titre"></h2>
     <p id="consigne" aria-live="polite"></p>
     <canvas class="scene" id="scene" tabindex="0" aria-label="Zone de jeu"></canvas>
+    <figure id="image" hidden></figure>
     <div id="zone"></div>
     <div id="commandes"></div>
 </main></section>
@@ -239,6 +246,7 @@ const THEMES = [
     ["Mardi tour du monde", "#5eead4", {geo: 1, monde: 1, lieux: 1, estimation: 1}],
     ["Mercredi sciences", "#93c5fd", {sciences: 2, lieux: 1, quisuisje: 1}],
 ];
+const JEUX_PAR_JOUR = 5;
 const JOUR_DE_DEPART = 7;  // premier défi tiré avec ces thèmes : chaque rubrique commence ce jour-là à sa première question
 const COULEURS = {"Cinéma": "#fda4af", "Géographie": "#5eead4", "Sciences": "#93c5fd", "Histoire": "#fdba74",
     "Sport": "#d8b4fe", "Musique, livres et jeux": "#f9a8d4", "Qui suis-je ?": "#fde68a", "À vue de nez": "#a5b4fc", "Motus": "#7dd3fc"};
@@ -273,17 +281,27 @@ function dejaPosees(rubrique, jour) {
 // et une question ajoutée à la fin d'une rubrique ne change pas les défis déjà prévus.
 function piocher(rubrique, jour, combien) {
     const liste = BANQUE[rubrique], debut = dejaPosees(rubrique, jour);
-    return Array.from({length: combien}, (_, k) => liste[reste(debut + k, liste.length)]);
+    // « ensuite » remplace une question à partir d'un jour donné, sans toucher aux défis déjà joués
+    return Array.from({length: combien}, (_, k) => liste[reste(debut + k, liste.length)]).map(q => q.ensuite && jour >= q.ensuite.des_le_jour ? q.ensuite : q);
 }
-// Les 20 mini-jeux passent tous en 4 jours : une moitié sur deux jours, l'autre moitié sur les deux suivants.
+// Jeux mis en pause : {nom : premier jour sans lui}. Ils restent jouables sur /defi.
+const EN_PAUSE = {equilibre: 11};
+// Les mini-jeux passent tous en 4 jours : une moitié sur deux jours, l'autre moitié sur les deux suivants.
 // Un jeu joué en normal revient en corsé au tour d'après, et inversement.
-function jeuxDu(jour, rnd) {
-    const paire = Math.floor((jour - JOUR_DE_DEPART) / 2), tour = Math.floor(paire / 2), melange = generateur("jeux " + paire);
-    const familles = ["classiques", "inedits", "tete"], moitie = Object.keys(JEUX).filter((_, i) => i % 2 === reste(paire, 2));
-    const groupe = corse => melanger(moitie.filter((_, i) => (reste(i + tour, 2) === 1) === corse), melange)
+function repartir(paire, jour) {  // les jeux de deux jours de suite, dans l'ordre où on les distribue
+    const familles = ["classiques", "inedits", "tete"], tour = Math.floor(paire / 2), melange = generateur("jeux " + paire);
+    const moitie = Object.keys(JEUX).filter((_, i) => i % 2 === reste(paire, 2));
+    const groupe = corse => melanger(moitie.filter((j, i) => !(EN_PAUSE[j] <= jour) && (reste(i + tour, 2) === 1) === corse), melange)
         .sort((a, b) => familles.indexOf(JEUX[a].famille) - familles.indexOf(JEUX[b].famille)).map(jeu => ({type: "jeu", jeu, corse}));
+    return [...groupe(false), ...groupe(true)];
+}
+function jeuxDu(jour, rnd) {
+    const paire = Math.floor((jour - JOUR_DE_DEPART) / 2), tour = Math.floor(paire / 2), liste = repartir(paire, jour);
+    // Un jeu en pause laisse une place, prise par un jeu de l'autre moitié, chacun son tour. Jamais un jeu prévu le lendemain.
+    const libres = liste.length < 2 * JEUX_PAR_JOUR ? repartir(paire + 1, jour).filter((_, i) => i % 2) : [];
+    for (let i = 0; liste.length < 2 * JEUX_PAR_JOUR; i++) liste.push(libres[reste(tour + i, libres.length)]);
     // Distribués un par un entre les deux jours : 5 jeux chacun, dont 2 ou 3 corsés, de familles différentes
-    return melanger([...groupe(false), ...groupe(true)].filter((_, i) => i % 2 === reste(jour - JOUR_DE_DEPART, 2)), rnd);
+    return melanger(liste.filter((_, i) => i % 2 === reste(jour - JOUR_DE_DEPART, 2)), rnd);
 }
 function tirage(jour) {
     const rnd = generateur("jour " + jour), jeux = jeuxDu(jour, rnd);
@@ -407,6 +425,7 @@ const EPREUVES = {
             // Page rechargée en plein jeu : nouveau tirage, pour ne pas rejouer ce qu'on a déjà vu
             alea = generateur(`${partie.jour} ${cleDe(e)} ${cours.vus || 0}`);
             if (memoire) { cours.vus = (cours.vus || 0) + 1; garder(); }
+            m.avant10 = partie.jour < 10;  // le nombre à retenir s'affichait moins longtemps avant le défi n° 10
             jeu.jouer(m, e.corse, (erreur, tolerance, phrase, resultat) => {
                 m.finie = true; dire(phrase);
                 const n = note(erreur, tolerance), ecrit = resultat.filter(([, v]) => v).map(([nom, v]) => `${nom} : ${v}`).join(". ");
@@ -543,26 +562,31 @@ const EPREUVES = {
 
     motus(m, q, cours, fin) {
         const mot = q.reponse, n = mot.length, essais = cours.essais = cours.essais || [];
-        let saisie = mot[0], confirme = false, devoilees = null, gagne = false;  // devoilees : cases déjà retournées du dernier essai, pendant qu'il se dévoile
-        $("titre").textContent = ""; dire("Rouge : bien placée. Jaune : mal placée.");  // sans titre, les cases ont plus de place
+        // ici : la case où ira la prochaine lettre. Une case contient une lettre, « - » (laissée pour plus tard) ou rien.
+        const ligneVide = () => [mot[0], ...Array(n - 1).fill("")];
+        let saisie = ligneVide(), ici = 1, confirme = false, devoilees = null, gagne = false;  // devoilees : cases déjà retournées du dernier essai, pendant qu'il se dévoile
+        $("titre").textContent = ""; dire("Rouge : bien placée. Jaune : mal placée. Le tiret saute une case.");  // sans titre, les cases ont plus de place
         const grille = el("div", {class: "motus", style: `--n:${n}`}), touches = {}, etat = {};
         const taper = t => {
             if (m.finie || devoilees !== null) return;
             if (t === "OK") return valider();
-            if (t === "EFF") saisie = saisie.length > 1 ? saisie.slice(0, -1) : saisie;
+            if (t === "EFF") { if (!saisie[ici] && ici > 1) ici--; if (ici > 0) saisie[ici] = ""; }
             // Retaper la première lettre, déjà donnée, ne compte pas
-            else if (saisie.length < n && !(saisie.length === 1 && t === mot[0] && !confirme)) saisie += t;
-            else if (saisie.length === 1) confirme = true;
+            else if (t === mot[0] && ici === 1 && !confirme && !saisie.slice(1).join("")) confirme = true;
+            else if (ici < n) saisie[ici++] = t;
             bip(330, 0, 0.04, 0.06); dessiner();
         };
+        const lettresTrouvees = finis => Array.from({length: n}, (_, k) => finis.some(s => s[k] === mot[k]) ? mot[k] : "");
         const dessiner = () => {
-            const finis = devoilees === null ? essais : essais.slice(0, -1), trouvees = Array.from({length: n}, (_, k) => finis.some(s => s[k] === mot[k]) ? mot[k] : "");
+            const finis = devoilees === null ? essais : essais.slice(0, -1), trouvees = lettresTrouvees(finis);
             grille.replaceChildren(...Array.from({length: 6}, (_, i) => {
                 const s = essais[i], c = s && couleursMotus(s, mot), enCours = i === essais.length && !m.finie && !gagne && devoilees === null, dernier = i === essais.length - 1;
                 return el("div", dernier && gagne ? {class: "gagne"} : {}, ...Array.from({length: n}, (_, k) => {
                     if (s) return el("i", {style: `--k:${k}`, class: dernier && devoilees !== null ? (k < devoilees ? c[k] + (k === devoilees - 1 ? " vient" : "") : "") : c[k]}, s[k]);
                     // Les lettres bien placées des essais précédents restent affichées en clair, comme à la télé
-                    return el("i", enCours && !saisie[k] ? {class: "connue"} : {}, enCours ? saisie[k] || trouvees[k] : "");
+                    if (!enCours) return el("i");
+                    const vide = !saisie[k] || saisie[k] === "-";
+                    return el("i", {class: (vide && trouvees[k] ? "connue" : "") + (k === ici ? " ici" : ""), ...(k ? {onclick: () => { ici = k; dessiner(); }} : {})}, vide ? trouvees[k] || (saisie[k] && "–") : saisie[k]);
                 }));
             }));
             for (const s of finis) couleursMotus(s, mot).forEach((c, k) => { const r = {absente: 1, mal: 2, bien: 3}; if ((r[etat[s[k]]] || 0) < r[c]) etat[s[k]] = c; });
@@ -587,15 +611,18 @@ const EPREUVES = {
             }, 150 + n * 290);
         };
         const valider = () => {
-            if (saisie.length < n) return dire(`Il faut ${n} lettres.`);
-            if (!MOTS.has(saisie) && saisie !== mot) return dire(`${saisie} n'est pas dans le dictionnaire.`);
-            essais.push(saisie); saisie = mot[0]; confirme = false; garder(); devoiler();
+            // Un tiret posé sur une lettre déjà trouvée vaut cette lettre
+            const trouvees = lettresTrouvees(essais), essai = saisie.map((l, k) => l === "-" ? trouvees[k] : l), trou = essai.indexOf("");
+            if (trou > 0) { ici = trou; dessiner(); return dire(saisie.includes("-") ? "Il reste des cases à remplir." : `Il faut ${n} lettres.`); }
+            const propose = essai.join("");
+            if (!MOTS.has(propose) && propose !== mot) return dire(`${propose} n'est pas dans le dictionnaire.`);
+            essais.push(propose); saisie = ligneVide(); ici = 1; confirme = false; garder(); devoiler();
         };
         const clavier = el("div", {class: "clavier"}, ...["AZERTYUIOP", "QSDFGHJKLM"].map(l => el("div", {}, ...[...l].map(t => touches[t] = bouton(t, () => taper(t), "")))),
-            el("div", {}, Object.assign(bouton("⌫", () => taper("EFF"), "large"), {ariaLabel: "Effacer"}), ...[..."WXCVBN"].map(t => touches[t] = bouton(t, () => taper(t), "")), bouton("OK", () => taper("OK"), "large")));
+            el("div", {}, Object.assign(bouton("⌫", () => taper("EFF"), "large"), {ariaLabel: "Effacer"}), ...[..."WXCVBN"].map(t => touches[t] = bouton(t, () => taper(t), "")), Object.assign(bouton("–", () => taper("-"), ""), {ariaLabel: "Tiret : laisser la case pour plus tard"}), bouton("OK", () => taper("OK"), "large")));
         m.ecouter("keydown", ev => {
             if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-            if (ev.key === "Enter") { ev.preventDefault(); if (!ev.repeat) taper("OK"); } else if (ev.key === "Backspace") taper("EFF"); else if (/^[a-z]$/i.test(ev.key)) taper(ev.key.toUpperCase());
+            if (ev.key === "Enter") { ev.preventDefault(); if (!ev.repeat) taper("OK"); } else if (ev.key === "Backspace") taper("EFF"); else if (ev.key === "-" || ev.key === " ") { ev.preventDefault(); if (!ev.repeat) taper("-"); } else if (/^[a-z]$/i.test(ev.key)) taper(ev.key.toUpperCase());
         }, document);
         $("zone").replaceChildren(grille); commandes(clavier); dessiner();
         if (essais.length && (essais.at(-1) === mot || essais.length === 6)) terminer();
@@ -620,6 +647,7 @@ function ouvrir(jour, nom, libre = false) {
     if (gardee && (finie(gardee) || String(gardee.cles) === String(cles))) partie = gardee;
     else partie = {jour, nom, libre, cles, res: [], cours: {}};
     reveillerSon();
+    for (const e of epreuves) if (e.image) new Image().src = e.image;  // chargées d'avance
     if (finie(partie)) bilan(); else preparer();
 }
 
@@ -629,7 +657,8 @@ function preparer() {
     $("partie").style.setProperty("--c", couleurDe(e));
     $("avancee").textContent = `${i + 1} / ${EPREUVES_PAR_JOUR}, ${nomDe(e)}`;
     $("avance").replaceChildren(...epreuves.map((_, k) => el("i", {class: k < i ? "fait" : k === i ? "ici" : ""})));
-    $("titre").textContent = e.texte || ""; dire(""); $("scene").hidden = true; $("zone").replaceChildren(); $("zone").className = ""; commandes();
+    $("titre").textContent = e.texte || ""; dire(""); $("scene").hidden = true; $("image").hidden = !e.image;
+    $("image").replaceChildren(...(e.image ? [el("img", {src: e.image, alt: "L'image de la question"})] : [])); $("zone").replaceChildren(); $("zone").className = ""; commandes();
     afficher("partie");
     EPREUVES[e.type](m, e, partie.cours, (points, mienne, bonne, phrase, resultat, fete = v => feter(points, v)) => {
         // Au-delà de 3 minutes, le joueur est sans doute parti faire autre chose
@@ -637,6 +666,7 @@ function preparer() {
         const v = verdict(points, phrase, resultat, m), suite = bouton(derniere ? "Voir mon score" : "Suivant", () => derniere ? bilan() : preparer());
         suite.id = "suite";
         commandes(v, ...(e.info ? [el("p", {class: "info"}, e.info.replace(/^\(|\)$/g, "").replace(/^./, x => x.toUpperCase()))] : []), suite);
+        if (e.credit) $("image").append(el("figcaption", {}, "Image : ", el("a", {href: e.credit.source, target: "_blank", rel: "noopener"}, e.credit.auteur), ", ", e.credit.licence_url ? el("a", {href: e.credit.licence_url, target: "_blank", rel: "noopener"}, e.credit.licence) : e.credit.licence));
         fete(v);
         m.plusTard(() => suite.focus({preventScroll: true}), 150);  // sinon la touche Entrée qui vient de valider passerait aussitôt à la suite
         suite.scrollIntoView({block: "nearest"});

@@ -314,6 +314,10 @@ def fichier_des_defis(fichier):
     # Chargés par /defi et /jour avec une adresse relative, pour que ces pages marchent aussi hors du site
     return send_from_directory(app.static_folder, fichier)
 
+@app.route('/images-jour/<fichier>')
+def image_du_defi(fichier):
+    return send_from_directory(os.path.join(app.static_folder, 'images-jour'), fichier)
+
 @app.route('/jour-mots.txt')
 def mots_du_defi():
     return send_from_directory(os.path.join(app.root_path, 'donnees'), 'mots_motus.txt')

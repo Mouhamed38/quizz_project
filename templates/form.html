@@ -71,6 +71,7 @@
     <div class="container">
         <h1>🚀 Dis-nous en plus sur toi !</h1>
         <p>On va essayer de deviner ton score avec ces infos 👀</p>
+        <p><small>Un pseudo suffit, pas besoin de ton vrai nom. <a href="{{ url_for('donnees') }}" style="color:inherit">Ce qu’on fait de tes données</a></small></p>
         <form method="POST" action="/form">
             <label for="age">📅 Ton âge :</label>
             <input type="number" id="age" name="age" min="1" max="120" required>

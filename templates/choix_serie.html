@@ -41,7 +41,7 @@
             <h2>La grande série</h2>
             <ul>
                 <li>{{ nb_grande_serie }} questions à la suite, tous thèmes mélangés</li>
-                <li>Géographie, sciences, histoire, mots, personnalités, sport, Harry Potter, One Piece, Disney, cinéma…</li>
+                <li>Géographie, sciences, histoire, mots, personnalités, sport, Harry Potter, Disney, cinéma…</li>
                 <li>Cash, Carré ou Duo à chaque question</li>
             </ul>
             {% if faites[10] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
@@ -56,7 +56,7 @@
             <h2>Série 1 : le classique</h2>
             <ul>
                 <li>20 questions à choix multiples</li>
-                <li>Images, sons, personnalités, drapeaux…</li>
+                <li>Images, personnalités, drapeaux…</li>
                 <li>Notre modèle a déjà prédit ton score 🔮</li>
             </ul>
             {% if serie1_faite %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
@@ -78,7 +78,7 @@
             <h2>Série 3 : les défis fous</h2>
             <ul>
                 <li>20 nouveaux défis, encore d’autres mécaniques</li>
-                <li>Motus, juste prix, silhouettes de pays, horloge, rafales vrai/faux, réflexes, cercle parfait…</li>
+                <li>Motus, juste prix, dates à trouver, horloge, rafales vrai/faux, réflexes, cercle parfait…</li>
                 <li>Mémoire, oreille, calcul mental : tout y passe</li>
             </ul>
             {% if serie3_faite %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
@@ -148,19 +148,6 @@
         </a>
     </div>
 
-    <h2 class="section">🧪 Série test</h2>
-    <p class="regle">Dix jeux de mémoire et de dessin à essayer, pour choisir lesquels garder.</p>
-    <div class="series">
-        <a class="serie cash{% if faites[9] %} faite{% endif %}" href="{{ url_for('quizz_interactif', n=9, id=id) }}">
-            <span class="emoji">🧪</span>
-            <h2>Série 9 : test mémoire et dessin</h2>
-            <ul>
-                <li>Mémoire : Simon, paires, ce qui a changé, suite de chiffres, où était-il ?</li>
-                <li>Dessin : relier les points, recopier une forme, ligne et carré, suivre un chemin, dessiner la France</li>
-            </ul>
-            {% if faites[9] %}<span class="badge">✔ Déjà jouée : voir mon résultat</span>{% endif %}
-            <span class="bouton">Jouer la série test</span>
-        </a>
-    </div>
+    <p class="regle" style="margin-top:50px"><a href="{{ url_for('home') }}" style="color:#facc15">Retour à l’accueil</a></p>
 </body>
 </html>

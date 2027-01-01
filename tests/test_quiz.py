@@ -53,11 +53,12 @@ def test_partie_parfaite_avec_les_temps_de_reponse(client, nouveau_joueur, bonne
 
 def test_les_valeurs_trafiquees_comptent_comme_sans_reponse(client, nouveau_joueur):
     joueur = nouveau_joueur()
-    client.post(f"/quizz/{joueur}", data={"choix_1": "99", "choix_2": "-1", "choix_3": "abc", "temps_1": "abc",
-                                          "temps_2": "-5", "temps_3": "99999999", "temps_4": "1234"})
+    a, b, c, d = [q["id"] for q in QUESTIONS[:4]]
+    client.post(f"/quizz/{joueur}", data={f"choix_{a}": "99", f"choix_{b}": "-1", f"choix_{c}": "abc", f"temps_{a}": "abc",
+                                          f"temps_{b}": "-5", f"temps_{c}": "99999999", f"temps_{d}": "1234"})
     par_question = {l.question_id: l for l in lignes(joueur)}
-    assert all(par_question[q].choix is None and not par_question[q].correct for q in (1, 2, 3))
-    assert [par_question[q].temps_ms for q in (1, 2, 3, 4)] == [None, None, None, 1234]
+    assert all(par_question[q].choix is None and not par_question[q].correct for q in (a, b, c))
+    assert [par_question[q].temps_ms for q in (a, b, c, d)] == [None, None, None, 1234]
 
 
 def test_une_double_soumission_garde_le_premier_envoi(client, nouveau_joueur, bonnes_reponses):

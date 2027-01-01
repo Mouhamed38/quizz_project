@@ -1,0 +1,18 @@
+# Mise en ligne sur Render : https://dashboard.render.com puis New > Blueprint, et choisir ce dépôt.
+# Render demande DATABASE_URL (l'adresse de la base Supabase, avec le NOUVEAU mot de passe) et CONTACT_EMAIL.
+services:
+  - type: web
+    name: quiz-axoulou
+    runtime: python
+    region: frankfurt
+    plan: free  # s'endort après 15 min sans visite ; « 0.5c-512mb » (payant) reste toujours allumé
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --preload --workers 2 --threads 4 app:app
+    healthCheckPath: /sante
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false

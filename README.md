@@ -4,7 +4,7 @@ Un quiz de culture générale en Flask qui essaie de deviner ton score à partir
 
 ## Le parcours d'un joueur
 
-1. **Accueil**, puis **formulaire** : âge, lectures, actualité, diplôme, centres d'intérêt, auto-évaluation… Le profil est enregistré dans `users`.
+1. **Accueil** (`templates/accueil.html`), centré sur le défi du jour. « Plus de quiz » mène au **formulaire** : âge, lectures, actualité, diplôme, centres d'intérêt, auto-évaluation… Le profil est enregistré dans `users`.
 2. **Prédiction** : dès l'envoi du formulaire, l'app prédit le score et l'enregistre dans `predictions`. Le joueur ne la voit qu'à la fin, pour ne pas être influencé.
 3. **Choix de la série** (`/choix/<id>`) : la série 1 (QCM, ci-dessous), les séries 2, 3 et 4 (interactives, voir plus bas).
 4. **Quiz** : le navigateur n'envoie que le numéro de l'option choisie et le temps passé par question. C'est le serveur qui corrige, et il enregistre une ligne par question dans `reponses_questions`.
@@ -19,11 +19,12 @@ Un quiz de culture générale en Flask qui essaie de deviner ton score à partir
 | `train_model.py` | L'entraînement du modèle à partir de la base ; écrit `modele.json` |
 | `questions.json` | La banque de questions |
 | `templates/` | Les pages : `form.html`, `quizz.html`, `result.html` |
-| `static/` | Les images et les sons des questions |
+| `groupes.py` | Les groupes d'amis du défi du jour (`/api/...`) |
+| `static/` | Le défi du jour, les mini-jeux et les images des questions (libres de droits seulement) |
 | `tests/` | Les tests automatiques (pytest) |
 | `requirements.txt` | Les dépendances du site en ligne |
 | `requirements-dev.txt` | En plus : les tests et l'entraînement |
-| `Procfile`, `.python-version` | Le déploiement (gunicorn, Python 3.13) |
+| `render.yaml`, `Procfile`, `.python-version` | Le déploiement (gunicorn, Python 3.13) |
 | `.env.example` | Le modèle du fichier `.env` (jamais commité) |
 
 ## La base de données
@@ -35,6 +36,7 @@ En ligne, c'est Supabase (Postgres) via `DATABASE_URL`. En local, sans `DATABASE
 | `users` | Le profil saisi dans le formulaire (tout en texte) |
 | `reponses_questions` | Une ligne par joueur et par question : option choisie, juste ou faux, temps en ms, date |
 | `predictions` | Le score prédit pour chaque joueur, avec sa source (`modele` ou `moyenne`) |
+| `defi_joueurs`, `defi_groupes`, `defi_membres`, `defi_scores` | Les groupes d'amis : pseudo, empreinte de la clé secrète, score par jour |
 | `reponses` | L'ancien format (une colonne par question), plus alimenté, gardé pour l'historique |
 
 Les tables manquantes sont créées au démarrage (`db.create_all()`), mais une table existante n'est jamais modifiée : pour changer une colonne, il faut une migration.
@@ -101,11 +103,15 @@ Les tests utilisent une base SQLite jetable, jamais Supabase. Pour les lancer su
 
 ## Le déploiement
 
-L'hébergeur doit définir deux variables d'environnement :
-- `SECRET_KEY` : une clé différente de celle de ton `.env` ;
-- `DATABASE_URL` : l'URL de la base Supabase.
+Sur Render : **New > Blueprint**, puis choisir ce dépôt et la bonne branche. `render.yaml` règle tout, et Render demande deux valeurs :
+- `DATABASE_URL` : l'URL de la base Supabase, avec un mot de passe qui n'a jamais été publié ;
+- `CONTACT_EMAIL` : l'adresse affichée sur la page « Tes données ».
 
-Il démarre le site avec `web: gunicorn app:app` (`Procfile`) en Python 3.13 (`.python-version`).
+`SECRET_KEY` est générée par Render. Le plan est gratuit par défaut : le site s'endort après 15 minutes sans visite et met environ une minute à revenir.
+Chez un autre hébergeur, définis ces variables à la main ; il démarre le site avec la commande du `Procfile`.
+
+Un joueur n'ouvre que ses propres parties : leurs numéros sont gardés dans son cookie de session signé (`reserve_au_joueur` dans `app.py`).
+La page `/donnees` explique ce qui est enregistré et permet de tout effacer : mets-la à jour si tu enregistres autre chose.
 
 ## Les séries interactives (2, 3 et 4)
 
@@ -159,26 +165,28 @@ Quatre séries tirées des quiz de Momo : `questions_serie5.json` (culture G, id
 
 ## « Qui peut faire mieux ? » (`/defi`)
 
-Dix jeux de perception, sans formulaire et sans rien enregistrer en base, dans une page autonome, `static/defi.html`, avec les jeux dans `static/jeux.js`.
+Vingt mini-jeux, sans formulaire et sans rien enregistrer en base, dans une page autonome, `static/defi.html`, avec les jeux dans `static/jeux.js`.
 
 - **Les classiques** reprennent les cinq épreuves de Perceptle : compter des points, deviner le point de chute, ouvrir un angle, garder le tempo, couper une ligne.
 - **Les inédits** : retrouver une couleur, couper une forme en deux, trouver son équilibre, regonfler un cercle, estimer une mosaïque.
+- **Mémoire et réflexes** : suite de couleurs, nombre à retenir, cachette, grille, cercle à main levée, réflexe, chrono, calcul, intrus, ordre.
 - Chaque jeu se joue seul ou en duel sur le même écran, en normal ou en corsé.
 - Ajouter un jeu : un bloc dans l’objet `JEUX` de `static/jeux.js`, avec une fonction `jouer(m, corse, fin)` qui appelle `fin(erreur, tolerance, phrase)`.
-  La note vaut `100 × exp(-0,5 × (erreur / tolérance)²)`.
+  La note vaut `100 × exp(-0,5 × (erreur / tolérance)²)`. `enPoints(p)` donne l'erreur qui vaut `p` points.
+  Les tirages au hasard se font au début de `jouer`, pas dans un minuteur, pour que le défi du jour soit le même pour tous. `pret: true` ajoute un bouton « C'est parti ».
 
 ## Le défi du jour (`/jour`)
 
-20 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 10 jeux de perception (5 en normal, 5 en corsé),
-2 questions de cinéma, 3 de géographie (un lieu connu à placer sur la carte du monde, un pays à trouver, une question), 4 de culture générale et un Motus. Score sur 2000.
+20 épreuves, les mêmes pour tout le monde, renouvelées à minuit (heure de Paris) : 10 mini-jeux, 9 questions et un Motus. Score sur 2000.
+Les 20 mini-jeux passent tous en deux jours. Chaque jour de la semaine a son thème (`THEMES` dans `jour.html`).
 Les questions doivent rester générales : pas de vocabulaire, rien de trop propre à la France.
 
-- `static/jour.html` est une page autonome : elle calcule le tirage à partir du numéro du jour et note les réponses dans le navigateur, sans base de données.
+- `static/jour.html` est une page autonome : elle calcule le tirage à partir du numéro du jour et note les réponses dans le navigateur.
   Les réponses sont donc lisibles dans les fichiers de la page par un joueur curieux.
-- Le score, la partie en cours et le classement sont gardés dans le navigateur (`localStorage`). Plusieurs joueurs peuvent jouer sur le même appareil,
-  et on peut coller le résultat reçu d'un ami pour l'ajouter au classement.
+- Le score, la partie en cours, la série de jours et les statistiques sont gardés dans le navigateur (`localStorage`).
+- **Groupes d'amis** (`groupes.py`) : un lien `/jour?groupe=CODE` et un classement du jour et de la semaine (du lundi au dimanche).
+  Pas de compte : le navigateur garde une clé secrète par pseudo. Un joueur sans groupe n'envoie rien au serveur.
 - `static/jour-questions.json` contient les questions par rubrique (ids 2001 et plus, au même format que les séries Cash ; `curseur`, `carte` et `motus` en plus).
-  Une question ne revient que lorsque toute sa rubrique est passée, soit 18 jours au minimum aujourd'hui.
-  Ajouter des questions change les tirages, y compris celui du jour même : mieux vaut le faire avant que les gens aient joué.
-- Pour ajouter un type d'épreuve : une fonction dans `EPREUVES` et une ligne dans `PROGRAMME`, au début et au milieu du script de `jour.html`.
-- `static/jour-cartes.json` est produit par `python cartes.py`. Les jeux de perception sont dans `static/jeux.js`, partagé avec `/defi`.
+  Elles sont posées dans l'ordre du fichier, et aucune ne revient avant que toute sa rubrique soit passée, soit 68 jours au minimum aujourd'hui.
+  **Ajoute les nouvelles questions à la fin de leur rubrique** : les défis déjà prévus ne changent pas.
+- `static/jour-cartes.json` est produit par `python cartes.py`. Les mini-jeux sont dans `static/jeux.js`, partagé avec `/defi`.
